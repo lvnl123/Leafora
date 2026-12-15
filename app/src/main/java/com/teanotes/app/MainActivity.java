@@ -20,11 +20,21 @@ public class MainActivity extends Activity {
     private WebView web;
     private AlarmManager alarms;
     private PersonalStore store;
+    private String queuedAction="";
+    private synchronized void captureAction(Intent i){
+        if(i==null||!LiveBrew.token(this).equals(i.getStringExtra("leafora_token")))return;
+        try{queuedAction=new JSONObject().put("alarm",i.getIntExtra("leafora_alarm",0)).put("end",i.getLongExtra("leafora_end",0)).put("action",i.getStringExtra("leafora_action")).toString();}catch(Exception ignored){}
+        i.removeExtra("leafora_token");
+    }
+    private synchronized String takeAction(){String a=queuedAction;queuedAction="";return a;}
+    @Override protected void onNewIntent(Intent i){super.onNewIntent(i);setIntent(i);captureAction(i);if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         alarms = (AlarmManager)getSystemService(ALARM_SERVICE);
         store=new PersonalStore(this);
         TeaAlarm.channel(this);
+        LiveBrew.channel(this);
+        captureAction(getIntent());
         web = new WebView(this);
         web.setBackgroundColor(0xfff6f5ef);
         FrameLayout root = new FrameLayout(this);
@@ -52,7 +62,12 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
-        @JavascriptInterface public String schedule(int id,long end,String name){return AlarmStore.schedule(MainActivity.this,id,end,name);}
+        @JavascriptInterface public String schedule(int id,long end,String name,boolean live){return AlarmStore.schedule(MainActivity.this,id,end,name,live);}
+        @JavascriptInterface public String takeLiveAction(){return takeAction();}
+        @JavascriptInterface public void liveSettings(){runOnUiThread(()->{
+            try{if(Build.VERSION.SDK_INT>=36){startActivity(new Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS").putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));return;}}catch(Exception ignored){}
+            startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+        });}
         @JavascriptInterface public void cancel(int id){AlarmStore.cancel(MainActivity.this,id);}
         @JavascriptInterface public String loadState(){return store.read();}
         @JavascriptInterface public boolean saveState(String value){return store.write(value);}
@@ -91,7 +106,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String status() {
             boolean exact=Build.VERSION.SDK_INT<31||alarms.canScheduleExactAlarms();
             boolean notice=((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).areNotificationsEnabled();
-            return "{\"exact\":"+exact+",\"notifications\":"+notice+"}";
+            return "{\"exact\":"+exact+",\"notifications\":"+notice+",\"promotion\":"+LiveBrew.supported(MainActivity.this)+",\"api\":"+Build.VERSION.SDK_INT+"}";
         }
         @JavascriptInterface public void permissions() {runOnUiThread(()->{
             if(Build.VERSION.SDK_INT>=33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED){requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},101);return;}

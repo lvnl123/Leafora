@@ -1,12 +1,17 @@
-name: Android debug APK
+name: Android APK
 on:
   workflow_dispatch:
   push:
     branches: [main]
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: leafora-android-main
+  cancel-in-progress: false
 jobs:
   build:
+    permissions:
+      contents: write
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -36,6 +41,7 @@ jobs:
           node --check app/src/main/assets/data.js
           node --check app/src/main/assets/app.js
           node tests/test_migration.js
+          node tests/test_live.js
       - name: Compile debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
@@ -43,19 +49,80 @@ jobs:
           name: Leafora-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Publish versioned APK to GitHub Releases
-        if: github.ref == 'refs/heads/main'
+      - name: Check signing configuration
+        id: signing
+        env:
+          KEYSTORE: ${{ secrets.LEAFORA_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.LEAFORA_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$KEYSTORE" ] && [ -z "$PASSWORD" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Fixed signing not configured; only a debug preview will be published."
+          elif [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::Incomplete signing configuration."
+            exit 1
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build unsigned release APK
+        if: steps.signing.outputs.configured == 'true'
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+      - name: Sign and verify release APK
+        id: signed
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          KEYSTORE: ${{ secrets.LEAFORA_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.LEAFORA_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYFILE="$(mktemp "$RUNNER_TEMP/leafora-key.XXXXXXXX")"
+          trap 'rm -f "$KEYFILE"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$KEYFILE"
+          VERSION="$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" app/build.gradle)"
+          test -n "$VERSION"
+          APK="Leafora-v$VERSION.apk"
+          SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$SIGNER" sign --ks "$KEYFILE" --ks-type PKCS12 --ks-key-alias leafora --ks-pass env:PASSWORD --key-pass env:PASSWORD --out "$APK" app/build/outputs/apk/release/app-release-unsigned.apk
+          "$SIGNER" verify --verbose --print-certs "$APK"
+          echo "apk=$APK" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          sha256sum "$APK" > "$APK.sha256"
+      - name: Upload signed APK artifact
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Leafora-signed-apk
+          path: |
+            ${{ steps.signed.outputs.apk }}
+            ${{ steps.signed.outputs.apk }}.sha256
+          if-no-files-found: error
+      - name: Publish signed APK
+        if: steps.signing.outputs.configured == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.signed.outputs.tag }}
+          APK: ${{ steps.signed.outputs.apk }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping its original APK."
+          else
+            gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "茶笺 Leafora $TAG" --prerelease --notes "固定签名 Android 开发预览版。此前临时签名版本可能需备份后卸载再安装。"
+          fi
+      - name: Publish direct-download debug preview
+        if: steps.signing.outputs.configured == 'false' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           VERSION="$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" app/build.gradle)"
           test -n "$VERSION"
-          TAG="v$VERSION"
-          APK="Leafora-v$VERSION.apk"
+          TAG="v$VERSION-preview"
+          APK="Leafora-v$VERSION-preview.apk"
           cp app/build/outputs/apk/debug/app-debug.apk "$APK"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; keeping its existing assets."
-          else
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora $TAG" --prerelease --notes "Android 开发预览版（Debug APK），可直接下载并安装。Android 8.0+；尚未完成真机测试。"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora v$VERSION 临时测试版" --prerelease --notes "未配置固定签名，仅供测试，可能无法覆盖安装。"
           fi

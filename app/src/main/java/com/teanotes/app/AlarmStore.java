@@ -12,12 +12,14 @@ final class AlarmStore {
         Intent i=new Intent(c,TeaAlarm.class).putExtra("id",id).putExtra("end",end).putExtra("name",name);
         return PendingIntent.getBroadcast(c,id,i,flags|PendingIntent.FLAG_IMMUTABLE);
     }
-    static synchronized String schedule(Context c,int id,long end,String name){
+    static synchronized String schedule(Context c,int id,long end,String name,boolean live){
         if(id<=0||end<=System.currentTimeMillis())return "invalid";
         try{
-            JSONObject data=new JSONObject().put("end",end).put("name",name);
+            JSONObject data=new JSONObject().put("end",end).put("name",name).put("live",live);
             if(!prefs(c).edit().putString(Integer.toString(id),data.toString()).commit())return "error";
-            return arm(c,id,end,name);
+            String result=arm(c,id,end,name);
+            LiveBrew.show(c,id,end,name,live);
+            return result;
         }catch(Exception e){return "error";}
     }
     private static String arm(Context c,int id,long end,String name){
@@ -30,9 +32,13 @@ final class AlarmStore {
     }
     static synchronized void cancel(Context c,int id){
         prefs(c).edit().remove(Integer.toString(id)).commit();
+        LiveBrew.clear(c,id);
         PendingIntent p=intent(c,id,0,"",PendingIntent.FLAG_NO_CREATE);
         if(p!=null){((AlarmManager)c.getSystemService(Context.ALARM_SERVICE)).cancel(p);p.cancel();}
         ((NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id);
+    }
+    static synchronized boolean matches(Context c,int id,long end){
+        try{return id>0&&new JSONObject(prefs(c).getString(Integer.toString(id),"{}")).optLong("end",-1)==end;}catch(Exception e){return false;}
     }
     static synchronized boolean consume(Context c,int id,long end){
         try{
@@ -47,7 +53,7 @@ final class AlarmStore {
                 int id=Integer.parseInt(entry.getKey());
                 JSONObject d=new JSONObject((String)entry.getValue());
                 long end=d.getLong("end");String name=d.optString("name");
-                if(end>System.currentTimeMillis())arm(c,id,end,name);
+                if(end>System.currentTimeMillis()){arm(c,id,end,name);LiveBrew.show(c,id,end,name,d.optBoolean("live",true));}
                 else if(consume(c,id,end))TeaAlarm.notifyReady(c,id,name);
             }catch(Exception e){android.util.Log.w("Leafora","Alarm restore failed",e);}
         }

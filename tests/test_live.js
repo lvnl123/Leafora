@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const f=fs.readFileSync('app/src/main/assets/app.js','utf8');
+const start=f.indexOf('function applyLiveAction(){'),end=f.indexOf('window.appResume=',start);
+assert(start>=0&&end>start);
+let calls=[];
+const s={id:'test',alarm:1001,end:12345,status:'running',name:'test'};
+let action={alarm:1001,end:12345,action:'pause'};
+const run=new Function('native','db','closeDialog','go','pause','adjust','pour',"let active='';"+f.slice(start,end)+';applyLiveAction();return active');
+const args=[{takeLiveAction:()=>JSON.stringify(action)},{sessions:[s]},()=>{},()=>{},()=>calls.push('pause'),(_,n)=>calls.push(n),()=>calls.push('pour')];
+assert.equal(run(...args),'test');
+action={...action,action:'add'};run(...args);
+action={...action,action:'pour'};run(...args);
+action={...action,end:0};run(...args);
+assert.deepEqual(calls,['pause',5,'pour']);
+console.log('PASS: live actions and stale notification rejection');

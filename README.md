@@ -1,6 +1,6 @@
 # 茶笺 · Leafora
 
-**v0.2.0 Android 开发预览** — 离线个人饮茶助手。
+**v0.2.1 Android 开发预览** — 离线个人饮茶助手。
 
 Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。原生 Java Activity、AlarmManager 和本地 HTML/CSS/JavaScript WebView 界面；无第三方运行时依赖、仅手动检查更新访问 GitHub、无账号、无广告。Android 个人档案使用 SQLite 原子快照，保留 WebView 兼容备份并自动迁移旧数据。百科数据独立于个人数据。
 
@@ -72,3 +72,6 @@ Android 侧只允许本地 WebView，资料网站通过外部浏览器打开。�
 - 固定签名尚未配置，不将签名私钥提交到公开仓库。后续需由维护者配置私有签名凭据。
 - 手动检查更新使用 GitHub Releases API（包含预发布版），无自动上传个人数据。下载仍由系统浏览器处理。
 - SQLite 目前保存兼容原始 JSON 格式的事务快照，不是逐业务表关系模型。
+
+## v0.2.1
+Android 16+ 请求系统 Live Updates；其他系统使用普通倒计时通知。系统决定是否上岛，厂商专有接口未实现。快捷按钮打开对应茶席操作。设置中可关闭实时通知，不影响完成提醒。签名配置见 [SIGNING.md](SIGNING.md)，需要维护者设置私有 Secrets；未设置发布临时测试版。
