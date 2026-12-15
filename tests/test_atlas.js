@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const d=fs.readFileSync('app/src/main/assets/data.js','utf8'),p=fs.readFileSync('app/src/main/assets/personal_wiki.js','utf8'),w=fs.readFileSync('app/src/main/assets/wiki_atlas.js','utf8');
+const api=new Function(d+'\nconst window={};let db={wiki:{custom:[],edits:{},hidden:[]},logs:[]};\n'+p+'\n'+w+'\nreturn {db,TEAS,validateWiki,TEA_REGIONS,CULTIVARS,ATLAS_PACKS,regionMatches,atlasCultivars,atlasFilter,atlasResetFilters,galleryRows}')();
+const {db,TEAS,validateWiki,TEA_REGIONS,CULTIVARS,ATLAS_PACKS,regionMatches,atlasCultivars,galleryRows}=api;
+assert.equal(TEA_REGIONS.length,26);assert.equal(CULTIVARS.length,12);assert.equal(ATLAS_PACKS.length,2);
+assert(regionMatches(TEAS.find(t=>t.id==='tea001'),TEA_REGIONS[0]));
+assert(atlasCultivars({name:'金萱乌龙'}).some(c=>c[0]==='jinxuan'));
+assert.equal(atlasCultivars({name:'冻顶乌龙',region:'台湾'}).length,0);
+db.wiki.groups=[{id:'group-a',name:'春茶',ids:['tea001']}];
+db.wiki.gallery={tea001:[{kind:'干茶',photo:'data:image/jpeg;base64,AAAA'}]};
+assert(validateWiki(db.wiki));assert.equal(galleryRows('tea001').length,1);
+assert(validateWiki(JSON.parse(JSON.stringify(db.wiki))));
+db.wiki.groups[0].ids.push('missing');assert(!validateWiki(db.wiki));db.wiki.groups[0].ids.pop();
+db.wiki.gallery.tea001[0].photo='javascript:alert(1)';assert(!validateWiki(db.wiki));
+console.log('PASS atlas region, cultivar relationship, gallery/group validation, backup roundtrip');

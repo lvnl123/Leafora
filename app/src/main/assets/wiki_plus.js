@@ -43,14 +43,14 @@ function parseTeaPack(raw,existing,source=''){
   return {rows:out,total:rows.length,duplicates,invalid,source}
 }
 function wikiImportDialog(){
-  openDialog('<h2>导入茶叶数据库</h2><p class="muted">只增加百科，不替换茶仓、日志、计时或已有个人档案。</p>'+
+  openDialog('<h2>茶叶资料库中心</h2><p class="muted">只增加百科，不替换茶仓、日志、计时或已有个人档案。</p>'+
   '<div class="card"><h3>China Tea House · 中国茶资料库</h3><p>在线 JSON，支持教育及非商业用途。来源没有逐条引用及冲泡参数；导入后标记来源并采用茶类起始参数。不把估计咖啡因或氧化度当实测数据。</p>'+btn('读取数据库','wikiImportOnline','','primary block')+btn('查看原站与许可','wikiImportSource','','ghost small')+'</div>'+
-  '<div class="card"><h3>从本机资料包导入</h3><p>支持 JSON / CSV；字段名 name、name_zh、name_en、category、region、temp、seconds 等。重复茶名跳过。也支持 Leafora 百科导出的 teas 格式。</p>'+btn('选择数据库文件','wikiImportFile','','secondary block')+btn('导出个人百科资料包','wikiExport','','secondary block')+'</div>'+btn('关闭','close','','ghost block'))
+  atlasPacks()+'<div class="card"><h3>从本机资料包导入</h3><p>支持 JSON / CSV；字段名 name、name_zh、name_en、category、region、temp、seconds 等。重复茶名跳过。也支持 Leafora 百科导出的 teas 格式。</p>'+btn('选择数据库文件','wikiImportFile','','secondary block')+btn('导出个人百科资料包','wikiExport','','secondary block')+'</div>'+btn('关闭','close','','ghost block'))
 }
 function wikiReadPack(raw,source=''){try{importPreview=parseTeaPack(raw,allTeas(),source);const p=importPreview;openDialog('<h2>导入预览</h2><div class="grid grid3">'+metric(p.rows.length,'新增')+metric(p.duplicates,'重复跳过')+metric(p.invalid,'无效')+'</div><p class="hint">共读取 '+p.total+' 条。已有条目保持原样，名称相近但不完全一致的条目仍需人工核对。</p>'+p.rows.slice(0,8).map(t=>'<div class="listitem"><b>'+esc(t.name)+'</b><p class="hint">'+esc(t.category)+' · '+esc(t.region||'产区待补')+'</p></div>').join('')+(p.rows.length>8?'<p class="hint">另有 '+(p.rows.length-8)+' 条</p>':'')+(p.rows.length?btn('确认一键导入 '+p.rows.length+' 条','wikiImportApply','','primary block'):'')+btn('取消','close','','secondary block'))}catch(e){toast('读取失败：'+e.message)}}
 function wikiApplyPack(){if(!importPreview)return;let p=importPreview;const current=allTeas(),known=new Set(current.map(t=>normalizedName(t.name))),w=JSON.parse(JSON.stringify(wikiData()));let count=0;for(const row of p.rows){let key=normalizedName(row.name);if(known.has(key))continue;known.add(key);w.custom.push({...row,id:'custom-'+uid()});count++}
   if(!validateWiki(w)||JSON.stringify(w).length>6000000){toast('超出百科容量（最多3000个个人条目，6 MB）');return}
-  const prev=db.wiki;db.wiki=w;if(!save()){db.wiki=prev;return}importPreview=null;closeDialog();wikiScope='imported';category='全部';wikiType='全部';query='';onlyFav=false;wikiTag='';wikiPhotosOnly=false;wikiLimit=24;go('wiki');toast('已导入 '+count+' 个茶品')
+  const prev=db.wiki;db.wiki=w;if(!save()){db.wiki=prev;return}importPreview=null;closeDialog();atlasResetFilters();wikiScope='imported';category='全部';wikiType='全部';query='';onlyFav=false;wikiTag='';wikiPhotosOnly=false;wikiLimit=24;go('wiki');toast('已导入 '+count+' 个茶品')
 }
 function wikiOnline(){if(importBusy)return;if(!native?.readTeaDatabase){toast('请在 Android 客户端导入');return}importBusy=true;toast('正在读取外部资料库');try{native.readTeaDatabase()}catch(e){importBusy=false;toast('读取失败')}}
 window.leaforaTeaDatabase=(raw,error)=>{importBusy=false;if(error){toast(error);return}if(raw)wikiReadPack(raw,EXTERNAL_TEA_PAGE)};
@@ -95,7 +95,7 @@ function compareChart(list){
 }
 function teaComparePlus(){let list=compareIds.map(teaBy).filter(Boolean);if(list.length<2){toast('至少选择两款茶品');return}
   let fields=[['茶类','teaType'],['产区','region'],['工艺','process'],['风味','flavor'],['资料状态','reviewStatus']];
-  openDialog('<h2>'+list.length+' 款茶品对比</h2><div class="chips">'+list.map(t=>btn(esc(t.name)+' ×','compareRemove',t.id,'chip active')).join('')+'</div>'+compareChart(list)+
+  openDialog('<h2>'+list.length+' 款茶品对比</h2><div class="chips">'+list.map(t=>btn(esc(t.name)+' ×','compareRemove',t.id,'chip active')).join('')+'</div>'+compareChart(list)+measuredRadar(list)+
   '<h3>档案对照表</h3><div class="tea-table-scroll"><table class="tea-table"><thead><tr><th>项目</th>'+list.map(t=>'<th>'+wikiPicture(t,false)+'<br>'+esc(t.name)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([n,k])=>'<tr><th>'+n+'</th>'+list.map(t=>'<td>'+esc(t[k]||'待补')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+btn('关闭','close','','primary block'))
 }
 function toggleAppearance(){let p=db.preferences;if(p.theme==='dark')p.theme=['jade','white','rock','matcha','red'].includes(p.lightTheme)?p.lightTheme:'jade';else{p.lightTheme=p.theme;p.theme='dark'}save();render()}
