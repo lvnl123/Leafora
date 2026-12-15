@@ -10,6 +10,8 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda e: errors.append(str(e)))
     assets=ROOT/'app/src/main/assets'
     html=(assets/'index.html').read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+ (assets/'style.css').read_text()+'</style>').replace('<script src="data.js"></script>','<script>'+ (assets/'data.js').read_text()+'</script>').replace('<script src="app.js"></script>','<script>'+ (assets/'app.js').read_text()+'</script>')
+    for script in ('photo_catalog.js','personal_wiki.js'):
+        html=html.replace('<script src="'+script+'"></script>','<script>'+ (assets/script).read_text()+'</script>')
     # Test DOM and application logic on about:blank with a storage adapter, because
     # the execution environment blocks normal browser navigation by policy.
     page.evaluate("""() => { let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}}); }""")

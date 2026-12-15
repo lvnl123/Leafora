@@ -14,9 +14,17 @@ final class PersonalStore extends SQLiteOpenHelper {
         throw new IllegalStateException("Unsupported database upgrade");
     }
     synchronized String read(){
-        try(Cursor c=getReadableDatabase().rawQuery("SELECT payload FROM personal_state WHERE id=1",null)){
-            return c.moveToFirst()?c.getString(0):"";
+        SQLiteDatabase database=getReadableDatabase();
+        StringBuilder out=new StringBuilder();
+        // Read in chunks to avoid CursorWindow's per-row size limit with personal photos.
+        for(int offset=1;;offset+=32768){
+            try(Cursor c=database.rawQuery("SELECT substr(payload,?,32768) FROM personal_state WHERE id=1",new String[]{Integer.toString(offset)})){
+                if(!c.moveToFirst())break;
+                String part=c.getString(0);if(part==null||part.isEmpty())break;out.append(part);
+                if(out.length()>16000000)throw new IllegalStateException("Personal snapshot too large");
+            }
         }
+        return out.toString();
     }
     synchronized boolean write(String value){
         try{

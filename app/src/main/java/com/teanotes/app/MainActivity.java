@@ -22,6 +22,75 @@ public class MainActivity extends Activity {
     private AlarmManager alarms;
     private PersonalStore store;
     private String queuedAction="";
+    private String wikiPhotoToken="";
+    private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203;
+    private String pendingBackup=null;
+    private boolean importingBackup=false;
+    private void photoResult(String token,String value,String error){
+        String js="window.leaforaWikiPhoto && window.leaforaWikiPhoto("+JSONObject.quote(token)+","+JSONObject.quote(value)+","+JSONObject.quote(error)+")";
+        runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+    }
+    @Override protected void onActivityResult(int req,int result,Intent data){
+        super.onActivityResult(req,result,data);
+        if(req==EXPORT_BACKUP){
+            String raw=pendingBackup;pendingBackup=null;
+            if(result!=RESULT_OK||data==null||data.getData()==null||raw==null)return;
+            Uri target=data.getData();
+            new Thread(()->{
+                String message="备份文件已保存";
+                try(OutputStream out=getContentResolver().openOutputStream(target,"wt")){
+                    if(out==null)throw new IOException("No output");
+                    out.write(raw.getBytes(StandardCharsets.UTF_8));
+                }catch(Exception e){message="备份文件写入失败";}
+                final String js="window.leaforaBackupSaved && window.leaforaBackupSaved("+JSONObject.quote(message)+")";
+                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+            },"leafora-export").start();
+            return;
+        }
+        if(req==IMPORT_BACKUP){
+            importingBackup=false;
+            if(result!=RESULT_OK||data==null||data.getData()==null)return;
+            Uri source=data.getData();
+            new Thread(()->{
+                String raw="",error="";
+                try(InputStream in=getContentResolver().openInputStream(source)){
+                    if(in==null)throw new IOException("No input");
+                    ByteArrayOutputStream buffer=new ByteArrayOutputStream();
+                    byte[] chunk=new byte[16384];int count;
+                    while((count=in.read(chunk))!=-1){if(buffer.size()+count>12000000)throw new IOException("Backup too large");buffer.write(chunk,0,count);}
+                    raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
+                }catch(Exception e){error="无法读取 JSON 备份（最大 12 MB）";}
+                String js="window.leaforaBackup && window.leaforaBackup("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
+                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+            },"leafora-import").start();
+            return;
+        }
+        if(req!=PICK_WIKI_PHOTO)return;
+        String token=wikiPhotoToken;wikiPhotoToken="";
+        if(result!=RESULT_OK||data==null||data.getData()==null){photoResult(token,"","");return;}
+        Uri uri=data.getData();
+        new Thread(()->{
+            android.graphics.Bitmap bitmap=null;
+            try{
+                android.graphics.BitmapFactory.Options opts=new android.graphics.BitmapFactory.Options();
+                opts.inJustDecodeBounds=true;
+                try(InputStream in=getContentResolver().openInputStream(uri)){android.graphics.BitmapFactory.decodeStream(in,null,opts);}
+                if(opts.outWidth<=0||opts.outHeight<=0)throw new IOException("Invalid image");
+                int sample=1;while(Math.max(opts.outWidth,opts.outHeight)/sample>1200)sample*=2;
+                opts.inJustDecodeBounds=false;opts.inSampleSize=sample;
+                try(InputStream in=getContentResolver().openInputStream(uri)){bitmap=android.graphics.BitmapFactory.decodeStream(in,null,opts);}
+                if(bitmap==null)throw new IOException("Decode failed");
+                int longest=Math.max(bitmap.getWidth(),bitmap.getHeight());
+                if(longest>720){float scale=720f/longest;android.graphics.Bitmap resized=android.graphics.Bitmap.createScaledBitmap(bitmap,Math.max(1,Math.round(bitmap.getWidth()*scale)),Math.max(1,Math.round(bitmap.getHeight()*scale)),true);if(resized!=bitmap){bitmap.recycle();bitmap=resized;}}
+                ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                for(int quality=82;quality>=22;quality-=10){bytes.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes);if(bytes.size()<=100000)break;}
+                if(bytes.size()>100000)throw new IOException("Photo too large");
+                photoResult(token,"data:image/jpeg;base64,"+android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP),"");
+            }catch(Exception|OutOfMemoryError e){photoResult(token,"","无法读取照片，请选择较小的 JPG 或 PNG 图片");}
+            finally{if(bitmap!=null)bitmap.recycle();}
+        },"leafora-photo").start();
+    }
+
     private synchronized void captureAction(Intent i){
         if(i==null||!LiveBrew.token(this).equals(i.getStringExtra("leafora_token")))return;
         try{queuedAction=new JSONObject().put("alarm",i.getIntExtra("leafora_alarm",0)).put("end",i.getLongExtra("leafora_end",0)).put("action",i.getStringExtra("leafora_action")).toString();}catch(Exception ignored){}
@@ -63,6 +132,25 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
+        @JavascriptInterface public void exportBackup(String raw){runOnUiThread(()->{
+            if(pendingBackup!=null)return;
+            pendingBackup=raw;
+            try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-backup.json");startActivityForResult(i,EXPORT_BACKUP);}
+            catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
+        });}
+        @JavascriptInterface public void importBackup(){runOnUiThread(()->{
+            if(importingBackup)return;importingBackup=true;
+            try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(i,IMPORT_BACKUP);}
+            catch(Exception e){importingBackup=false;android.widget.Toast.makeText(MainActivity.this,"文件选择器不可用",0).show();}
+        });}
+
+        @JavascriptInterface public void pickWikiPhoto(String token){runOnUiThread(()->{
+            if(!wikiPhotoToken.isEmpty()){photoResult(token,"","已有照片选择任务");return;}
+            wikiPhotoToken=token;
+            try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");startActivityForResult(i,PICK_WIKI_PHOTO);}
+            catch(Exception e){wikiPhotoToken="";photoResult(token,"","系统相册不可用");}
+        });}
+
         @JavascriptInterface public String schedule(int id,long end,String name,boolean live){return AlarmStore.schedule(MainActivity.this,id,end,name,live);}
         @JavascriptInterface public String takeLiveAction(){return takeAction();}
         @JavascriptInterface public void liveSettings(){runOnUiThread(()->{
