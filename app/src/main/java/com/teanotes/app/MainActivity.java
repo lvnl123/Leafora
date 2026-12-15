@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private PersonalStore store;
     private String queuedAction="";
     private String wikiPhotoToken="";
+    private boolean wikiPhotoHD=false;
     private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203, IMPORT_TEA_PACK=3204, EXPORT_TEA_PACK=3205;
     private String pendingBackup=null;
     private boolean importingBackup=false;
@@ -68,6 +69,7 @@ public class MainActivity extends Activity {
         }
         if(req!=PICK_WIKI_PHOTO)return;
         String token=wikiPhotoToken;wikiPhotoToken="";
+        final int targetEdge=wikiPhotoHD?1440:720, maxPhotoBytes=wikiPhotoHD?300000:100000;wikiPhotoHD=false;
         if(result!=RESULT_OK||data==null||data.getData()==null){photoResult(token,"","");return;}
         Uri uri=data.getData();
         new Thread(()->{
@@ -77,15 +79,15 @@ public class MainActivity extends Activity {
                 opts.inJustDecodeBounds=true;
                 try(InputStream in=getContentResolver().openInputStream(uri)){android.graphics.BitmapFactory.decodeStream(in,null,opts);}
                 if(opts.outWidth<=0||opts.outHeight<=0)throw new IOException("Invalid image");
-                int sample=1;while(Math.max(opts.outWidth,opts.outHeight)/sample>1200)sample*=2;
+                int sample=1;while(Math.max(opts.outWidth,opts.outHeight)/sample>targetEdge*2)sample*=2;
                 opts.inJustDecodeBounds=false;opts.inSampleSize=sample;
                 try(InputStream in=getContentResolver().openInputStream(uri)){bitmap=android.graphics.BitmapFactory.decodeStream(in,null,opts);}
                 if(bitmap==null)throw new IOException("Decode failed");
                 int longest=Math.max(bitmap.getWidth(),bitmap.getHeight());
-                if(longest>720){float scale=720f/longest;android.graphics.Bitmap resized=android.graphics.Bitmap.createScaledBitmap(bitmap,Math.max(1,Math.round(bitmap.getWidth()*scale)),Math.max(1,Math.round(bitmap.getHeight()*scale)),true);if(resized!=bitmap){bitmap.recycle();bitmap=resized;}}
+                if(longest>targetEdge){float scale=(float)targetEdge/longest;android.graphics.Bitmap resized=android.graphics.Bitmap.createScaledBitmap(bitmap,Math.max(1,Math.round(bitmap.getWidth()*scale)),Math.max(1,Math.round(bitmap.getHeight()*scale)),true);if(resized!=bitmap){bitmap.recycle();bitmap=resized;}}
                 ByteArrayOutputStream bytes=new ByteArrayOutputStream();
-                for(int quality=82;quality>=22;quality-=10){bytes.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes);if(bytes.size()<=100000)break;}
-                if(bytes.size()>100000)throw new IOException("Photo too large");
+                for(int quality=82;quality>=22;quality-=10){bytes.reset();bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG,quality,bytes);if(bytes.size()<=maxPhotoBytes)break;}
+                if(bytes.size()>maxPhotoBytes)throw new IOException("Photo too large");
                 photoResult(token,"data:image/jpeg;base64,"+android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP),"");
             }catch(Exception|OutOfMemoryError e){photoResult(token,"","无法读取照片，请选择较小的 JPG 或 PNG 图片");}
             finally{if(bitmap!=null)bitmap.recycle();}
@@ -174,9 +176,11 @@ public class MainActivity extends Activity {
             catch(Exception e){importingBackup=false;android.widget.Toast.makeText(MainActivity.this,"文件选择器不可用",0).show();}
         });}
 
-        @JavascriptInterface public void pickWikiPhoto(String token){runOnUiThread(()->{
+        @JavascriptInterface public void pickWikiPhoto(String token){chooseWikiPhoto(token,false);}
+        @JavascriptInterface public void pickWikiPhotoHD(String token){chooseWikiPhoto(token,true);}
+        private void chooseWikiPhoto(String token,boolean hd){runOnUiThread(()->{
             if(!wikiPhotoToken.isEmpty()){photoResult(token,"","已有照片选择任务");return;}
-            wikiPhotoToken=token;
+            wikiPhotoToken=token;wikiPhotoHD=hd;
             try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");startActivityForResult(i,PICK_WIKI_PHOTO);}
             catch(Exception e){wikiPhotoToken="";photoResult(token,"","系统相册不可用");}
         });}

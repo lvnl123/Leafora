@@ -3,7 +3,7 @@
 const WIKI_FIELDS=['name','english','aliases','category','teaType','region','process','flavor','appearance','overview','history','storage','grade','cultivar','season','note','tags','sourceUrl','origin','parameterStatus'];
 const WIKI_CATEGORIES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱专题','日本茶','花茶及其他','自定义'];
 const WIKI_TYPES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱生茶专题','再加工茶','再加工茶或调饮','非茶树饮品','自定义'];
-const WIKI_PHOTO_LIMIT=140000, WIKI_TOTAL_PHOTOS=3200000;
+const WIKI_PHOTO_LIMIT=420000, WIKI_TOTAL_PHOTOS=5200000;
 let wikiScope='all', wikiTag='', wikiLayout='list', photoDraft='', photoToken='', photoBusy=false;
 function wikiData(){if(!db.wiki)db.wiki={custom:[],edits:{},hidden:[]};return db.wiki}
 function validWikiPhoto(v){return typeof v==='string'&&v.length<=WIKI_PHOTO_LIMIT&&(v===''||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))}
@@ -36,6 +36,7 @@ function validateWiki(w){
     if(!w.gallery||typeof w.gallery!=='object'||Array.isArray(w.gallery)||Object.keys(w.gallery).length>ids.size)return false;
     for(const [id,pics] of Object.entries(w.gallery)){if(!ids.has(id)||!Array.isArray(pics)||pics.length>6)return false;for(const p of pics){if(!p||!['干茶','茶汤','叶底','包装','茶树','其他'].includes(p.kind)||!p.photo||!validWikiPhoto(p.photo))return false;size+=p.photo.length}}
   }
+  if(w.history!==undefined&&!validateProHistory(w,ids))return false;
   return w.hidden.length<=ids.size&&w.hidden.every(id=>ids.has(id))&&size<=WIKI_TOTAL_PHOTOS;
 }
 function mergeTea(base,edit){let t={...base};if(edit){for(const k of [...WIKI_FIELDS,'temp','seconds','grams','ml','times','photo'])if(edit[k]!==undefined)t[k]=edit[k];t.personal=true}return t}
@@ -79,10 +80,10 @@ function wikiForm(id=''){
     if(d.grams&&d.ml){row.grams=+d.grams;row.ml=+d.ml}else if(d.grams||d.ml){toast('投茶量和对应水量请同时填写');return false}
     if(d.times.trim()){let ts=parseTimes(d.times);if(!ts)return false;row.times=ts}
     row.photo=photoDraft;
-    const previous=db.wiki,w=JSON.parse(JSON.stringify(wikiData()));
+    const previous=db.wiki,w=JSON.parse(JSON.stringify(wikiData()));if(t)recordWikiHistory(w,id);
     if(t?.custom){let idx=w.custom.findIndex(x=>x.id===id);if(idx<0)return false;w.custom[idx]={...row,id}}
     else if(t){w.edits[id]=row}else{row.id='custom-'+uid();w.custom.unshift(row)}
-    if(!validateWiki(w)){toast('档案数据或照片超出容量限制');return false}
+    if(!validateWiki(w)||JSON.stringify(w).length>6000000){toast('档案数据或照片超出容量限制');return false}
     db.wiki=w;if(!save()){db.wiki=previous;return false}
     wikiLimit=24;go('wiki');toast('个人茶叶档案已保存');return true
   });
@@ -92,16 +93,16 @@ window.leaforaWikiPhoto=(token,value,error)=>{
   if(token!==photoToken)return;photoBusy=false;
   if(error){toast(error);return}if(!value)return;
   if(!validWikiPhoto(value)){toast('图片格式或体积不支持');return}
-  if(!$('wikiPhotoPreview'))return;photoDraft=value;$('wikiPhotoPreview').innerHTML='<img class="wiki-photo-large" src="'+esc(value)+'" alt="个人照片预览">';
+  if(!$('wikiPhotoPreview'))return;dialogDirty=true;photoDraft=value;$('wikiPhotoPreview').innerHTML='<img class="wiki-photo-large" src="'+esc(value)+'" alt="个人照片预览">';
 };
 function wikiReset(t){
   if(t.custom)return;
-  confirmAction('恢复内置档案','移除个人编辑、照片和笔记；原始百科内容不变。',()=>{delete wikiData().edits[t.id];save();go('wiki')})
+  confirmAction('恢复内置档案','移除个人编辑、照片和笔记；原始百科内容不变。',()=>{atlasChange(w=>{recordWikiHistory(w,t.id);delete w.edits[t.id]});go('wiki')})
 }
 function wikiToggleHidden(t){const w=wikiData();w.hidden=teaHidden(t.id)?w.hidden.filter(x=>x!==t.id):[...w.hidden,t.id];compareIds=compareIds.filter(x=>x!==t.id);save();go('wiki')}
 function wikiDelete(t){
   if(!t.custom)return;
   if([...db.inventory,...db.sessions,...db.logs,...db.profiles].some(x=>x.teaId===t.id)){toast('该茶品有关联记录，请使用隐藏而非删除');return}
-  confirmAction('删除自定义茶品','将移除档案、照片及收藏；此操作不可撤销。',()=>{let w=wikiData();w.custom=w.custom.filter(x=>x.id!==t.id);if(w.gallery)delete w.gallery[t.id];if(w.groups)w.groups.forEach(g=>g.ids=g.ids.filter(x=>x!==t.id));w.hidden=w.hidden.filter(x=>x!==t.id);db.favorites=db.favorites.filter(x=>x!==t.id);db.wishlist=db.wishlist.filter(x=>x!==t.id);compareIds=compareIds.filter(x=>x!==t.id);save();go('wiki')})
+  confirmAction('删除自定义茶品','将移除档案、照片及收藏；此操作不可撤销。',()=>{let w=wikiData();w.custom=w.custom.filter(x=>x.id!==t.id);if(w.history)delete w.history[t.id];if(w.gallery)delete w.gallery[t.id];if(w.groups)w.groups.forEach(g=>g.ids=g.ids.filter(x=>x!==t.id));w.hidden=w.hidden.filter(x=>x!==t.id);db.favorites=db.favorites.filter(x=>x!==t.id);db.wishlist=db.wishlist.filter(x=>x!==t.id);compareIds=compareIds.filter(x=>x!==t.id);save();go('wiki')})
 }
 function wikiExtra(t){return [['茶树品种','cultivar'],['采摘季节','season'],['等级 / 规格','grade'],['历史与文化','history'],['个人笔记','note'],['个人标签','tags']].filter(([n,k])=>t[k]).map(([n,k])=>'<h3>'+n+'</h3><p class="wiki-multiline">'+esc(t[k])+'</p>').join('')+(t.sourceUrl&&/^https:\/\//i.test(t.sourceUrl)?btn('个人参考资料','wikiPersonalSource',t.id,'secondary small'):'')}
