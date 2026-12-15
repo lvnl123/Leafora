@@ -1,8 +1,8 @@
-# 茶笺 · TeaNotes
+# 茶笺 · Leafora
 
-**v0.1.0 Android 开发预览** — 离线个人饮茶助手。
+**v0.2.0 Android 开发预览** — 离线个人饮茶助手。
 
-Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。原生 Java Activity、AlarmManager 和本地 HTML/CSS/JavaScript WebView 界面；无第三方运行时依赖、无网络权限、无账号、无广告。使用 WebView localStorage 存储版本化个人数据，暂未迁移 SQLite。百科数据独立于个人数据。
+Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。原生 Java Activity、AlarmManager 和本地 HTML/CSS/JavaScript WebView 界面；无第三方运行时依赖、仅手动检查更新访问 GitHub、无账号、无广告。Android 个人档案使用 SQLite 原子快照，保留 WebView 兼容备份并自动迁移旧数据。百科数据独立于个人数据。
 
 ## 当前实现
 
@@ -20,7 +20,7 @@ Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。
 
 ### Android Studio
 
-1. 解压源码，以 Android Studio 打开 `TeaNotes-Android` 根目录（包含 settings.gradle）。
+1. 解压源码，以 Android Studio 打开 项目根目录（包含 settings.gradle）。
 2. 安装 Android SDK Platform 35、Build Tools 35.0.0、JDK 17，Gradle 8.9。首次同步需要联网下载 Android Gradle Plugin 8.7.3。项目不包含 Gradle Wrapper 的二进制文件。
 3. 选择 Gradle 8.9 本地发行版（或者先在有 Gradle 的终端运行 `gradle wrapper --gradle-version 8.9`），同步工程。
 4. Build > Build Bundle(s) / APK(s) > Build APK(s)，或者使用 Gradle 8.9：
@@ -33,11 +33,11 @@ APK 默认位置：`app/build/outputs/apk/debug/app-debug.apk`。这是调试签
 
 ### GitHub Actions（无需在本机安装 SDK）
 
-将根目录内容上传到自己的 GitHub 仓库（包括隐藏目录 `.github`），在 Actions 中运行 `Android debug APK`。工作流配置为安装 JDK 17、Android SDK、Gradle 8.9 并执行 `assembleDebug`，成功时上传 `TeaNotes-debug-apk` 构建产物。当前交付未运行该工作流，也没有推送到仓库。
+将根目录内容上传到自己的 GitHub 仓库（包括隐藏目录 `.github`），在 Actions 中运行 `Android debug APK`。工作流配置为安装 JDK 17、Android SDK、Gradle 8.9 并执行 `assembleDebug`，成功时上传 `Leafora-debug-apk` 并将独立 APK 发布到 [Releases](https://github.com/lvnl123/Leafora/releases)。
 
 ## Android 提醒
 
-首次使用请在设置或冲泡界面检查并授予通知权限；Android 12+ 还需允许精确闹钟。Android 13+ 通知授权和精确闹钟授权可能需要分两次操作。如果权限未授权，则使用非精确闹钟或前台计时，通知可能延迟或不显示。系统强制停止、手机重启以及厂商省电策略可能导致闹钟失效；本版本未实现设备重启后的重新调度。前台计时由实际截止时间计算，不依赖每秒递减；需要用户确认出汤，记录时长会包含提醒完成至确认之间的时间（它是操作记录，不是仪器测量）。
+首次使用请在设置或冲泡界面检查并授予通知权限；Android 12+ 还需允许精确闹钟。Android 13+ 通知授权和精确闹钟授权可能需要分两次操作。如果权限未授权，则使用非精确闹钟或前台计时，通知可能延迟或不显示。系统强制停止、手机重启以及厂商省电策略可能导致闹钟失效；本版本记录活动闹钟，在设备重启解锁、应用更新后尝试恢复；强制停止、系统权限及厂商限制仍可能阻止提醒。前台计时由实际截止时间计算，不依赖每秒递减；需要用户确认出汤，记录时长会包含提醒完成至确认之间的时间（它是操作记录，不是仪器测量）。
 
 Android 侧只允许本地 WebView，资料网站通过外部浏览器打开。个人记录仅存设备；卸载或清除应用数据可能删除记录，请自行备份。
 
@@ -49,11 +49,11 @@ Android 侧只允许本地 WebView，资料网站通过外部浏览器打开。�
 
 - Node.js 对 data.js / app.js 的语法检查通过。
 - Chromium 390×844 视口内执行了 `tests/test_browser.py`，主要流程通过：搜索、收藏、入库、双泡完成、库存 100→97g、评分和风味、统计、实验、茶器水质、配方、换主题、JSON 恢复与冲泡参数重算。因执行环境阻止 URL 导航，测试使用内联页面和模拟 localStorage，而非真实 Android 存储。测试脚本需要 Python Playwright 与 Chromium（可自行调整 executable_path）。
-- 当前环境没有 Android SDK/Gradle，且无法下载，因此 **没有编译 APK，没有完成 Android 真机、后台闹钟、WebView 版本兼容性及发布签名验证**。GitHub Actions 是待执行的构建配置，不是成功构建记录。
+- v0.1.0 已通过 GitHub Actions 构建；v0.2.0 的新功能尚待 CI 和 Android 真机验证。
 
 ## 后续完整版本规划（未实现）
 
-1. Android 真机测试，数据库迁移到 SQLite，闹钟重启恢复、锁屏操作、通知配置与系统小组件。
+1. Android 真机测试、SQLite 数据迁移验证、锁屏操作、通知配置、稳定签名与系统小组件。
 2. 茶叶知识库扩大到至少 100–500 种；逐条溯源、图片授权、完整历史与产区、标准文献及数据包增量更新。
 3. 更完整的风味轮/雷达图、对照图表、年度报告、储存/适饮提醒、消费分析、二维码茶罐标签、配方用量换算。
 4. OCR 包装扫描、带出处的联网 AI、照片识别（不承诺产地或真伪）、自愿的云同步、导出 PDF、蓝牙秤/温度计、地图、白噪音、多语言与 iOS。
@@ -65,3 +65,10 @@ Android 侧只允许本地 WebView，资料网站通过外部浏览器打开。�
 - `app/src/main/res/`：原生主题与应用图标
 - `.github/workflows/android.yml`：APK 构建配置
 - `tests/test_browser.py`：浏览器功能回归脚本
+
+## v0.2.0 升级注意
+
+- 安装前在旧版设置导出 JSON。旧版使用 CI 临时调试签名，新 APK 可能无法覆盖安装；如签名不一致，备份后卸载旧版，再安装并导入。备份不含活动计时器。
+- 固定签名尚未配置，不将签名私钥提交到公开仓库。后续需由维护者配置私有签名凭据。
+- 手动检查更新使用 GitHub Releases API（包含预发布版），无自动上传个人数据。下载仍由系统浏览器处理。
+- SQLite 目前保存兼容原始 JSON 格式的事务快照，不是逐业务表关系模型。

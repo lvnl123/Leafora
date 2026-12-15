@@ -11,13 +11,19 @@ import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
 import org.json.JSONObject;
+import org.json.JSONArray;
+import java.net.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private WebView web;
     private AlarmManager alarms;
+    private PersonalStore store;
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         alarms = (AlarmManager)getSystemService(ALARM_SERVICE);
+        store=new PersonalStore(this);
         TeaAlarm.channel(this);
         web = new WebView(this);
         web.setBackgroundColor(0xfff6f5ef);
@@ -45,24 +51,42 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(),"TeaAndroid");
         web.loadUrl("file:///android_asset/index.html");
     }
-    private PendingIntent alarmIntent(int id, String name) {
-        Intent i = new Intent(this,TeaAlarm.class).putExtra("id",id).putExtra("name",name);
-        return PendingIntent.getBroadcast(this,id,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
-    }
     public class Bridge {
-        @JavascriptInterface public String schedule(int id,long end,String name) {
-            if(id<=0 || end<=System.currentTimeMillis()) return "invalid";
-            PendingIntent p=alarmIntent(id,name);
-            try {
-                if(Build.VERSION.SDK_INT<31 || alarms.canScheduleExactAlarms()) {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,p); return "exact";
-                }
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP,end,p); return "inexact";
-            } catch(Exception e) {return "error";}
-        }
-        @JavascriptInterface public void cancel(int id) {
-            alarms.cancel(alarmIntent(id,""));
-            ((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(id);
+        @JavascriptInterface public String schedule(int id,long end,String name){return AlarmStore.schedule(MainActivity.this,id,end,name);}
+        @JavascriptInterface public void cancel(int id){AlarmStore.cancel(MainActivity.this,id);}
+        @JavascriptInterface public String loadState(){return store.read();}
+        @JavascriptInterface public boolean saveState(String value){return store.write(value);}
+        @JavascriptInterface public String version(){return BuildConfig.VERSION_NAME;}
+        @JavascriptInterface public void checkUpdate(){
+            new Thread(()->{
+                JSONObject result=new JSONObject();
+                HttpURLConnection connection=null;
+                try{
+                    connection=(HttpURLConnection)new URL("https://api.github.com/repos/lvnl123/Leafora/releases?per_page=30").openConnection();
+                    connection.setConnectTimeout(10000);connection.setReadTimeout(10000);
+                    connection.setRequestProperty("Accept","application/vnd.github+json");
+                    connection.setRequestProperty("User-Agent","Leafora-Android");
+                    if(connection.getResponseCode()!=200)throw new IOException("HTTP "+connection.getResponseCode());
+                    StringBuilder body=new StringBuilder();
+                    try(BufferedReader reader=new BufferedReader(new InputStreamReader(connection.getInputStream(),StandardCharsets.UTF_8))){
+                        String line;while((line=reader.readLine())!=null){body.append(line);if(body.length()>2000000)throw new IOException("Response too large");}
+                    }
+                    JSONArray releases=new JSONArray(body.toString());
+                    JSONArray tags=new JSONArray();
+                    for(int n=0;n<releases.length();n++){
+                        JSONObject r=releases.getJSONObject(n);if(r.optBoolean("draft"))continue;
+                        JSONArray assets=r.optJSONArray("assets");boolean hasApk=false;
+                        if(assets!=null)for(int j=0;j<assets.length();j++){
+                            if(assets.getJSONObject(j).optString("name").matches("Leafora-v[0-9]+\\.[0-9]+\\.[0-9]+\\.apk")){hasApk=true;break;}
+                        }
+                        if(hasApk)tags.put(r.optString("tag_name"));
+                    }
+                    result.put("tags",tags);
+                }catch(Exception e){try{result.put("error","无法获取版本信息，请检查网络或稍后重试");}catch(Exception ignored){}}
+                finally{if(connection!=null)connection.disconnect();}
+                String js="window.leaforaUpdate && window.leaforaUpdate("+JSONObject.quote(result.toString())+")";
+                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+            },"leafora-update").start();
         }
         @JavascriptInterface public String status() {
             boolean exact=Build.VERSION.SDK_INT<31||alarms.canScheduleExactAlarms();
@@ -86,5 +110,5 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
     @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);else super.onBackPressed();}
-    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");web.destroy();}super.onDestroy();}
+    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
