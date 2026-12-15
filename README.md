@@ -1,0 +1,67 @@
+# 茶笺 · TeaNotes
+
+**v0.1.0 Android 开发预览** — 离线个人饮茶助手。
+
+Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。原生 Java Activity、AlarmManager 和本地 HTML/CSS/JavaScript WebView 界面；无第三方运行时依赖、无网络权限、无账号、无广告。使用 WebView localStorage 存储版本化个人数据，暂未迁移 SQLite。百科数据独立于个人数据。
+
+## 当前实现
+
+- 五个主要页面：首页、冲泡、百科、茶仓、我的；六套主题及专注模式。
+- 82 个离线茶品档案：名称、产区、分类、工艺、风味、建议水温及时间，全文关键字筛选、分类、收藏、心愿清单。
+- 10 种冲泡模式：杯/壶泡、功夫茶、玻璃杯、英式、日式、冷藏冷泡、煮茶、抹茶、自定义审评、自定义。每个方案 1–20 泡，最多 12 个并行茶席。
+- 逐泡计时、暂停、继续、提前出汤、延长缩短、保存常用方案。Android 原生闹钟通知桥；浏览器版仅保证前台逻辑。
+- 茶仓批次/库存/价格/开封/储存档案；完成一整次茶席后按投茶重量扣减一次。删除历史日志不返还库存。
+- 品鉴评分、10 个感官维度、16 个风味标签、逐泡实际时间与备注；统计、当月日历。
+- 实验室：手动录入 A/B 对照、从既有评分日志生成对照；茶器、水质档案及冲泡选择；4 个基础调饮配方及自定义计时。
+- 茶艺助手（本地规则建议，非联网 AI），知识卡、产区检索、基础自测和来源链接。
+- JSON 导出、粘贴 JSON 恢复、CSV 日志导出（Android 使用系统分享，浏览器使用文件下载；备份不包括活动计时器）。
+
+## 构建 Android APK
+
+### Android Studio
+
+1. 解压源码，以 Android Studio 打开 `TeaNotes-Android` 根目录（包含 settings.gradle）。
+2. 安装 Android SDK Platform 35、Build Tools 35.0.0、JDK 17，Gradle 8.9。首次同步需要联网下载 Android Gradle Plugin 8.7.3。项目不包含 Gradle Wrapper 的二进制文件。
+3. 选择 Gradle 8.9 本地发行版（或者先在有 Gradle 的终端运行 `gradle wrapper --gradle-version 8.9`），同步工程。
+4. Build > Build Bundle(s) / APK(s) > Build APK(s)，或者使用 Gradle 8.9：
+
+```sh
+gradle :app:assembleDebug
+```
+
+APK 默认位置：`app/build/outputs/apk/debug/app-debug.apk`。这是调试签名版本，正式发布需要配置自己的签名和上架相关要求。
+
+### GitHub Actions（无需在本机安装 SDK）
+
+将根目录内容上传到自己的 GitHub 仓库（包括隐藏目录 `.github`），在 Actions 中运行 `Android debug APK`。工作流配置为安装 JDK 17、Android SDK、Gradle 8.9 并执行 `assembleDebug`，成功时上传 `TeaNotes-debug-apk` 构建产物。当前交付未运行该工作流，也没有推送到仓库。
+
+## Android 提醒
+
+首次使用请在设置或冲泡界面检查并授予通知权限；Android 12+ 还需允许精确闹钟。Android 13+ 通知授权和精确闹钟授权可能需要分两次操作。如果权限未授权，则使用非精确闹钟或前台计时，通知可能延迟或不显示。系统强制停止、手机重启以及厂商省电策略可能导致闹钟失效；本版本未实现设备重启后的重新调度。前台计时由实际截止时间计算，不依赖每秒递减；需要用户确认出汤，记录时长会包含提醒完成至确认之间的时间（它是操作记录，不是仪器测量）。
+
+Android 侧只允许本地 WebView，资料网站通过外部浏览器打开。个人记录仅存设备；卸载或清除应用数据可能删除记录，请自行备份。
+
+## 茶叶数据说明
+
+`app/src/main/assets/data.js` 是编辑整理的初始数据集。具体茶品的温度、时长和投茶量为可修改的起始估算，并未逐一进行实测或权威标准核验。原站参考地址在应用“资料来源”及 `SOURCES.md`。百科内容不等于权威审评标准；实际冲泡根据包装建议、茶器、口感调整。日式与普洱专题是交叉检索入口，不是独立的六大茶类。花草饮品并不都是茶树茶。
+
+## 测试状态
+
+- Node.js 对 data.js / app.js 的语法检查通过。
+- Chromium 390×844 视口内执行了 `tests/test_browser.py`，主要流程通过：搜索、收藏、入库、双泡完成、库存 100→97g、评分和风味、统计、实验、茶器水质、配方、换主题、JSON 恢复与冲泡参数重算。因执行环境阻止 URL 导航，测试使用内联页面和模拟 localStorage，而非真实 Android 存储。测试脚本需要 Python Playwright 与 Chromium（可自行调整 executable_path）。
+- 当前环境没有 Android SDK/Gradle，且无法下载，因此 **没有编译 APK，没有完成 Android 真机、后台闹钟、WebView 版本兼容性及发布签名验证**。GitHub Actions 是待执行的构建配置，不是成功构建记录。
+
+## 后续完整版本规划（未实现）
+
+1. Android 真机测试，数据库迁移到 SQLite，闹钟重启恢复、锁屏操作、通知配置与系统小组件。
+2. 茶叶知识库扩大到至少 100–500 种；逐条溯源、图片授权、完整历史与产区、标准文献及数据包增量更新。
+3. 更完整的风味轮/雷达图、对照图表、年度报告、储存/适饮提醒、消费分析、二维码茶罐标签、配方用量换算。
+4. OCR 包装扫描、带出处的联网 AI、照片识别（不承诺产地或真伪）、自愿的云同步、导出 PDF、蓝牙秤/温度计、地图、白噪音、多语言与 iOS。
+
+## 项目结构
+
+- `app/src/main/java/com/teanotes/app/`：原生应用、桥接接口及 AlarmReceiver
+- `app/src/main/assets/`：应用页面、CSS、交互逻辑、初始百科数据
+- `app/src/main/res/`：原生主题与应用图标
+- `.github/workflows/android.yml`：APK 构建配置
+- `tests/test_browser.py`：浏览器功能回归脚本
