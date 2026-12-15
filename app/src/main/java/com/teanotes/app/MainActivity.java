@@ -7,6 +7,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.provider.AlarmClock;
 import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
@@ -65,7 +66,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String schedule(int id,long end,String name,boolean live){return AlarmStore.schedule(MainActivity.this,id,end,name,live);}
         @JavascriptInterface public String takeLiveAction(){return takeAction();}
         @JavascriptInterface public void liveSettings(){runOnUiThread(()->{
-            try{if(Build.VERSION.SDK_INT>=36){startActivity(new Intent("android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS").putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));return;}}catch(Exception ignored){}
+            try{if(Build.VERSION.SDK_INT>=36){startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));return;}}catch(Exception ignored){}
             startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
         });}
         @JavascriptInterface public void cancel(int id){AlarmStore.cancel(MainActivity.this,id);}
@@ -103,6 +104,30 @@ public class MainActivity extends Activity {
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
             },"leafora-update").start();
         }
+        @JavascriptInterface public String diagnostics(){return LiveBrew.diagnostics(MainActivity.this).toString();}
+        @JavascriptInterface public void notificationPermission(){runOnUiThread(()->{
+            if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED
+                &&!getPreferences(MODE_PRIVATE).getBoolean("noticeRequested",false)){
+                getPreferences(MODE_PRIVATE).edit().putBoolean("noticeRequested",true).apply();
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},102);
+            }else startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()));
+        });}
+        @JavascriptInterface public void exactPermission(){runOnUiThread(()->{
+            if(Build.VERSION.SDK_INT>=31&&!alarms.canScheduleExactAlarms()){
+                try{startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,Uri.parse("package:"+getPackageName())));}
+                catch(ActivityNotFoundException e){android.widget.Toast.makeText(MainActivity.this,"系统不提供此设置",0).show();}
+            }
+        });}
+        @JavascriptInterface public void channelSettings(){runOnUiThread(()->{
+            startActivity(new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID,LiveBrew.CHANNEL));
+        });}
+        @JavascriptInterface public void systemTimer(int seconds,String label){runOnUiThread(()->{
+            if(seconds<1||seconds>86400)return;
+            try{startActivity(new Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH,seconds)
+                .putExtra(AlarmClock.EXTRA_MESSAGE,label).putExtra(AlarmClock.EXTRA_SKIP_UI,false));}
+            catch(ActivityNotFoundException|SecurityException e){android.widget.Toast.makeText(MainActivity.this,"此手机没有可用的系统倒计时接口",android.widget.Toast.LENGTH_LONG).show();}
+        });}
         @JavascriptInterface public String status() {
             boolean exact=Build.VERSION.SDK_INT<31||alarms.canScheduleExactAlarms();
             boolean notice=((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).areNotificationsEnabled();
@@ -122,6 +147,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void copy(String value){runOnUiThread(()->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("茶笺",value)));}
         @JavascriptInterface public void open(String url){runOnUiThread(()->{try{Uri u=Uri.parse(url);if("https".equals(u.getScheme()))startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}});}
         @JavascriptInterface public void keepAwake(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
+        super.onRequestPermissionsResult(request,permissions,grants);
+        if(web!=null&&(request==101||request==102))web.evaluateJavascript("window.appResume && appResume()",null);
     }
     @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
     @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);else super.onBackPressed();}

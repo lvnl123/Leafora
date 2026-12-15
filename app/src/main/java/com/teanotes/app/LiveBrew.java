@@ -14,7 +14,30 @@ final class LiveBrew {
     }
     static boolean supported(Context c){
         if(Build.VERSION.SDK_INT<36)return false;
-        try{return Boolean.TRUE.equals(NotificationManager.class.getMethod("canPostPromotedNotifications").invoke(c.getSystemService(NotificationManager.class)));}catch(Exception e){return false;}
+        try{return c.getSystemService(NotificationManager.class).canPostPromotedNotifications();}catch(Exception e){return false;}
+    }
+    static synchronized org.json.JSONObject diagnostics(Context c){
+        org.json.JSONObject d=new org.json.JSONObject();
+        NotificationManager nm=c.getSystemService(NotificationManager.class);
+        try{
+            NotificationChannel ch=nm.getNotificationChannel(CHANNEL);
+            int active=0,promoted=0;
+            for(android.service.notification.StatusBarNotification n:nm.getActiveNotifications()){
+                if(TAG.equals(n.getTag())){
+                    active++;
+                    if(Build.VERSION.SDK_INT>=36&&(n.getNotification().flags&Notification.FLAG_PROMOTED_ONGOING)!=0)promoted++;
+                }
+            }
+            d.put("liveChannel",ch!=null&&ch.getImportance()!=NotificationManager.IMPORTANCE_NONE);
+            d.put("liveActive",active).put("livePromoted",promoted);
+            d.put("liveResult",prefs(c).getString("last_result","not_sent"));
+            d.put("promotable",prefs(c).getBoolean("last_eligible",false));
+            d.put("manufacturer",Build.MANUFACTURER).put("model",Build.MODEL);
+        }catch(Exception ignored){}
+        return d;
+    }
+    private static void result(Context c,String status,boolean eligible){
+        prefs(c).edit().putString("last_result",status).putBoolean("last_eligible",eligible).apply();
     }
     static void channel(Context c){
         NotificationChannel ch=new NotificationChannel(CHANNEL,"实时冲泡倒计时",NotificationManager.IMPORTANCE_DEFAULT);
@@ -30,11 +53,12 @@ final class LiveBrew {
         return PendingIntent.getActivity(c,id,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
     }
     static synchronized void show(Context c,int id,long end,String name,boolean enabled){
-        if(!enabled||end<=System.currentTimeMillis()){hide(c,id);return;}
-        if(prefs(c).getBoolean("dismiss_"+id,false))return;
+        if(!enabled||end<=System.currentTimeMillis()){hide(c,id);result(c,enabled?"expired":"disabled",false);return;}
+        if(prefs(c).getBoolean("dismiss_"+id,false)){result(c,"dismissed",false);return;}
         NotificationManager nm=c.getSystemService(NotificationManager.class);
-        if(!nm.areNotificationsEnabled())return;
+        if(!nm.areNotificationsEnabled()){result(c,"permission_blocked",false);return;}
         channel(c);
+        if(nm.getNotificationChannel(CHANNEL).getImportance()==NotificationManager.IMPORTANCE_NONE){result(c,"channel_blocked",false);return;}
         Intent delete=new Intent(c,LiveDismissReceiver.class).putExtra("id",id).putExtra("end",end);
         PendingIntent dp=PendingIntent.getBroadcast(c,id,delete,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b=new Notification.Builder(c,CHANNEL)
@@ -46,10 +70,11 @@ final class LiveBrew {
             .addAction(new Notification.Action.Builder(null,"暂停",open(c,id,end,"pause")).build())
             .addAction(new Notification.Action.Builder(null,"+5 秒",open(c,id,end,"add")).build())
             .addAction(new Notification.Action.Builder(null,"出汤",open(c,id,end,"pour")).build());
-        if(Build.VERSION.SDK_INT>=36){
-            Bundle extras=new Bundle();extras.putBoolean("android.requestPromotedOngoing",true);b.addExtras(extras);
-        }
-        try{nm.notify(TAG,id,b.build());}catch(SecurityException ignored){}
+        if(Build.VERSION.SDK_INT>=36)b.setRequestPromotedOngoing(true);
+        Notification n=b.build();
+        boolean eligible=Build.VERSION.SDK_INT>=36&&n.hasPromotableCharacteristics();
+        try{nm.notify(TAG,id,n);result(c,"sent",eligible);}
+        catch(RuntimeException e){result(c,"post_error",eligible);android.util.Log.w("Leafora","Live notification failed",e);}
     }
     static synchronized void dismiss(Context c,int id){if(id>0)prefs(c).edit().putBoolean("dismiss_"+id,true).apply();}
     static synchronized void hide(Context c,int id){c.getSystemService(NotificationManager.class).cancel(TAG,id);}
