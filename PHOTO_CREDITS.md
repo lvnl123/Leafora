@@ -1,6 +1,6 @@
 # 茶叶图片来源及许可
 
-首批八张真实图片来自 Wikimedia Commons。构建时下载，缩小尺寸并重新编码为 JPEG，许可保持不变。应用显示署名、原始文件、许可及图像内容。照片不能证明具体商品、年份、香型或产区。未成功下载的照片不冒充已内置。
+本版配置 24 张实拍图。构建时下载、缩小、JPEG 转码，维持原许可。只显示打包成功的照片。没有本茶品实拍时可以显示明确标为“同类示意”的茶类代表照片；不得据照片判定品种或产地。
 
 - tea001 — [Longjing_tea_leaves.jpg](https://commons.wikimedia.org/wiki/File:Longjing_tea_leaves.jpg)；Gary Soup；[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)；龙井干茶示例（照片不能证明具体产区）。
 - tea002 — [Biluochun_(medium_grade,_spring_2007).jpg](https://commons.wikimedia.org/wiki/File:Biluochun_(medium_grade%2C_spring_2007).jpg)；Verylikerice (English Wikipedia)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；江苏碧螺春干茶示例。
@@ -10,3 +10,19 @@
 - tea061 — [Raw_Pu_erh.jpg](https://commons.wikimedia.org/wiki/File:Raw_Pu_erh.jpg)；Qirille；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；普洱生茶茶饼。
 - tea067 — [Gyokuro-after-steeping.jpg](https://commons.wikimedia.org/wiki/File:Gyokuro-after-steeping.jpg)；Washing Machine；[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)；玉露冲泡后的叶底。
 - tea072 — [Matcha_layout_with_leaf,_tea,_and_powder.jpg](https://commons.wikimedia.org/wiki/File:Matcha_layout_with_leaf%2C_tea%2C_and_powder.jpg)；dungthuyvunguyen；[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)；抹茶粉、茶叶与茶汤。
+- tea003 — [Maofeng_(medium_grade,_spring_2007).jpg](https://commons.wikimedia.org/wiki/File:Maofeng_(medium_grade%2C_spring_2007).jpg)；Verylikerice；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；黄山毛峰实拍示例。
+- tea005 — [Taiping_monkey_tea.JPG](https://commons.wikimedia.org/wiki/File:Taiping_monkey_tea.JPG)；Gisling；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；太平猴魁实拍示例。
+- tea017 — [China_Fancy_White_Peony_Tea.jpg](https://commons.wikimedia.org/wiki/File:China_Fancy_White_Peony_Tea.jpg)；Selena N. B. H.；[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)；白牡丹实拍示例。
+- tea019 — [Shou_Mei_tea.JPG](https://commons.wikimedia.org/wiki/File:Shou_Mei_tea.JPG)；Matros；[Public domain](https://commons.wikimedia.org/wiki/Commons:Public_domain)；寿眉实拍示例。
+- tea023 — [Huoshan_Huangya_tea_leaves.jpg](https://commons.wikimedia.org/wiki/File:Huoshan_Huangya_tea_leaves.jpg)；Iateasquirrel；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；霍山黄芽干茶示例。
+- tea030 — [Da_Hong_Pao_Oolong_tea_leaf.jpg](https://commons.wikimedia.org/wiki/File:Da_Hong_Pao_Oolong_tea_leaf.jpg)；Iateasquirrel (English Wikipedia)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；大红袍干茶示例。
+- tea035 — [Fo_Shou_Oolong_tea_leaf_close.jpg](https://commons.wikimedia.org/wiki/File:Fo_Shou_Oolong_tea_leaf_close.jpg)；Iateasquirrel (English Wikipedia)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；佛手乌龙茶叶示例，具体产地未确认。
+- tea050 — [Assam_black_tea.jpg](https://commons.wikimedia.org/wiki/File:Assam_black_tea.jpg)；Paweł Więcek (evilcoven)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；阿萨姆红茶示例。
+- tea056 — [Anhua_Fuzhuan_Fermented_Tea.jpg](https://commons.wikimedia.org/wiki/File:Anhua_Fuzhuan_Fermented_Tea.jpg)；Kasuga；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；湖南安化茯砖黑茶。
+- tea066 — [2017_Kagoshima_sencha.jpg](https://commons.wikimedia.org/wiki/File:2017_Kagoshima_sencha.jpg)；Difference engine；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；鹿儿岛深蒸煎茶。
+- tea069 — [Genmaicha.jpg](https://commons.wikimedia.org/wiki/File:Genmaicha.jpg)；Teabuzzed；[Public domain](https://commons.wikimedia.org/wiki/Commons:Public_domain)；玄米茶实拍示例。
+- tea070 — [Hojicha_Dark_Roast.jpg](https://commons.wikimedia.org/wiki/File:Hojicha_Dark_Roast.jpg)；Francois Mathieu；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；深焙焙茶示例。
+- tea073 — [Dried_jasmine_tea.jpg](https://commons.wikimedia.org/wiki/File:Dried_jasmine_tea.jpg)；Fumikas Sagisavas；[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)；茉莉花茶干茶。
+- tea076 — [Chrysanthemum_tea.jpg](https://commons.wikimedia.org/wiki/File:Chrysanthemum_tea.jpg)；최광모 (Kwangmo)；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；菊花茶原料示例。
+- tea078 — [Rooibos_tea.jpg](https://commons.wikimedia.org/wiki/File:Rooibos_tea.jpg)；KENPEI；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；路易波士实拍示例。
+- tea107 — [Bai_Jiguan.jpg](https://commons.wikimedia.org/wiki/File:Bai_Jiguan.jpg)；Difference engine；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；武夷白鸡冠实拍示例。

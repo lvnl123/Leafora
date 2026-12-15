@@ -23,7 +23,7 @@ public class MainActivity extends Activity {
     private PersonalStore store;
     private String queuedAction="";
     private String wikiPhotoToken="";
-    private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203;
+    private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203, IMPORT_TEA_PACK=3204, EXPORT_TEA_PACK=3205;
     private String pendingBackup=null;
     private boolean importingBackup=false;
     private void photoResult(String token,String value,String error){
@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);
-        if(req==EXPORT_BACKUP){
+        if(req==EXPORT_BACKUP||req==EXPORT_TEA_PACK){
             String raw=pendingBackup;pendingBackup=null;
             if(result!=RESULT_OK||data==null||data.getData()==null||raw==null)return;
             Uri target=data.getData();
@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
             },"leafora-export").start();
             return;
         }
-        if(req==IMPORT_BACKUP){
+        if(req==IMPORT_BACKUP||req==IMPORT_TEA_PACK){
             importingBackup=false;
             if(result!=RESULT_OK||data==null||data.getData()==null)return;
             Uri source=data.getData();
@@ -60,7 +60,8 @@ public class MainActivity extends Activity {
                     while((count=in.read(chunk))!=-1){if(buffer.size()+count>12000000)throw new IOException("Backup too large");buffer.write(chunk,0,count);}
                     raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
                 }catch(Exception e){error="无法读取 JSON 备份（最大 12 MB）";}
-                String js="window.leaforaBackup && window.leaforaBackup("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
+                String callback=req==IMPORT_TEA_PACK?"leaforaTeaPack":"leaforaBackup";
+                String js="window."+callback+" && window."+callback+"("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
             },"leafora-import").start();
             return;
@@ -138,6 +139,35 @@ public class MainActivity extends Activity {
             try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-backup.json");startActivityForResult(i,EXPORT_BACKUP);}
             catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
         });}
+        @JavascriptInterface public void importTeaPack(){runOnUiThread(()->{
+            if(importingBackup)return;importingBackup=true;
+            try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(i,IMPORT_TEA_PACK);}
+            catch(Exception e){importingBackup=false;android.widget.Toast.makeText(MainActivity.this,"文件选择器不可用",0).show();}
+        });}
+        @JavascriptInterface public void exportTeaPack(String raw){runOnUiThread(()->{
+            if(pendingBackup!=null)return;pendingBackup=raw;
+            try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-teas.json");startActivityForResult(i,EXPORT_TEA_PACK);}
+            catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
+        });}
+        @JavascriptInterface public void readTeaDatabase(){
+            new Thread(()->{
+                String raw="",error="";HttpURLConnection conn=null;
+                try{
+                    conn=(HttpURLConnection)new URL("https://chinatea.house/data/chinese-tea-dataset.json").openConnection();
+                    conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(12000);conn.setReadTimeout(15000);
+                    conn.setRequestProperty("Accept","application/json");conn.setRequestProperty("User-Agent","Leafora-Android");
+                    if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
+                    try(InputStream in=conn.getInputStream()){
+                        ByteArrayOutputStream bytes=new ByteArrayOutputStream();byte[] buf=new byte[16384];int n;
+                        while((n=in.read(buf))!=-1){if(bytes.size()+n>6000000)throw new IOException("Dataset too large");bytes.write(buf,0,n);}
+                        raw=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
+                    }
+                }catch(Exception e){error="读取茶叶数据库失败，请检查网络，或从原站下载 JSON 后本地导入。";}
+                finally{if(conn!=null)conn.disconnect();}
+                String js="window.leaforaTeaDatabase && window.leaforaTeaDatabase("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
+                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+            },"leafora-database").start();
+        }
         @JavascriptInterface public void importBackup(){runOnUiThread(()->{
             if(importingBackup)return;importingBackup=true;
             try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");startActivityForResult(i,IMPORT_BACKUP);}

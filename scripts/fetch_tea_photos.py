@@ -28,5 +28,6 @@ for tea_id, entry in catalog.items():
             if attempt<2: time.sleep(2**attempt)
     if tea_id not in ok and dest.exists(): dest.unlink()
 (out/'manifest.json').write_text(json.dumps(ok),encoding='utf-8')
+(assets/'photo_available.js').write_text('const TEA_PHOTO_AVAILABLE = '+json.dumps(ok)+';\n',encoding='utf-8')
 print(f'::notice::Bundled {len(ok)}/{len(catalog)} licensed tea photos')
 if len(ok)<len(catalog): print('::warning::Some photos are unavailable; the app will label them as missing.')

@@ -1,6 +1,6 @@
 'use strict';
 // User encyclopedia is separate from immutable bundled TEAS.
-const WIKI_FIELDS=['name','english','aliases','category','teaType','region','process','flavor','appearance','overview','history','storage','grade','cultivar','season','note','tags','sourceUrl'];
+const WIKI_FIELDS=['name','english','aliases','category','teaType','region','process','flavor','appearance','overview','history','storage','grade','cultivar','season','note','tags','sourceUrl','origin','parameterStatus'];
 const WIKI_CATEGORIES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱专题','日本茶','花茶及其他','自定义'];
 const WIKI_TYPES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱生茶专题','再加工茶','再加工茶或调饮','非茶树饮品','自定义'];
 const WIKI_PHOTO_LIMIT=140000, WIKI_TOTAL_PHOTOS=1800000;
@@ -9,7 +9,7 @@ function wikiData(){if(!db.wiki)db.wiki={custom:[],edits:{},hidden:[]};return db
 function validWikiPhoto(v){return typeof v==='string'&&v.length<=WIKI_PHOTO_LIMIT&&(v===''||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))}
 function validateWiki(w){
   if(w===undefined)return true;
-  if(!w||!Array.isArray(w.custom)||w.custom.length>300||!w.edits||typeof w.edits!=='object'||Array.isArray(w.edits)||!Array.isArray(w.hidden))return false;
+  if(!w||!Array.isArray(w.custom)||w.custom.length>3000||!w.edits||typeof w.edits!=='object'||Array.isArray(w.edits)||!Array.isArray(w.hidden))return false;
   let ids=new Set(TEAS.map(t=>t.id)),size=0;
   const validRow=r=>{
     if(!r||typeof r!=='object'||Array.isArray(r))return false;
@@ -30,22 +30,22 @@ function validateWiki(w){
   return w.hidden.length<=ids.size&&w.hidden.every(id=>ids.has(id))&&size<=WIKI_TOTAL_PHOTOS;
 }
 function mergeTea(base,edit){let t={...base};if(edit){for(const k of [...WIKI_FIELDS,'temp','seconds','grams','ml','times','photo'])if(edit[k]!==undefined)t[k]=edit[k];t.personal=true}return t}
-function allTeas(){const w=wikiData();return [...TEAS.map(t=>mergeTea(t,w.edits[t.id])),...w.custom.map(t=>({...t,custom:true,personal:true,referenceIds:[],reviewStatus:'个人自定义',parameterStatus:'个人参数',source:'个人录入'}))]}
+function allTeas(){const w=wikiData();return [...TEAS.map(t=>mergeTea(t,w.edits[t.id])),...w.custom.map(t=>({...t,custom:true,personal:true,referenceIds:[],reviewStatus:t.origin?'数据库导入':'个人自定义',parameterStatus:t.parameterStatus||'个人参数',source:t.origin||'个人录入'}))]}
 function teaHidden(id){return wikiData().hidden.includes(id)}
 function visibleTeas(){return allTeas().filter(t=>!teaHidden(t.id))}
 function teaOptions(id){return allTeas().filter(t=>!teaHidden(t.id)||t.id===id).map(t=>[t.id,t.name+(teaHidden(t.id)?'（已隐藏）':'')])}
 function wikiPicture(t,large=false){
   let cls=large?'wiki-photo-large':'wiki-photo-small';
   if(t.photo&&validWikiPhoto(t.photo))return '<img class="'+cls+'" src="'+esc(t.photo)+'" alt="'+esc(t.name+' · 个人照片')+'" loading="lazy">';
-  let p=TEA_PHOTOS[t.id];
+  let info=wikiPhotoInfo(t),p=info&&TEA_PHOTOS[info.id];
   let placeholder='<div class="'+cls+' wiki-photo-empty">'+(large?'暂无实拍图片':esc((t.teaType||t.category||'茶')[0]))+'</div>';
   if(!p)return placeholder;
-  return '<div class="wiki-photo-wrap"><img class="'+cls+'" src="photos/'+esc(t.id)+'.jpg" alt="'+esc(p[4])+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden class="'+cls+' wiki-photo-empty">'+(large?'离线照片未打包':esc((t.teaType||t.category)[0]))+'</div></div>';
+  return '<div class="wiki-photo-wrap"><img class="'+cls+'" src="photos/'+esc(info.id)+'.jpg" alt="'+esc(p[4])+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden class="'+cls+' wiki-photo-empty">'+(large?'离线照片未打包':esc((t.teaType||t.category)[0]))+'</div>'+(info.example?'<span class="wiki-photo-badge">同类示意</span>':'')+'</div>';
 }
 function wikiCredit(t){
   if(t.photo&&validWikiPhoto(t.photo))return '<p class="hint">个人照片 · 仅保存在本机及个人备份中</p>';
-  let p=TEA_PHOTOS[t.id];if(!p)return '<p class="hint">暂缺有明确授权的实拍图，可自行添加照片。</p>';
-  return '<p class="hint">'+esc(p[4])+' · '+esc(p[1])+' · '+esc(p[2])+' · 图片缩小并转码</p><div class="row wrap">'+btn('原图及署名','photoSource',t.id,'ghost small')+btn('许可','photoLicense',t.id,'ghost small')+'</div>';
+  let info=wikiPhotoInfo(t),p=info&&TEA_PHOTOS[info.id];if(!p)return '<p class="hint">暂缺有明确授权的实拍图，可自行添加照片。</p>';
+  return '<p class="hint">'+(info.example?'同类参考图，非本茶品实拍 · ':'')+esc(p[4])+' · '+esc(p[1])+' · '+esc(p[2])+' · 图片缩小并转码</p><div class="row wrap">'+btn('原图及署名','photoSource',info.id,'ghost small')+btn('许可','photoLicense',info.id,'ghost small')+'</div>';
 }
 function wikiForm(id=''){
   let t=teaBy(id),base=t||{name:'',category:'绿茶',teaType:'绿茶',temp:80,seconds:120};
@@ -63,7 +63,7 @@ function wikiForm(id=''){
     area('简介','overview')+area('历史与文化','history')+area('储存建议','storage')+area('个人品饮笔记','note')+text('个人标签（逗号分隔）','tags')+text('参考网址（HTTPS，可选）','sourceUrl');
   openForm(t?'编辑个人茶叶档案':'新建自定义茶品',html,d=>{
     if(photoBusy){toast('照片正在处理');return false}
-    let row={};for(const k of WIKI_FIELDS)row[k]=String(d[k]||'').trim();
+    let row={};for(const k of WIKI_FIELDS)row[k]=String(d[k]||'').trim();if(t?.origin){row.origin=t.origin;row.parameterStatus='个人编辑参数'}
     if(!row.name){toast('请输入茶名');return false}
     if(row.sourceUrl&&!/^https:\/\/[^\s]+$/i.test(row.sourceUrl)){toast('请输入有效 HTTPS 网址');return false}
     row.temp=+d.temp;row.seconds=+d.seconds;
