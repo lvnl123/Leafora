@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -38,3 +38,19 @@ jobs:
           name: Leafora-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish versioned APK to GitHub Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" app/build.gradle)"
+          test -n "$VERSION"
+          TAG="v$VERSION"
+          APK="Leafora-v$VERSION.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping its existing assets."
+          else
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora $TAG" --prerelease --notes "Android 开发预览版（Debug APK），可直接下载并安装。Android 8.0+；尚未完成真机测试。"
+          fi
