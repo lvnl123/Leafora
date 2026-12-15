@@ -73,7 +73,9 @@ final class LiveBrew {
             .addAction(new Notification.Action.Builder(null,"出汤",open(c,id,end,"pour")).build());
         if(Build.VERSION.SDK_INT>=36){
             Bundle extras=new Bundle();
-            extras.putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING,true);
+            // Public AndroidX NotificationCompat.EXTRA_REQUEST_PROMOTED_ONGOING key.
+            // Use the documented value to avoid a platform SDK symbol dependency.
+            extras.putBoolean("android.requestPromotedOngoing",true);
             b.addExtras(extras);
         }
         Notification n=b.build();
