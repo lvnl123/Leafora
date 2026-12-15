@@ -14,7 +14,7 @@ final class LiveBrew {
     }
     static boolean supported(Context c){
         if(Build.VERSION.SDK_INT<36)return false;
-        try{return c.getSystemService(NotificationManager.class).canPostPromotedNotifications();}catch(Exception e){return false;}
+        try{return c.getSystemService(NotificationManager.class).canPostPromotedNotifications();}catch(Exception|LinkageError e){return false;}
     }
     static synchronized org.json.JSONObject diagnostics(Context c){
         org.json.JSONObject d=new org.json.JSONObject();
@@ -33,6 +33,7 @@ final class LiveBrew {
             d.put("liveResult",prefs(c).getString("last_result","not_sent"));
             d.put("promotable",prefs(c).getBoolean("last_eligible",false));
             d.put("manufacturer",Build.MANUFACTURER).put("model",Build.MODEL);
+            VendorCapabilities.report(c,d);
         }catch(Exception ignored){}
         return d;
     }
@@ -70,9 +71,15 @@ final class LiveBrew {
             .addAction(new Notification.Action.Builder(null,"暂停",open(c,id,end,"pause")).build())
             .addAction(new Notification.Action.Builder(null,"+5 秒",open(c,id,end,"add")).build())
             .addAction(new Notification.Action.Builder(null,"出汤",open(c,id,end,"pour")).build());
-        if(Build.VERSION.SDK_INT>=36)b.setRequestPromotedOngoing(true);
+        if(Build.VERSION.SDK_INT>=36){
+            Bundle extras=new Bundle();
+            extras.putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING,true);
+            b.addExtras(extras);
+        }
         Notification n=b.build();
-        boolean eligible=Build.VERSION.SDK_INT>=36&&n.hasPromotableCharacteristics();
+        boolean eligible=false;
+        if(Build.VERSION.SDK_INT>=36){try{eligible=n.hasPromotableCharacteristics();}catch(RuntimeException|LinkageError ignored){}}
+
         try{nm.notify(TAG,id,n);result(c,"sent",eligible);}
         catch(RuntimeException e){result(c,"post_error",eligible);android.util.Log.w("Leafora","Live notification failed",e);}
     }

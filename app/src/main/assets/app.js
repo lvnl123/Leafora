@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round1=n=>Math.round(n*10)/10, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>Date.now(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const native=window.TeaAndroid, KEY='teanotes.v1', defaults=()=>({version:1,inventory:[],sessions:[],logs:[],favorites:[],profiles:[],gear:[],water:[],experiments:[],recipes:[],wishlist:[],preferences:{theme:'jade',strength:'normal',awake:true,evening:false,live:true,reminderGuideSeen:false},nextAlarm:1000});
-const APP_VERSION='0.2.2', RELEASES='https://github.com/lvnl123/Leafora/releases';
+const APP_VERSION='0.2.3', RELEASES='https://github.com/lvnl123/Leafora/releases';
 let db=defaults(), storageWarning='', updatePending=false;
 function parseState(raw){try{const x=JSON.parse(raw);return x?.version===1&&Array.isArray(x.sessions)&&Array.isArray(x.inventory)&&Array.isArray(x.logs)?x:null}catch(e){return null}}
 let legacy=null, persisted=null;
@@ -52,11 +52,34 @@ function reminderGuide(){
     guideRow('精确提醒','尽可能按时提醒出汤',st.exact,'exactPermission')+
     (db.preferences.live!==false&&st.notifications?guideRow('倒计时通知频道','允许状态栏、锁屏显示',st.liveChannel,'channelSettings'):'')+
     (db.preferences.live!==false&&st.api>=36?guideRow('系统实时通知','允许系统决定是否显示胶囊',st.promotion,'liveSettings'):'')+
-    '<p class="hint">不授权也可继续前台冲泡。不支持上岛的手机使用普通通知。</p>'+btn('完成 / 稍后设置','close','','primary block'));
+    '<p class="hint">不授权也可继续前台冲泡。不支持上岛的手机使用普通通知。若希望使用厂商系统时钟自己的胶囊，可在冲泡页选择系统时钟倒计时。</p>'+btn('完成 / 稍后设置','close','','primary block'));
+}
+function vendorProfile(family){
+  const profiles={
+    xiaomi:['小米 / Redmi / POCO','超级岛 / 焦点通知','厂商专用接入需要审核，基础系统倒计时属于限制场景。可尝试原生实时通知，或主动使用系统时钟。'],
+    oppo:['OPPO / 一加 / realme','流体云','厂商专属意图共享需要业务接入配置；当前使用 Android 公共实时通知或普通倒计时。'],
+    vivo:['vivo / iQOO','原子岛 / 原子通知','厂商专用场景需审核；当前使用 Android 公共实时通知或普通倒计时。'],
+    honor:['荣耀','灵动胶囊','YOYO 场景接入需审核；当前使用 Android 公共实时通知或普通倒计时。'],
+    huawei:['华为','实况窗','专用实况窗需申请权益；仅兼容可安装 APK 的系统，原生鸿蒙需独立应用。'],
+    samsung:['三星','Now Bar / 实时通知','支持情况由 One UI 版本及系统决定，使用公开 Android Live Updates。'],
+    google:['Google Pixel','Live Updates','Android 16+ 使用公开实时通知接口。'],
+    nothing:['Nothing / CMF','系统实时通知','优先使用 Android 公共实时通知，具体外观由系统决定。'],
+    motorola:['摩托罗拉 / 联想','系统实时通知','优先使用 Android 公共实时通知。'],
+    asus:['华硕 / ROG','系统实时通知','优先使用 Android 公共实时通知。'],
+    sony:['索尼','系统实时通知','优先使用 Android 公共实时通知。'],
+    meizu:['魅族','系统实时通知','优先使用 Android 公共实时通知。'],
+    zte:['中兴 / 努比亚 / 红魔','系统实时通知','优先使用 Android 公共实时通知。'],
+    transsion:['传音 / Infinix / TECNO / itel','系统实时通知','优先使用 Android 公共实时通知。']
+  };return profiles[family]||['其他 Android','系统实时通知','优先使用 Android 公共实时通知。'];
+}
+function vendorStatus(st){
+  const p=vendorProfile(st.vendorFamily);
+  const state=st.livePromoted>0?'系统已提升实时通知（实际胶囊由系统绘制）':st.liveActive>0?'普通倒计时通知已显示':!st.notifications?'等待通知授权':'尚未检测到活动通知';
+  return '<div class="listitem"><b>'+esc(p[0])+' · '+esc(p[1])+'</b><p class="hint">'+esc(state)+'<br>'+esc(p[2])+'</p></div>';
 }
 function liveDiagnostic(st){
   let labels={sent:'已向系统发送',permission_blocked:'通知权限未授权',channel_blocked:'倒计时频道被关闭',post_error:'发送失败',disabled:'实时通知已关闭',expired:'计时已结束',dismissed:'用户已关闭本次通知',not_sent:'尚未发送'};
-  return '<p class="hint">设备：'+esc(st.manufacturer||'未知')+' '+esc(st.model||'')+' · API '+esc(st.api||'未知')+'<br>通知频道：'+(st.liveChannel?'可用':'不可用')+' · 发送：'+esc(labels[st.liveResult]||'尚未发送')+'<br>活动通知：'+(st.liveActive||0)+' · 系统已提升：'+(st.livePromoted||0)+(st.api>=36?' · 结构资格：'+(st.promotable?'通过':'尚未通过或未发送'):'')+'</p>';
+  return vendorStatus(st)+'<p class="hint">设备：'+esc(st.manufacturer||'未知')+' '+esc(st.model||'')+' · API '+esc(st.api||'未知')+'<br>通知频道：'+(st.liveChannel?'可用':'不可用')+' · 发送：'+esc(labels[st.liveResult]||'尚未发送')+'<br>Android：'+esc(st.osRelease||'未知')+' · 原生实时通知 API：'+(st.standardLiveApi?'支持':'不支持')+'<br>活动通知：'+(st.liveActive||0)+' · 系统已提升：'+(st.livePromoted||0)+(st.api>=36?' · 结构资格：'+(st.promotable?'通过':'尚未通过或未发送'):'')+'</p>';
 }
 function syncWake(){try{native?.keepAwake(!!(db.preferences.awake&&db.sessions.some(s=>s.status==='running')&&page==='brew'))}catch(e){}}
 function schedule(s){if(!native)return 'browser';try{return native.schedule(s.alarm,s.end,s.name+' · 第'+(s.index+1)+'/'+s.times.length+'泡 · '+s.temp+'°C',db.preferences.live!==false)}catch(e){return 'error'}}

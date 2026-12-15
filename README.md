@@ -1,6 +1,6 @@
 # 茶笺 · Leafora
 
-**v0.2.2 Android 开发预览** — 离线个人饮茶助手。
+**v0.2.3 Android 开发预览** — 离线个人饮茶助手。
 
 Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。原生 Java Activity、AlarmManager 和本地 HTML/CSS/JavaScript WebView 界面；无第三方运行时依赖、仅手动检查更新访问 GitHub、无账号、无广告。Android 个人档案使用 SQLite 原子快照，保留 WebView 兼容备份并自动迁移旧数据。百科数据独立于个人数据。
 
@@ -21,9 +21,9 @@ Android 8.0+（minSdk 26，建议使用已更新的 Android System WebView）。
 ### Android Studio
 
 1. 解压源码，以 Android Studio 打开 项目根目录（包含 settings.gradle）。
-2. 安装 Android SDK Platform 36、Build Tools 35.0.0、JDK 17，Gradle 8.9。首次同步需要联网下载 Android Gradle Plugin 8.7.3。项目不包含 Gradle Wrapper 的二进制文件。
-3. 选择 Gradle 8.9 本地发行版（或者先在有 Gradle 的终端运行 `gradle wrapper --gradle-version 8.9`），同步工程。
-4. Build > Build Bundle(s) / APK(s) > Build APK(s)，或者使用 Gradle 8.9：
+2. 安装 Android SDK Platform 36、Build Tools 35.0.0、JDK 17，Gradle 8.11.1。首次同步需要联网下载 Android Gradle Plugin 8.9.1。项目不包含 Gradle Wrapper 的二进制文件。
+3. 选择 Gradle 8.11.1 本地发行版（或者先在有 Gradle 的终端运行 `gradle wrapper --gradle-version 8.11.1`），同步工程。
+4. Build > Build Bundle(s) / APK(s) > Build APK(s)，或者使用 Gradle 8.11.1：
 
 ```sh
 gradle :app:assembleDebug
@@ -33,7 +33,7 @@ APK 默认位置：`app/build/outputs/apk/debug/app-debug.apk`。这是调试签
 
 ### GitHub Actions（无需在本机安装 SDK）
 
-将根目录内容上传到自己的 GitHub 仓库（包括隐藏目录 `.github`），在 Actions 中运行 `Android debug APK`。工作流配置为安装 JDK 17、Android SDK、Gradle 8.9 并执行 `assembleDebug`，成功时上传 `Leafora-debug-apk` 并将独立 APK 发布到 [Releases](https://github.com/lvnl123/Leafora/releases)。
+将根目录内容上传到自己的 GitHub 仓库（包括隐藏目录 `.github`），在 Actions 中运行 `Android debug APK`。工作流配置为安装 JDK 17、Android SDK、Gradle 8.11.1 并执行 `assembleDebug`，成功时上传 `Leafora-debug-apk` 并将独立 APK 发布到 [Releases](https://github.com/lvnl123/Leafora/releases)。
 
 ## Android 提醒
 
@@ -78,3 +78,6 @@ Android 16+ 请求系统 Live Updates；其他系统使用普通倒计时通知�
 
 ## v0.2.2
 首次冲泡时主动引导提醒权限；可跳过。采用 Android SDK 36 的公开实时通知 API，实际提升标记和通知频道状态在设置及冲泡页可查。可主动打开系统时钟创建独立计时（不与茶笺双向同步）。厂商专属岛仍受系统限制。
+
+## v0.2.3
+修复 SDK 36 编译失败，使用公开 EXTRA_REQUEST_PROMOTED_ONGOING，更新 AGP/Gradle。新增厂商识别与真实通知状态、兼容性说明；不是厂商专有 SDK 的授权接入。详见 [OEM_COMPATIBILITY.md](OEM_COMPATIBILITY.md)。
