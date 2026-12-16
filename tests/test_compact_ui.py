@@ -80,8 +80,19 @@ with sync_playwright() as pw:
             page.locator('#dialog button[type="submit"]').click()
             assert '89°C' in page.locator('#main').inner_text()
             assert '125ml' in page.locator('#main').inner_text()
-            assert '60' in page.locator('#main .rounds').inner_text()
-            print('PASS smart brew UI: ratio, feedback, disable adaptation',flush=True)
+            # The display formats exactly 60 seconds as "1分", not "60秒".
+            assert page.locator('#main .rounds .chip.active').inner_text().strip()=='3 · 1分'
+            assert page.evaluate("""() => {
+                const s = sessBy(active);
+                return s.index === 2 && s.times[2] === 60 && s.left === 60000
+                    && s.roundPlan[2].temp === 89 && s.roundPlan[2].water === 125
+                    && s.rounds.length === 2 && s.times[0] === 30 && s.times[1] === 32;
+            }"""), 'round plan state or completed rounds changed unexpectedly'
+            assert page.evaluate("""() => {
+                const s = JSON.parse(localStorage.getItem('teanotes.v1')).sessions.find(x => x.id === active);
+                return s.times[2] === 60 && s.roundPlan[2].temp === 89 && s.roundPlan[2].water === 125;
+            }"""), 'round plan was not persisted'
+            print('PASS smart brew UI: ratio, feedback, disable adaptation, independent rounds and persistence',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()
