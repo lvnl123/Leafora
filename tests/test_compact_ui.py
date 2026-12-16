@@ -219,7 +219,24 @@ with sync_playwright() as pw:
     native_page.wait_for_function("shellSnapshots.at(-1).modal===false")
     assert native_page.evaluate("leaforaShellAction('theme')")
     assert native_page.evaluate("shellSnapshots.at(-1).theme==='dark'")
+    # All native quick tools use the existing JS routing; verify those routes and
+    # the new compatibility palette/layout at multiple widths and in both modes.
+    for target in ('me:logs','me:experiments','me:tasting','me:collection','me:assistant','me:knowledge'):
+        assert native_page.evaluate('(target)=>leaforaShellAction("go",target)', target)
+        assert native_page.evaluate('shellSnapshots.at(-1).page==="me"')
+        assert native_page.evaluate('shellSnapshots.at(-1).sub')==target.split(':')[1]
+    assert native_page.evaluate("leaforaShellAction('go','wiki')")
+    for width in (320,390,720):
+        native_page.set_viewport_size({'width':width,'height':740})
+        for dark in (True,False):
+            if native_page.evaluate("db.preferences.theme==='dark'")!=dark:
+                assert native_page.evaluate("leaforaShellAction('theme')")
+            assert native_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+            assert native_page.evaluate("getComputedStyle(document.body).getPropertyValue('--on-accent').trim()") in ('#fff','#203c29')
+            native_page.locator('[data-action="wikiTools"]').click()
+            assert native_page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
+            native_page.locator('#dialog [data-action="dialogDismiss"]').click()
     assert not native_errors,native_errors
-    print('PASS native presentation bridge: navigation, modal isolation, theme and home snapshot',flush=True)
+    print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()
     browser.close()

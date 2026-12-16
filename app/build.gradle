@@ -6,7 +6,7 @@ plugins {
 android {
     namespace 'com.teanotes.app'
     compileSdk 36
-    defaultConfig { applicationId 'com.teanotes.app'; minSdk 26; targetSdk 35; versionCode 18; versionName '0.5.1' }
+    defaultConfig { applicationId 'com.teanotes.app'; minSdk 26; targetSdk 35; versionCode 19; versionName '0.5.2' }
     buildFeatures { buildConfig true; compose true }
     kotlinOptions { jvmTarget = '17' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
@@ -17,6 +17,9 @@ dependencies {
     implementation platform('androidx.compose:compose-bom:2025.05.01')
     implementation 'androidx.compose.ui:ui'
     implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.animation:animation'
+    // Offline bundled photo loading, downsampling and memory cache; no network fetcher.
+    implementation 'io.coil-kt.coil3:coil-compose:3.1.0'
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-extended'
 }

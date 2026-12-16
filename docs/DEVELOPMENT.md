@@ -81,3 +81,9 @@ README 面向饮茶用户，开发环境与工程约束在本页说明；逐版�
 
 ## 原生界面迁移（v0.5.1）
 Kotlin 2.1.21 + Compose compiler plugin、Compose BOM 2025.05.01、Material 3；原生首页及导航由 NativeShell.kt 实现。WebView 保持单一实例及唯一业务数据来源，native_shell.js 仅同步展示快照和有限操作。其余页面仍为兼容层。构建需下载新增 AndroidX/Kotlin 依赖；原生布局和系统交互需真机验证。
+
+## Leafora 视觉系统（v0.5.2）
+- 原生界面：Material 3 + 自定义 Compose 顶栏、导航项、信息卡和工具网格；采用 Compose Animation 的短选中态过渡。
+- 第三方图片组件：[Coil](https://github.com/coil-kt/coil) 3.1.0（Apache-2.0），仅加载 `file:///android_asset/photos/teaNNN.jpg`，没有增加 Coil 网络 fetcher；参考图标签在照片成功加载后展示，失败或缺图时显示图标占位。
+- 色彩、圆角、间距及状态反馈同时应用到 style.css 的兼容页面；业务与持久化仍由原 WebView / SQLite 桥接负责。
+- 不混入其他主题框架，以免重复主题/导航及破坏现有组件。新的统计图原生迁移另行评估。
