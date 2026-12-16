@@ -18,7 +18,19 @@ const PRO_TERMS=[
  ['萎凋','加工','鲜叶失去部分水分并发生物理与生化变化。'],['杀青','加工','以加热降低鲜叶酶活性，抑制后续酶促氧化。'],['揉捻','加工','使叶片卷曲并改变组织结构，影响浸出与外形。'],['做青','加工','乌龙茶加工中摇青、晾青等相互配合的过程。'],['闷黄','加工','在适当湿热条件下促进黄茶特征形成的工序。'],['渥堆','加工','通过堆积及适当环境条件促进黑茶等后发酵品质形成。'],['焙火','加工','通过加热干燥及调节香味形成不同焙火风格。'],['窨制','加工','让茶坯吸收鲜花香气的加工方式。'],['干茶','审评','未冲泡的成品茶，可观察形状、色泽与匀整度。'],['汤色','审评','茶汤呈现的颜色、明亮度等外观特征。'],['叶底','审评','冲泡后展开的茶叶，可观察色泽、嫩度及均匀程度。'],['回甘','感官','饮茶后口腔感受到的后续甘甜，个人体验可能不同。'],['生津','感官','饮茶时或饮后口腔唾液分泌的主观感受。'],['涩感','感官','口腔收敛、干涩等触觉体验，不等于苦味。'],['鲜爽','感官','鲜味与爽口感的综合描述。'],['醇厚','感官','描述茶汤厚度与醇和感的日常品鉴用语。'],['茶水比','冲泡','投茶质量与注水体积的比例，本应用可用 g/100 ml 表示。'],['出汤','冲泡','将茶汤与茶叶分离，以控制本泡浸泡过程。']
 ];
 let bulkMode=false,bulkIds=new Set();
-function wikiTools(){openDialog('<h2>百科工具</h2><p class="hint">浏览、导入与管理集中于此，不占用茶品列表空间。</p><div class="grid pro-tool-grid">'+[['资料库中心','wikiImport'],['新增茶品','wikiNew'],['茶区地图','atlasMap'],['茶树品种','atlasCultivars'],['我的分类','atlasGroups'],['百科总览','atlasOverview'],['加工工艺','proProcesses'],['专业术语','proTerms'],['国家标准','proStandards'],['图片管理','proMedia'],['批量管理','proBulk']].map(([n,a])=>btn(n,a,'','secondary block')).join('')+'</div>')}
+function wikiTools(){
+ const groups=[
+  ['茶叶知识','了解产区、品种与制作方式',[
+   ['茶区地图','查看产地分布','globe','atlasMap'],['茶树品种','关联品种档案','leaf','atlasCultivars'],
+   ['加工工艺','典型制作流程','flask','proProcesses'],['专业术语','查询茶叶术语','book','proTerms'],
+   ['国家标准','官方标准索引','note','proStandards'],['百科总览','档案分布统计','chart','atlasOverview']]],
+  ['个人管理','整理自己的百科与照片',[
+   ['我的分类','收藏专题与分类','box','atlasGroups'],['批量管理','统一标签与收藏','settings','proBulk'],
+   ['图片管理','图鉴、容量与备份','spark','proMedia']]]
+ ];
+ const section=(g)=>'<section class="wiki-tool-section"><div class="wiki-tool-heading"><h3>'+g[0]+'</h3><p>'+g[1]+'</p></div><div class="wiki-tool-grid">'+g[2].map(([name,desc,ic,action],i)=>'<button type="button" class="wiki-tool-card'+(g[2].length%2&&i===g[2].length-1?' wiki-tool-wide':'')+'" data-action="'+action+'">'+icon(ic)+'<span class="wiki-tool-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="wiki-tool-arrow" aria-hidden="true">›</span></button>').join('')+'</div></section>';
+ openDialog('<h2>百科工具</h2>'+groups.map(section).join(''));
+}
 function wikiFilters(){let scope=[['all','全部档案'],['imported','数据库导入'],['personal','个人编辑'],['custom','自定义'],['hidden','已隐藏']];openForm('筛选与排序',select('档案范围','scope',scope,wikiScope)+select('专题 / 分类','cat',cats.map(x=>[x,x]),category)+select('实际茶类','type',teaTypes.map(x=>[x,x]),wikiType)+select('排序','sort',[['default','默认顺序'],['name','茶名'],['temp','水温从低到高']],wikiSort)+'<label class="row atlas-check"><input type="checkbox" name="fav" '+(onlyFav?'checked':'')+'>仅收藏</label><label class="row atlas-check"><input type="checkbox" name="photos" '+(wikiPhotosOnly?'checked':'')+'>仅实拍</label>'+btn('重置所有筛选','proFilterReset','','ghost block'),d=>{atlasResetFilters();wikiScope=d.scope;category=d.cat;wikiType=d.type;wikiSort=d.sort;onlyFav=!!d.fav;wikiPhotosOnly=!!d.photos;wikiLimit=24;render();return true},'应用筛选')}
 function resetProFilter(){atlasResetFilters();category='全部';wikiType='全部';wikiScope='all';wikiSort='default';onlyFav=false;wikiPhotosOnly=false;wikiTag='';wikiLimit=24;closeDialog();render()}
 function proFilterSummary(){let out=[];if(wikiScope!=='all')out.push(({imported:'数据库导入',personal:'个人编辑',custom:'自定义',hidden:'已隐藏'})[wikiScope]||wikiScope);if(wikiType!=='全部')out.push(wikiType);if(onlyFav)out.push('收藏');if(wikiPhotosOnly)out.push('实拍');if(wikiSort!=='default')out.push(wikiSort==='name'?'茶名排序':'水温排序');let a=atlasFilterLabel();if(a)out.push(a);return out.length?'<div class="row between pro-active"><span>'+esc(out.join(' · '))+'</span>'+btn('清除','proFilterReset','','ghost small')+'</div>':''}

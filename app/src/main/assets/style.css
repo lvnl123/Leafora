@@ -9,3 +9,30 @@
 .atlas-shortcuts{gap:9px}.atlas-map{width:100%;background:var(--bg);border-radius:13px;max-height:260px}.atlas-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}.atlas-gallery>div{min-width:0}.atlas-image-button{border:0;padding:0;width:100%;background:transparent;display:block}.atlas-image-button img{width:100%;height:112px;object-fit:cover;border-radius:10px}.atlas-full-photo{display:block;max-height:65vh;width:100%;object-fit:contain;margin:12px 0;border-radius:10px}.atlas-check input{width:20px;min-height:20px;flex-shrink:0}.atlas-check{padding:8px 0}.radar-chart{max-height:270px}.atlas-shortcuts button{min-height:40px;font-size:13px}.atlas-gallery+.button{margin-top:6px}dialog h3{margin-top:14px}
 
 .pro-toolbar{gap:10px;margin-top:12px;margin-bottom:7px}.pro-main-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(82px,1.25fr);gap:6px}.pro-main-actions button{font-size:12px;min-height:40px;padding:8px 4px;white-space:nowrap}.pro-category{overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:3px!important}.pro-active,.pro-bulk{font-size:12px;background:var(--soft);border-radius:12px;padding:4px 8px}.pro-active span{min-width:0;overflow-wrap:anywhere}.pro-tool-grid{margin-top:12px;gap:10px}.pro-tool-grid button{font-size:14px}.dialog-top{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;z-index:20;background:var(--card);border-bottom:1px solid var(--line);margin:-19px -19px 14px;padding:6px 12px 6px 18px;color:var(--muted);font-size:12px}.dialog-x{font-size:28px!important;width:42px;height:42px;padding:0!important;line-height:1}.pro-flow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.pro-flow span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;background:var(--soft);border-radius:8px;font-size:12px}.pro-flow small{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--accent);color:white}.pro-toolbar+.card{margin-top:6px}@media(max-width:360px){.pro-main-actions{gap:4px}.pro-main-actions button{font-size:11px;padding:6px 3px}}
+
+/* v0.3.5: explicit dialog layout, no negative margins or sticky header overlap. */
+#dialog{padding:0;overflow:hidden;width:min(calc(100vw - 28px),550px);max-height:min(88dvh,850px)}
+#dialog[open]{display:flex;flex-direction:column}
+#dialog .dialog-top{position:relative;top:auto;flex:0 0 auto;margin:0;padding:8px 10px 8px 17px;min-height:54px;gap:10px;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink)}
+#dialogTitle{font-size:16px;line-height:1.35;font-weight:650;min-width:0;overflow-wrap:anywhere}
+#dialog .dialog-x{flex:0 0 40px;min-height:40px;height:40px;width:40px;border-radius:10px}
+#dialogBody{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:16px 17px 19px}
+#dialogBody [hidden]{display:none!important}
+#dialogBody>:first-child:not([hidden]){margin-top:0}
+#dialogBody .wiki-tool-section:first-of-type{margin-top:0}
+.wiki-primary-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.wiki-primary-actions button{min-width:0;min-height:42px;font-size:13px;padding:8px 7px;white-space:nowrap}
+.wiki-primary-actions .icon{width:17px;height:17px}
+.wiki-tool-section{margin-top:18px}
+.wiki-tool-heading{margin:0 0 9px}
+#dialog .wiki-tool-heading h3{font-size:15px;margin:0;line-height:1.4}
+.wiki-tool-heading p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.wiki-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wiki-tool-card{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:67px;padding:9px 8px;display:flex;align-items:center;gap:7px;min-width:0;text-align:left}
+.wiki-tool-card .icon{width:20px;height:20px;color:var(--accent)}
+.wiki-tool-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.wiki-tool-text strong{font-size:13px;line-height:1.3;font-weight:650;overflow-wrap:anywhere}
+.wiki-tool-text small{font-size:10px;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}
+.wiki-tool-arrow{font-size:19px;line-height:1;color:var(--muted)}
+.wiki-tool-wide{grid-column:1/-1;min-height:54px}
+@media(max-width:360px){#dialogBody{padding:13px 12px 16px}.wiki-tool-card{padding:8px 6px;gap:5px}.wiki-tool-card .icon{width:18px;height:18px}.wiki-tool-arrow{display:none}.wiki-primary-actions button{font-size:12px}}

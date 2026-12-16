@@ -24,12 +24,24 @@ with sync_playwright() as pw:
         first.wait_for()
         assert first.bounding_box()['y']<600, 'first tea card below the usable viewport'
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'horizontal overflow'
+        assert page.locator('#main [data-action="wikiImport"]').count()==1
+        assert page.locator('#main [data-action="wikiNew"]').count()==1
         page.locator('[data-action="wikiTools"]').click()
         assert page.locator('#dialog').evaluate('(d)=>d.open')
+        assert page.locator('#dialogTitle').inner_text()=='百科工具'
+        assert page.locator('#dialog .wiki-tool-section').count()==2
+        assert page.locator('#dialog .wiki-tool-card').count()==9
+        assert page.locator('#dialog [data-action="wikiImport"]').count()==0
+        assert page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
+        page.locator('#dialog [data-action="proTerms"]').click()
+        header_y=page.locator('.dialog-top').bounding_box()['y']
+        page.locator('#dialogBody').evaluate('(el)=>el.scrollTop=el.scrollHeight')
+        assert abs(page.locator('.dialog-top').bounding_box()['y']-header_y)<1, 'dialog header scrolled'
+        page.locator('#dialog [data-action="dialogDismiss"]').click()
+        page.locator('[data-action="wikiTools"]').click()
         page.mouse.click(1,422)
         assert not page.locator('#dialog').evaluate('(d)=>d.open'), 'ordinary dialog backdrop did not close'
-        page.locator('[data-action="wikiTools"]').click()
-        page.locator('#dialog [data-action="wikiNew"]').click()
+        page.locator('#main [data-action="wikiNew"]').click()
         page.locator('#f_name').fill('未保存测试')
         page.mouse.click(1,422)
         assert page.locator('#dialog').evaluate('(d)=>d.open'), 'dirty form accidentally dismissed'
