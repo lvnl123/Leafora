@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 assets=Path(__file__).resolve().parents[1]/'app/src/main/assets'
 html=(assets/'index.html').read_text(encoding='utf-8')
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(assets/'style.css').read_text(encoding='utf-8')+'</style>')
-for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','app.js'):
+for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','brew_links.js','app.js'):
     html=html.replace('<script src="'+name+'"></script>','<script>'+(assets/name).read_text(encoding='utf-8')+'</script>')
 with sync_playwright() as pw:
     executable=shutil.which('google-chrome') or shutil.which('chromium')
@@ -73,6 +73,14 @@ with sync_playwright() as pw:
             page.locator('#f_feedback').select_option('weak')
             page.locator('#dialog button[type="submit"]').click()
             assert '50' in page.locator('#main .rounds').inner_text()
+            page.locator('#main [data-action="advancedRounds"]').click()
+            page.locator('#f_rp2').fill('89')
+            page.locator('#f_rw2').fill('125')
+            page.locator('#f_rt2').fill('60')
+            page.locator('#dialog button[type="submit"]').click()
+            assert '89°C' in page.locator('#main').inner_text()
+            assert '125ml' in page.locator('#main').inner_text()
+            assert '60' in page.locator('#main .rounds').inner_text()
             print('PASS smart brew UI: ratio, feedback, disable adaptation',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)

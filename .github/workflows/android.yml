@@ -54,6 +54,8 @@ jobs:
           node tests/test_pro.js
           node --check app/src/main/assets/brew_smart.js
           node tests/test_smart_brew.js
+          node --check app/src/main/assets/brew_links.js
+          node tests/test_brew_links.js
       - name: Verify compact mobile layout and dialogs
         run: |
           python -m pip install --quiet playwright

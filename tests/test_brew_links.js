@@ -1,0 +1,12 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app/src/main/assets/brew_links.js','utf8');
+const {validRoundPlan,roundPlan,syncRound,availableTea,replayLog,bestLinkedLog,equipmentSnapshot}=new Function(source+'\nreturn {validRoundPlan,roundPlan,syncRound,availableTea,replayLog,bestLinkedLog,equipmentSnapshot}')();
+let s={id:'s',inventoryId:'i',grams:5,temp:80,water:100,times:[30,40],index:1,roundPlan:[{temp:80,water:100},{temp:90,water:120}]};
+assert(validRoundPlan(s.roundPlan,s.times));syncRound(s);assert.equal(s.temp,90);assert.equal(s.water,120);assert(!validRoundPlan([{temp:101,water:10}],[30]));
+let db={gear:[],water:[],inventory:[{id:'i',remaining:12,name:'茶'}],sessions:[s]};
+assert.equal(availableTea(db,'i'),7);assert.equal(availableTea(db,'i','s'),12);assert.equal(equipmentSnapshot(s,db).batch.id,'i');
+let l={id:'l',teaId:'tea001',inventoryId:'i',mode:'gongfu',score:4,grams:5,date:1,rounds:[{temp:80,water:100,actualMs:30000},{temp:90,water:120,actualMs:45000}]};
+assert.deepEqual(replayLog(l).times,[30,45]);assert.equal(replayLog(l).water,100);assert.equal(bestLinkedLog([{...l,id:'other',inventoryId:'j',score:5},l],'tea001','i').id,'l');assert.equal(bestLinkedLog([l],'tea002'),null);
+assert.equal(replayLog({...l,rounds:[]}),null);assert.equal(replayLog({...l,grams:0}),null);assert.equal(availableTea({...db,sessions:[s,{...s,id:'other',grams:8}]},'i'),0);
+console.log('PASS round plan, batch reservation, context snapshots, exact history replay and batch preference');

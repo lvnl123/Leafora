@@ -38,3 +38,5 @@
 @media(max-width:360px){#dialogBody{padding:13px 12px 16px}.wiki-tool-card{padding:8px 6px;gap:5px}.wiki-tool-card .icon{width:18px;height:18px}.wiki-tool-arrow{display:none}.wiki-primary-actions button{font-size:12px}}
 
 .smart-settings{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px}.smart-settings summary{font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}.smart-settings-body{padding-top:6px}.smart-history{padding:10px 12px;margin:10px 0;border:1px solid var(--line);border-radius:12px}.smart-history .hint{margin-top:4px}.smart-history button{margin-top:8px}.smart-history .dangertext{font-size:12px}
+
+.link-context{display:grid;gap:8px;margin:10px 0}.link-context b{font-size:12px;text-align:right;max-width:68%;overflow-wrap:anywhere}.round-editor{border-bottom:1px solid var(--line);padding:8px 0}.round-editor input{min-width:0;padding:8px 5px}.round-editor h3{margin:0 0 5px!important}.round-editor label{font-size:12px}

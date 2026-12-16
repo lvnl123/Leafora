@@ -13,13 +13,13 @@ function smartPlan(base,mode,ml,opts={}){
  if(Number.isFinite(opts.ratio)&&opts.ratio>=2&&opts.ratio<=1000){p.grams=Math.round(smartClamp(ml/opts.ratio,.1,500)*10)/10;why.push('按 1:'+opts.ratio+' 茶水比计算投茶量。')}
  return {...p,why};
 }
-function historyPlan(logs,t,mode,ml,grams,temp,times,waterId='',gear='',leaf='normal'){
+function historyPlan(logs,t,mode,ml,grams,temp,times,waterId='',gear='',leaf='normal',context=null){
  if(!t||!smartEligible(mode)||!Number.isFinite(ml)||ml<=0||grams<=0)return {count:0,times:[...times],learned:0};
  const ratio=grams/ml;
- const matched=logs.filter(l=>l.teaId===t.id&&l.mode===mode&&l.score>=4&&l.water>0&&l.grams>0&&Math.abs(l.water/ml-1)<=.25&&Math.abs((l.grams/l.water)/ratio-1)<=.15&&Math.abs(l.temp-temp)<=5&&String(l.waterId||'')===String(waterId||'')&&String(l.gear||'')===String(gear||'')&&String(l.smart?.leaf||'normal')===leaf).sort((a,b)=>b.date-a.date).slice(0,12);
+ const matched=logs.filter(l=>l.teaId===t.id&&l.mode===mode&&l.score>=4&&l.water>0&&l.grams>0&&Math.abs((l.rounds?.[0]?.water??l.water)/ml-1)<=.25&&Math.abs((l.grams/(l.rounds?.[0]?.water??l.water))/ratio-1)<=.15&&Math.abs((l.rounds?.[0]?.temp??l.temp)-temp)<=5&&String(l.waterId||'')===String(waterId||'')&&String(l.gear||'')===String(gear||'')&&String(l.smart?.leaf||'normal')===leaf&&(!context||(!context.gear&&!context.water)||l.context&&JSON.stringify(l.context.gear)===JSON.stringify(context.gear)&&JSON.stringify(l.context.water)===JSON.stringify(context.water))).sort((a,b)=>b.date-a.date).slice(0,12);
  let learned=0;
  const result=times.map((n,i)=>{
-   let samples=matched.map(l=>l.rounds?.find(r=>r.round===i+1&&r.score>=4&&Math.abs(r.temp-temp)<=5&&Number.isFinite(r.actualMs)&&r.actualMs>=1000&&r.actualMs<=86400000)).filter(Boolean).map(r=>r.actualMs/1000);
+   let samples=matched.map(l=>l.rounds?.find(r=>r.round===i+1&&r.score>=4&&Math.abs(r.temp-temp)<=5&&Math.abs((r.water??l.water)/ml-1)<=.25&&Math.abs((l.grams/(r.water??l.water))/ratio-1)<=.15&&Number.isFinite(r.actualMs)&&r.actualMs>=1000&&r.actualMs<=86400000)).filter(Boolean).map(r=>r.actualMs/1000);
    if(samples.length<2)return n;
    learned++;
    return smartClamp(Math.round(smartMedian(samples)),Math.max(1,Math.ceil(n*.8)),Math.min(86400,Math.floor(n*1.2)));
@@ -47,7 +47,7 @@ function smartFormSummary(f){
  let valid=times.length&&times.length<=20&&times.every(n=>Number.isInteger(n)&&n>=1&&n<=86400);
  let gear=db.gear.find(x=>x.id===f.gear.value),cap=gear&&ml>Number(gear.ml);
  let ratio=ml>0&&g>0?(ml/g).toFixed(1):'—';
- let h=valid?historyPlan(db.logs,t,f.mode.value,ml,g,temp,times,f.waterId.value,f.gear.value,opts.leaf):{count:0,learned:0};
+ let h=valid?historyPlan(db.logs,t,f.mode.value,ml,g,temp,times,f.waterId.value,f.gear.value,opts.leaf,equipmentSnapshot({gear:f.gear.value,waterId:f.waterId.value})): {count:0,learned:0};
  $('smartHistory').innerHTML='<div class="row between"><span class="hint">当前茶水比</span><b>1 : '+esc(ratio)+'</b></div>'+
  (cap?'<p class="dangertext">注水量超过所选茶器记录容量，请检查。</p>':'')+
  '<p class="hint">'+(h.learned?'匹配 '+h.count+' 次高评分茶席，'+h.learned+' 泡有至少两次有效记录。可手动采用历史建议。':'暂未达到历史学习条件：相近参数、同茶品同方式，至少两次高评分逐泡记录。')+'</p>'+
@@ -56,7 +56,7 @@ function smartFormSummary(f){
 function smartApplyHistory(){
  let f=$('dialogBody').querySelector('form');if(!f?.smartLeaf)return;
  let times=parseTimes(f.times.value);if(!times)return;
- let h=historyPlan(db.logs,teaBy(f.teaId.value),f.mode.value,+f.water.value,+f.grams.value,+f.temp.value,times,f.waterId.value,f.gear.value,smartFormData(f).leaf);
+ let h=historyPlan(db.logs,teaBy(f.teaId.value),f.mode.value,+f.water.value,+f.grams.value,+f.temp.value,times,f.waterId.value,f.gear.value,smartFormData(f).leaf,equipmentSnapshot({gear:f.gear.value,waterId:f.waterId.value}));
  if(!h.learned){toast('暂无可用历史建议');return}
  f.times.value=h.times.join(',');dialogDirty=true;$('profileNote').textContent='采用个人历史高评分记录的逐泡中位数；相对当前方案最多调整20%。';smartFormSummary(f);
 }
@@ -71,7 +71,7 @@ function smartSessionCard(s){
 }
 function smartEditNext(s){
  if(s.status!=='idle'||!s.rounds.length||!smartEligible(s.mode))return;
- openForm('调整本泡参数',input('本泡水温 °C','temp',s.temp,'number','required min="0" max="100" step="1"')+input('本泡时长 秒','seconds',s.times[s.index],'number','required min="1" max="86400" step="1"')+'<p class="hint">水温会沿用至后续泡次，已确认记录不改变。</p>',d=>{if(s.status!=='idle')return false;s.temp=+d.temp;s.times[s.index]=+d.seconds;s.left=s.times[s.index]*1000;save();render();return true});
+ openForm('调整本泡参数',input('本泡水温 °C','temp',s.temp,'number','required min="0" max="100" step="1"')+input('本泡时长 秒','seconds',s.times[s.index],'number','required min="1" max="86400" step="1"')+'<p class="hint">仅调整本泡，其他泡次及已确认记录不改变。</p>',d=>{if(s.status!=='idle')return false;let p=roundPlan(s);p[s.index].temp=+d.temp;s.roundPlan=p;s.temp=+d.temp;s.times[s.index]=+d.seconds;s.left=s.times[s.index]*1000;save();render();return true});
 }
 function smartFeedbackFields(s){
  return smartEligible(s.mode)?select('浓淡 / 苦涩反馈','feedback',BREW_FEEDBACK,'none')+'<p class="hint">'+(s.smart?.adaptive?'已开启下一泡时长调整：偏淡 +15%，偏浓 −15%，苦涩 −20%。':'反馈仅记录，不自动改变下一泡。')+'</p>':'';
