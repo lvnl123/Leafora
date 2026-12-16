@@ -16,3 +16,8 @@
 ## v0.3.0 逐条背景资料索引
 
 详见 data.js 的 TEA_REFERENCES（农业农村部蒙顶山茶、日本农林水产省日本茶类别和饮用方法、茶及饮料作物改良场特色茶及红乌龙、印度茶叶委员会产区）。仅支持所述背景范围，不表示对每条冲泡时间、投茶量或风味进行权威认证。未转载原图；其余条目待审校。
+
+## 智能冲泡背景（v0.4.0）
+- Liu et al., Food Chemistry (2018), DOI 10.1016/j.foodchem.2018.06.130，https://pubmed.ncbi.nlm.nih.gov/30100430/ — 温度、时间、茶水比及颗粒大小会影响绿茶浸出与感官表现。
+- Global Japanese Tea Association, https://gjtea.org/japanese-tea-information/japanese-tea-brewing/ — 日式茶冲泡因素背景。
+本应用的百分比调整和历史匹配阈值是编辑设定的可调规则，不是上述研究直接验证的参数。

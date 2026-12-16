@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 assets=Path(__file__).resolve().parents[1]/'app/src/main/assets'
 html=(assets/'index.html').read_text(encoding='utf-8')
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(assets/'style.css').read_text(encoding='utf-8')+'</style>')
-for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','app.js'):
+for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','app.js'):
     html=html.replace('<script src="'+name+'"></script>','<script>'+(assets/name).read_text(encoding='utf-8')+'</script>')
 with sync_playwright() as pw:
     executable=shutil.which('google-chrome') or shutil.which('chromium')
@@ -50,6 +50,30 @@ with sync_playwright() as pw:
         page.locator('[data-action="proFilters"]').click()
         assert page.locator('#dialog #f_scope').count()==1
         page.locator('#dialog [data-action="dialogDismiss"]').click()
+        if width==390:
+            page.locator('nav [data-arg="brew"]').click()
+            page.locator('#main [data-action="newbrew"]').first.click()
+            page.locator('#f_mode').select_option('gongfu')
+            page.locator('#f_water').fill('100')
+            page.locator('.smart-settings summary').click()
+            page.locator('#f_smartRatio').fill('20')
+            page.locator('#dialog [data-action="recalc"]').click()
+            assert float(page.locator('#f_grams').input_value())==5
+            page.locator('#f_times').fill('30,40,50')
+            page.locator('input[name="smartAdaptive"]').check()
+            page.locator('#dialog button[type="submit"]').click()
+            page.locator('#main [data-action="timer"]').click()
+            page.locator('#main [data-action="pour"]').click()
+            page.locator('#f_feedback').select_option('bitter')
+            page.locator('#dialog button[type="submit"]').click()
+            assert '32' in page.locator('#main .rounds').inner_text()
+            page.locator('#main [data-action="smartToggle"]').click()
+            page.locator('#main [data-action="timer"]').click()
+            page.locator('#main [data-action="pour"]').click()
+            page.locator('#f_feedback').select_option('weak')
+            page.locator('#dialog button[type="submit"]').click()
+            assert '50' in page.locator('#main .rounds').inner_text()
+            print('PASS smart brew UI: ratio, feedback, disable adaptation',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()

@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('app/src/main/assets/brew_smart.js','utf8');
+const {smartPlan,historyPlan,feedbackPlan,applySmartFeedback}=new Function(s+'\nreturn {smartPlan,historyPlan,feedbackPlan,applySmartFeedback}')();
+let base={temp:85,grams:3,times:[100,120],note:'test'};
+let plan=smartPlan(base,'cup',150,{leaf:'broken',ratio:50});
+assert.equal(plan.grams,3);assert.deepEqual(plan.times,[85,120]);assert.deepEqual(base.times,[100,120]);
+assert.deepEqual(smartPlan(base,'cold',150,{leaf:'broken',ratio:20}).times,[100,120]);
+assert.equal(feedbackPlan(100,'weak'),115);assert.equal(feedbackPlan(100,'bitter'),80);assert.equal(feedbackPlan(86400,'weak'),86400);
+let l={teaId:'tea001',mode:'cup',score:5,water:150,grams:3,temp:85,rounds:[{round:1,score:5,temp:85,actualMs:70000},{round:2,score:4,temp:85,actualMs:130000}]};
+let h=historyPlan([l,{...l,date:2}],{id:'tea001'},'cup',150,3,85,[100,120]);assert.equal(h.learned,2);assert.deepEqual(h.times,[80,130]);
+assert.equal(historyPlan([l],{id:'tea001'},'cup',150,3,85,[100]).learned,0);
+assert.equal(historyPlan([l,l],{id:'tea001'},'cup',150,6,85,[100]).learned,0);
+assert.equal(historyPlan([l,l],{id:'tea001'},'cup',150,3,85,[100],'','other').learned,0);
+let session={mode:'gongfu',smart:{adaptive:true},times:[20,40,50],index:0},r={};applySmartFeedback(session,r,'bitter');assert.deepEqual(session.times,[20,32,50]);assert.deepEqual(r.adjustment,{before:40,after:32});
+session.smart.adaptive=false;applySmartFeedback(session,{},'weak');assert.deepEqual(session.times,[20,32,50]);
+console.log('PASS smart ratio, leaf form, history match/bounds, next-infusion feedback, fixed-mode safety');
