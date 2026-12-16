@@ -45,6 +45,7 @@ node tests/test_brew_links.js
 node tests/test_brew_lab.js
 node tests/test_visual_picker.js
 node tests/test_collection_plus.js
+node tests/test_tasting_plus.js
 python -m pip install playwright
 python -m playwright install chromium
 python tests/test_compact_ui.py
