@@ -46,7 +46,7 @@ final class LiveBrew {
         ch.setDescription("正在进行的冲泡；支持的系统可提升为状态栏胶囊");
         c.getSystemService(NotificationManager.class).createNotificationChannel(ch);
     }
-    private static PendingIntent open(Context c,int id,long end,String action){
+    static PendingIntent open(Context c,int id,long end,String action){
         Intent i=new Intent(c,MainActivity.class).setAction("com.teanotes.app.LIVE."+action)
             .setData(android.net.Uri.parse("leafora://brew/"+id+"/"+action))
             .putExtra("leafora_token",token(c)).putExtra("leafora_alarm",id).putExtra("leafora_end",end)
@@ -90,3 +90,4 @@ final class LiveBrew {
     static synchronized void clear(Context c,int id){hide(c,id);prefs(c).edit().remove("dismiss_"+id).apply();}
     private LiveBrew(){}
 }
+

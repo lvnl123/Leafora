@@ -1,0 +1,100 @@
+"""Run against a booted Android emulator and the actual debug APK."""
+import json
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+
+import websocket
+
+
+def adb(*args):
+    return subprocess.check_output(['adb', *args], text=True).strip()
+
+
+def until(fn, seconds=35):
+    end = time.monotonic() + seconds
+    error = None
+    while time.monotonic() < end:
+        try:
+            result = fn()
+            if result:
+                return result
+        except Exception as e:
+            error = e
+        time.sleep(.5)
+    raise AssertionError(f'Timed out: {error}')
+
+
+adb('install', '-r', sys.argv[1])
+adb('shell', 'am', 'start', '-W', '-n', 'com.teanotes.app/.MainActivity')
+pid = until(lambda: adb('shell', 'pidof', 'com.teanotes.app').split()[0])
+port = adb('forward', 'tcp:0', 'localabstract:webview_devtools_remote_' + pid)
+
+
+def target():
+    with urllib.request.urlopen(f'http://127.0.0.1:{port}/json', timeout=3) as f:
+        return next((x['webSocketDebuggerUrl'] for x in json.load(f) if x.get('type') == 'page'), None)
+
+
+ws = websocket.create_connection(until(target), timeout=10, suppress_origin=True)
+request = 0
+
+
+def js(expression):
+    global request
+    request += 1
+    ws.send(json.dumps({'id': request, 'method': 'Runtime.evaluate', 'params': {'expression': expression, 'returnByValue': True}}))
+    while True:
+        response = json.loads(ws.recv())
+        if response.get('id') == request:
+            result = response['result']
+            if 'exceptionDetails' in result:
+                raise AssertionError(result['exceptionDetails'])
+            return result['result'].get('value')
+
+
+def tap_text(text):
+    adb('shell', 'uiautomator', 'dump', '/sdcard/leafora-smoke.xml')
+    root = ET.fromstring(adb('shell', 'cat', '/sdcard/leafora-smoke.xml'))
+    for node in root.iter('node'):
+        if node.get('text') == text or node.get('content-desc') == text:
+            x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds', '')))
+            if x2 > x1 and y2 > y1:
+                adb('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
+                return True
+    return False
+
+
+try:
+    until(lambda: js("typeof nativeShellEnabled==='function' && nativeShellEnabled() && page==='home'"))
+    until(lambda: tap_text('开始冲泡'))
+    until(lambda: js("""(() => {
+        const d=$('dialog'),r=d.getBoundingClientRect(),h=$('dialogTitle').getBoundingClientRect(),b=$('dialogBody').getBoundingClientRect();
+        return d.open && $('dialogTitle').textContent==='新建茶席' && r.height>150 && h.height>12 && b.height>80
+            && r.bottom<=innerHeight+2 && r.right<=innerWidth+2 && $('dialogBody').scrollWidth<=$('dialogBody').clientWidth+1;
+    })()"""))
+    print('PASS Android native home tap reveals usable WebView form', flush=True)
+    adb('shell', 'input', 'keyevent', '4')
+    until(lambda: js("!$('dialog').open && page==='home'"))
+    until(lambda: tap_text('开始冲泡'))
+    until(lambda: js("$('dialog').open && $('dialogBody').clientHeight>80"))
+    assert js("""(() => {$('f_times').value='3';$('dataForm').requestSubmit();return true})()""")
+    until(lambda: js("page==='brew' && !$('dialog').open && db.sessions.length===1"))
+    adb('shell', 'input', 'keyevent', '4')
+    until(lambda: js("page==='home'"))
+    # Reload from the actual SQLite state, not from an injected fake bridge.
+    adb('shell', 'am', 'force-stop', 'com.teanotes.app')
+    adb('shell', 'am', 'start', '-W', '-n', 'com.teanotes.app/.MainActivity')
+    ws.close()
+    adb('forward', '--remove', 'tcp:'+port)
+    pid = until(lambda: adb('shell', 'pidof', 'com.teanotes.app').split()[0])
+    port = adb('forward', 'tcp:0', 'localabstract:webview_devtools_remote_'+pid)
+    ws = websocket.create_connection(until(target), timeout=10, suppress_origin=True)
+    until(lambda: js("typeof db!=='undefined' && db.sessions.length===1"))
+    print('PASS Android system back and persisted tea session after restart', flush=True)
+finally:
+    ws.close()
+    adb('forward', '--remove', 'tcp:'+port)

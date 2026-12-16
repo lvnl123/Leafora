@@ -159,6 +159,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         LiveBrew.channel(this);
         captureAction(getIntent());
         web = new WebView(this);
+        if(BuildConfig.DEBUG)WebView.setWebContentsDebuggingEnabled(true);
         root = new ChromeRoot(this);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
@@ -190,7 +191,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(),"TeaAndroid");
-        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);}});
+        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){handleAppBack();}});
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
@@ -275,11 +276,14 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                     JSONArray tags=new JSONArray();
                     for(int n=0;n<releases.length();n++){
                         JSONObject r=releases.getJSONObject(n);if(r.optBoolean("draft"))continue;
+                        String tag=r.optString("tag_name");
+                        if(!tag.matches("v[0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?(?:-preview)?"))continue;
                         JSONArray assets=r.optJSONArray("assets");boolean hasApk=false;
                         if(assets!=null)for(int j=0;j<assets.length();j++){
-                            if(assets.getJSONObject(j).optString("name").matches("Leafora-v[0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?\\.apk")){hasApk=true;break;}
+                            JSONObject asset=assets.getJSONObject(j);
+                            if(("Leafora-"+tag+".apk").equals(asset.optString("name"))&&"uploaded".equals(asset.optString("state"))){hasApk=true;break;}
                         }
-                        if(hasApk)tags.put(r.optString("tag_name"));
+                        if(hasApk)tags.put(tag);
                     }
                     result.put("tags",tags);
                 }catch(Exception e){try{result.put("error","无法获取版本信息，请检查网络或稍后重试");}catch(Exception ignored){}}
@@ -337,6 +341,13 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         if(web!=null&&(request==101||request==102))web.evaluateJavascript("window.appResume && appResume()",null);
     }
     @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
-    @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);else super.onBackPressed();}
+    private void handleAppBack(){
+        if(web==null){moveTaskToBack(true);return;}
+        web.evaluateJavascript("window.appBack ? !!window.appBack() : false",result->{
+            if("false".equals(result)&&!isDestroyed()&&!isFinishing())moveTaskToBack(true);
+        });
+    }
+    @Override public void onBackPressed(){handleAppBack();}
     @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
+

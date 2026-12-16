@@ -54,9 +54,10 @@ final class AlarmStore {
                 JSONObject d=new JSONObject((String)entry.getValue());
                 long end=d.getLong("end");String name=d.optString("name");
                 if(end>System.currentTimeMillis()){arm(c,id,end,name);LiveBrew.show(c,id,end,name,d.optBoolean("live",true));}
-                else if(consume(c,id,end))TeaAlarm.notifyReady(c,id,name);
+                else if(consume(c,id,end))TeaAlarm.notifyReady(c,id,end,name);
             }catch(Exception e){android.util.Log.w("Leafora","Alarm restore failed",e);}
         }
     }
     private AlarmStore(){}
 }
+

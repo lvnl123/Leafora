@@ -52,8 +52,9 @@ function wikiApplyPack(){if(!importPreview)return;let p=importPreview;const curr
   if(!validateWiki(w)||JSON.stringify(w).length>6000000){toast('超出百科容量（最多3000个个人条目，6 MB）');return}
   const prev=db.wiki;db.wiki=w;if(!save()){db.wiki=prev;return}importPreview=null;closeDialog();atlasResetFilters();wikiScope='imported';category='全部';wikiType='全部';query='';onlyFav=false;wikiTag='';wikiPhotosOnly=false;wikiLimit=24;go('wiki');toast('已导入 '+count+' 个茶品')
 }
-function wikiOnline(){if(importBusy)return;if(!native?.readTeaDatabase){toast('请在 Android 客户端导入');return}importBusy=true;toast('正在读取外部资料库');try{native.readTeaDatabase()}catch(e){importBusy=false;toast('读取失败')}}
-window.leaforaTeaDatabase=(raw,error)=>{importBusy=false;if(error){toast(error);return}if(raw)wikiReadPack(raw,EXTERNAL_TEA_PAGE)};
+let importOwner=null, cachedOnlinePack=null;
+function wikiOnline(){if(cachedOnlinePack){let raw=cachedOnlinePack;cachedOnlinePack=null;wikiReadPack(raw,EXTERNAL_TEA_PAGE);return}if(importBusy)return;if(!native?.readTeaDatabase){toast('请在 Android 客户端导入');return}importBusy=true;importOwner=$('dialogBody').firstElementChild;toast('正在读取外部资料库');try{native.readTeaDatabase()}catch(e){importBusy=false;toast('读取失败')}}
+window.leaforaTeaDatabase=(raw,error)=>{importBusy=false;if(error){toast(error);return}if(raw){if($('dialog').open&&$('dialogBody').firstElementChild===importOwner)wikiReadPack(raw,EXTERNAL_TEA_PAGE);else{cachedOnlinePack=raw;toast('资料库读取完成，请返回资料库中心查看')}}importOwner=null};
 window.leaforaTeaPack=(raw,error)=>{if(error){toast(error);return}if(raw)wikiReadPack(raw)};
 function wikiExport(){let w=wikiData(),rows=w.custom.map(t=>({...t}));for(const [id,edit] of Object.entries(w.edits)){let t=teaBy(id);if(t)rows.push(t)}let raw=JSON.stringify({format:'leafora-teas-v1',teas:rows},null,2);if(native?.exportTeaPack)native.exportTeaPack(raw);else shareText(raw,'Leafora-teas.json','application/json')}
 function hasPackPhoto(id){return !!TEA_PHOTOS[id]&&TEA_PHOTO_AVAILABLE.includes(id)}
@@ -99,3 +100,4 @@ function teaComparePlus(){let list=compareIds.map(teaBy).filter(Boolean);if(list
   '<h3>档案对照表</h3><div class="tea-table-scroll"><table class="tea-table"><thead><tr><th>项目</th>'+list.map(t=>'<th>'+wikiPicture(t,false)+'<br>'+esc(t.name)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([n,k])=>'<tr><th>'+n+'</th>'+list.map(t=>'<td>'+esc(t[k]||'待补')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+btn('关闭','close','','primary block'))
 }
 function toggleAppearance(){let p=db.preferences;if(p.theme==='dark')p.theme=['jade','white','rock','matcha','red'].includes(p.lightTheme)?p.lightTheme:'jade';else{p.lightTheme=p.theme;p.theme='dark'}save();render()}
+

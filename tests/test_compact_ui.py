@@ -284,7 +284,45 @@ with sync_playwright() as pw:
     native_page.wait_for_function("shellSnapshots.at(-1).sessions?.[0]?.status.includes('可以出汤')",timeout=8000)
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
+    # Exercise every personal section, including internal routes.
+    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
+        native_page.evaluate('(target)=>go(target)',target)
+        for width,height in ((320,568),(740,390)):
+            native_page.set_viewport_size({'width':width,'height':height})
+            assert native_page.locator('#main').inner_text().strip(), target
+            assert native_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), target
+    native_page.evaluate("go('me:settings')")
+    assert native_page.evaluate("appBack() && page==='me' && sub===''")
+    assert native_page.evaluate("appBack() && page==='home' && appBack()===false")
+    native_page.evaluate("go('brew');focus=true;render()")
+    assert native_page.evaluate("appBack() && page==='brew' && !focus")
+    native_page.evaluate("go('me:settings');inventoryForm()")
+    native_page.locator('#f_name').fill('异步保护测试')
+    native_page.evaluate("leaforaUpdate(JSON.stringify({tags:[null,'v99.0.0-preview']}))")
+    assert native_page.locator('#f_name').input_value()=='异步保护测试'
+    assert native_page.evaluate("appBack() && !$('dialog').open")
+    native_page.evaluate("leaforaUpdate(JSON.stringify({tags:['v99.0.0-preview']}))")
+    assert 'v99.0.0-preview' in native_page.locator('#dialogTitle').inner_text()
+    native_page.evaluate("appBack();leaforaUpdate('null');go('wiki');wikiImportDialog();TeaAndroid.readTeaDatabase=()=>{};wikiOnline();closeDialog();inventoryForm()")
+    native_page.locator('#f_name').fill('等待资料库时的草稿')
+    native_page.evaluate("leaforaTeaDatabase(JSON.stringify([{name:'回归新茶',category:'绿茶'}]),'')")
+    assert native_page.locator('#f_name').input_value()=='等待资料库时的草稿'
+    native_page.evaluate("closeDialog();wikiImportDialog();wikiOnline()")
+    assert native_page.locator('#dialogTitle').inner_text()=='导入预览'
+    native_page.evaluate("closeDialog();go('inventory');inventoryForm()")
+    native_page.locator('#f_name').fill('备份测试批次')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("db.inventory.some(x=>x.name==='备份测试批次')")
+    assert native_page.evaluate("""() => {
+        const backup=JSON.stringify({...db,sessions:[]}), before=db.inventory.length;
+        if(!validBackup(JSON.parse(backup))||restoreBackup('{}')||db.inventory.length!==before)return false;
+        db.inventory=[];save();
+        return restoreBackup(backup)&&db.inventory.some(x=>x.name==='备份测试批次')
+             &&db.sessions.length===0&&JSON.parse(localStorage.getItem(KEY)).inventory.length===before;
+    }""")
+    print('PASS all personal routes, return hierarchy, async form preservation, valid and invalid backup roundtrip',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()
     browser.close()
+

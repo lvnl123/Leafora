@@ -9,6 +9,10 @@ assert(compare('v0.1.0','0.2.0')<0);
 assert(compare('v0.4.2.1','0.4.2')>0);
 assert.equal(compare('v0.4.2.0','0.4.2'),0);
 assert(compare('v0.4.3','0.4.2.1')>0);
+assert(compare('v0.5.5-preview','0.5.4')>0);
+assert.equal(compare('v0.5.5-preview','0.5.5'),0);
+assert.equal(compare(null,'0.5.5'),0);
+assert.equal(compare('v0.5.5-beta','0.5.5'),0);
 const init=source.slice(0,source.indexOf('let page='));
 const save=source.slice(source.indexOf('function save(){'),source.indexOf('function toast('));
 let local=JSON.stringify({version:1,sessions:[],inventory:[{name:'龙井',remaining:97}],logs:[{id:'old'}],preferences:{theme:'dark'}}),sql='';
@@ -22,3 +26,4 @@ const reload=new Function('window','localStorage','document',init+'\nreturn db')
 assert.equal(reload({TeaAndroid:native},storage,{}).inventory[0].remaining,94);
 assert.equal(reload({TeaAndroid:native},storage,{}).logs[0].id,'old');
 console.log('PASS: version ordering and simulated storage migration');
+

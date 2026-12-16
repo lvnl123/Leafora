@@ -178,3 +178,29 @@ jobs:
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora v$VERSION 临时测试版" --prerelease --notes "未配置固定签名，仅供测试，可能无法覆盖安装。"
           fi
+
+  android_smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Leafora-debug-apk
+          path: smoke-apk
+      - name: Enable KVM access
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install smoke test dependencies
+        run: python -m pip install --quiet websocket-client
+      - name: Exercise actual Android WebView and native home
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: python tests/test_android_smoke.py smoke-apk/app-debug.apk
