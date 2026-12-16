@@ -2,7 +2,6 @@ package com.teanotes.app
 
 import android.view.View
 import android.webkit.WebView
-import androidx.activity.ComponentActivity
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -22,6 +21,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
@@ -39,13 +39,39 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.json.JSONObject
+import org.json.JSONArray
 
 /** Single WebView owns all existing data and alarms. Native UI sends commands, never writes a second database. */
-class NativeShell(private val activity: ComponentActivity, private val web: WebView) {
-    private var model by mutableStateOf(JSONObject())
+class NativeShell(private val activity: MainActivity, private val web: WebView) {
+    private data class Chrome(
+        val theme: String = "jade", val page: String = "home", val sub: String = "",
+        val title: String = "", val ready: Boolean = false, val immersive: Boolean = false
+    )
+    private var chrome by mutableStateOf(Chrome(theme = activity.readChromeTheme()))
+    private var homeModel by mutableStateOf(JSONObject())
+    private var sessionModel by mutableStateOf(JSONArray())
+    private var lastHome = ""
+    private var lastSessions = ""
+    fun prepareChrome() {
+        val c = palette(chrome.theme)
+        activity.applyChrome(chrome.theme, c.background.toArgb(), c.surface.toArgb(), false)
+    }
     fun update(raw: String) {
         if (raw.length > 64000) return
-        runCatching { JSONObject(raw) }.onSuccess { model = it }
+        runCatching { JSONObject(raw) }.onSuccess { m ->
+            val next = Chrome(m.optString("theme","jade"), m.optString("page","home"), m.optString("sub"),
+                m.optString("title"), m.optBoolean("ready"), m.optBoolean("focus") || m.optBoolean("modal"))
+            // Timer updates must not invalidate the shell, navigation, or photo card.
+            if (next.ready && next.page == "home" && !next.immersive) {
+                val sessions = m.optJSONArray("sessions") ?: JSONArray()
+                val sessionJson = sessions.toString()
+                if (lastSessions != sessionJson) { lastSessions = sessionJson; sessionModel = sessions }
+                m.remove("sessions")
+                val homeJson = m.toString()
+                if (lastHome != homeJson) { lastHome = homeJson; homeModel = m }
+            }
+            if (chrome != next) chrome = next
+        }
     }
     fun createView(): View = ComposeView(activity).apply {
         setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
@@ -78,15 +104,15 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
     )
 
     @Composable private fun Shell() {
-        val m = model
-        val theme = m.optString("theme", "jade")
-        val page = m.optString("page", "home")
-        val sub = m.optString("sub")
-        val ready = m.optBoolean("ready")
-        val immersive = m.optBoolean("focus") || m.optBoolean("modal")
+        val m = chrome
+        val theme = m.theme
+        val page = m.page
+        val sub = m.sub
+        val ready = m.ready
+        val immersive = m.immersive
         val nativeHome = ready && page == "home" && !immersive
         MaterialTheme(
-            colorScheme = palette(theme),
+            colorScheme = remember(theme) { palette(theme) },
             shapes = Shapes(
                 extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp),
                 medium = RoundedCornerShape(16.dp), large = RoundedCornerShape(22.dp),
@@ -94,17 +120,11 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
             )
         ) {
             val colors = MaterialTheme.colorScheme
-            SideEffect {
-                activity.window.statusBarColor = android.graphics.Color.TRANSPARENT
-                activity.window.navigationBarColor = android.graphics.Color.TRANSPARENT
-                val dark = theme == "dark"
-                val decor = activity.window.decorView
-                val mask = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-                decor.systemUiVisibility = (decor.systemUiVisibility and mask.inv()) or (if (dark) 0 else mask)
-            }
             Surface(Modifier.fillMaxSize(), color = colors.background) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val rail = maxWidth >= 600.dp || maxWidth > maxHeight * 1.35f
+                    val bottomChrome = ready && !immersive && !rail
+                    SideEffect { activity.applyChrome(theme, colors.background.toArgb(), colors.surface.toArgb(), bottomChrome) }
                     Row(Modifier.fillMaxSize()) {
                         if (ready && !immersive && rail) {
                             Column(
@@ -121,7 +141,7 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
                         Column(Modifier.weight(1f).fillMaxHeight()) {
                             if (ready && !immersive) {
                                 LeafHeader(
-                                    if (page == "home") "茶笺" else m.optString("title").ifBlank {
+                                    if (page == "home") "茶笺" else m.title.ifBlank {
                                         tabs.firstOrNull { it.key == page }?.label ?: "茶笺"
                                     },
                                     sub.isNotEmpty(), theme
@@ -130,11 +150,12 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
                             // Keep the one WebView attached across all screens. No duplicate data store.
                             Box(Modifier.weight(1f).fillMaxWidth()) {
                                 AndroidView(factory = { web }, modifier = Modifier.fillMaxSize(), update = {
-                                    it.visibility = if (nativeHome) View.INVISIBLE else View.VISIBLE
-                                    it.importantForAccessibility = if (nativeHome)
-                                        View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                                    val visibility = if (nativeHome) View.INVISIBLE else View.VISIBLE
+                                    if (it.visibility != visibility) it.visibility = visibility
+                                    val accessibility = if (nativeHome) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+                                    if (it.importantForAccessibility != accessibility) it.importantForAccessibility = accessibility
                                 })
-                                if (nativeHome) Home(m)
+                                if (nativeHome) Home()
                             }
                             if (ready && !immersive && !rail) {
                                 HorizontalDivider(color = colors.outlineVariant)
@@ -200,11 +221,12 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
         }
     }
 
-    @Composable private fun Home(m: JSONObject) {
+    @Composable private fun Home() {
+        val m = homeModel
         val c = MaterialTheme.colorScheme
         val pick = m.optJSONObject("pick") ?: JSONObject()
         val batch = m.optJSONObject("batch")
-        val sessions = m.optJSONArray("sessions")
+        val hasSessions by remember { derivedStateOf { sessionModel.length() > 0 } }
         BoxWithConstraints(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.TopCenter) {
             val wide = maxWidth >= 580.dp
             val columns = if (maxWidth >= 680.dp) 3 else 2
@@ -220,32 +242,7 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium, lineHeight = 41.sp
                     ), color = c.onBackground)
                 }
-                if (sessions != null && sessions.length() > 0) item(key = "sessions") {
-                    SectionHeading("进行中的茶席")
-                    Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (i in 0 until sessions.length()) {
-                            val s = sessions.optJSONObject(i) ?: continue
-                            Surface(
-                                onClick = { send("session", s.optString("id")) },
-                                color = c.primaryContainer, shape = MaterialTheme.shapes.large,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    IconBadge(Icons.Outlined.Timer)
-                                    Column(Modifier.weight(1f)) {
-                                        Text(s.optString("name"), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                        Text(s.optString("status"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
-                                    }
-                                    Text(s.optString("time"), style = MaterialTheme.typography.titleLarge, color = c.primary,
-                                        fontWeight = FontWeight.SemiBold)
-                                    Icon(Icons.Outlined.ChevronRight, "打开茶席", tint = c.primary)
-                                }
-                            }
-                        }
-                    }
-                }
+                if (hasSessions) item(key = "sessions") { SessionCards() }
                 item(key = "explore") {
                     SectionHeading("今日探索", "更多茶品") { send("go", "wiki") }
                     Spacer(Modifier.height(10.dp))
@@ -298,6 +295,36 @@ class NativeShell(private val activity: ComponentActivity, private val web: WebV
                 }
             }
         }
+    }
+
+    @Composable private fun SessionCards() {
+        val sessions = sessionModel
+        val c = MaterialTheme.colorScheme
+        SectionHeading("进行中的茶席")
+        Spacer(Modifier.height(10.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (i in 0 until sessions.length()) {
+                val s = sessions.optJSONObject(i) ?: continue
+                Surface(
+                    onClick = { send("session", s.optString("id")) },
+                    color = c.primaryContainer, shape = MaterialTheme.shapes.large,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        IconBadge(Icons.Outlined.Timer)
+                        Column(Modifier.weight(1f)) {
+                            Text(s.optString("name"), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(s.optString("status"), style = MaterialTheme.typography.bodySmall, color = c.onSurfaceVariant)
+                        }
+                        Text(s.optString("time"), style = MaterialTheme.typography.titleLarge, color = c.primary,
+                            fontWeight = FontWeight.SemiBold)
+                        Icon(Icons.Outlined.ChevronRight, "打开茶席", tint = c.primary)
+                    }
+                }
+            }
+        }
+
     }
 
     @Composable private fun SectionHeading(title: String, action: String? = null, onAction: () -> Unit = {}) {

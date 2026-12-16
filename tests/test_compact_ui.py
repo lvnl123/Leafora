@@ -203,8 +203,8 @@ with sync_playwright() as pw:
     native_page.on('pageerror',lambda e:native_errors.append(str(e)))
     native_page.evaluate("""() => {
         let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}});
-        window.shellSnapshots=[];
-        window.TeaAndroid={hasNativeShell:()=>true,shellState:s=>shellSnapshots.push(JSON.parse(s)),shellToast:()=>{},keepAwake:()=>{},takeLiveAction:()=>'',status:()=>JSON.stringify({exact:true,notifications:true})};
+        window.shellSnapshots=[];window.wakeCalls=[];window.supportCalls=0;
+        window.TeaAndroid={hasNativeShell:()=>{supportCalls++;return true},shellState:s=>shellSnapshots.push(JSON.parse(s)),shellToast:()=>{},keepAwake:on=>wakeCalls.push(on),schedule:()=>'exact',cancel:()=>{},takeLiveAction:()=>'',status:()=>JSON.stringify({exact:true,notifications:true})};
     }""")
     native_page.set_content(html)
     native_page.wait_for_function("shellSnapshots.some(s=>s.ready && s.page==='home' && s.pick.id)")
@@ -236,6 +236,29 @@ with sync_playwright() as pw:
             native_page.locator('[data-action="wikiTools"]').click()
             assert native_page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
             native_page.locator('#dialog [data-action="dialogDismiss"]').click()
+    assert native_page.evaluate("leaforaShellAction('go','home')")
+    assert native_page.evaluate("""() => {
+        const before=shellSnapshots.length,wakeBefore=wakeCalls.length;
+        const facts=nativeShellHomeFacts(Date.now());
+        for(let i=0;i<8;i++){nativeShellAt=0;tick();nativeShellEnabled()}
+        return supportCalls===1 && wakeCalls.length===wakeBefore && shellSnapshots.length===before
+            && nativeShellHomeFacts(Date.now())===facts && nextTickDelay()===30000;
+    }"""), 'idle home rebuilt a snapshot or called Android repeatedly'
+    assert native_page.evaluate("""() => {
+        const facts=nativeShellHomeFacts(Date.now());
+        db.preferences.reminderGuideSeen=true;save();
+        return nativeShellHomeFacts(Date.now())!==facts;
+    }"""), 'home cache did not invalidate after save'
+    assert native_page.evaluate("leaforaShellAction('newbrew',shellSnapshots.at(-1).pick.id)")
+    native_page.locator('#f_times').fill('3')
+    native_page.locator('#dialog button[type="submit"]').click()
+    native_page.locator('#main [data-action="timer"]').click()
+    assert native_page.evaluate("nextTickDelay()<=250 && wakeCalls.at(-1)===true")
+    assert native_page.evaluate("leaforaShellAction('go','home')")
+    assert native_page.evaluate("nextTickDelay()<=1000 && wakeCalls.at(-1)===false")
+    native_page.wait_for_function("shellSnapshots.at(-1).sessions?.[0]?.status.includes('可以出汤')",timeout=8000)
+    assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
+    print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

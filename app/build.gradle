@@ -6,7 +6,7 @@ plugins {
 android {
     namespace 'com.teanotes.app'
     compileSdk 36
-    defaultConfig { applicationId 'com.teanotes.app'; minSdk 26; targetSdk 35; versionCode 19; versionName '0.5.2' }
+    defaultConfig { applicationId 'com.teanotes.app'; minSdk 26; targetSdk 35; versionCode 20; versionName '0.5.3' }
     buildFeatures { buildConfig true; compose true }
     kotlinOptions { jvmTarget = '17' }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }

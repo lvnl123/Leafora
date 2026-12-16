@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round1=n=>Math.round(n*10)/10, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>Date.now(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const native=window.TeaAndroid, KEY='teanotes.v1', defaults=()=>({version:1,inventory:[],sessions:[],logs:[],favorites:[],profiles:[],gear:[],water:[],experiments:[],labPlans:[],tastingTemplates:[],recipes:[],wishlist:[],wiki:{custom:[],edits:{},hidden:[],groups:[],gallery:{}},preferences:{theme:'jade',strength:'normal',awake:true,evening:false,live:true,reminderGuideSeen:false},nextAlarm:1000});
-const APP_VERSION='0.5.2', RELEASES='https://github.com/lvnl123/Leafora/releases';
+const APP_VERSION='0.5.3', RELEASES='https://github.com/lvnl123/Leafora/releases';
 let db=defaults(), storageWarning='', updatePending=false;
 function parseState(raw){try{const x=JSON.parse(raw);return x?.version===1&&Array.isArray(x.sessions)&&Array.isArray(x.inventory)&&Array.isArray(x.logs)?x:null}catch(e){return null}}
 let legacy=null, persisted=null;
@@ -11,7 +11,7 @@ if(native?.loadState){try{persisted=parseState(native.loadState())}catch(e){stor
 const initial=legacy&&(!persisted||(legacy._savedAt||0)>(persisted._savedAt||0))?legacy:persisted;
 if(initial)db={...db,...initial,preferences:{...db.preferences,...initial.preferences}};
 if(native?.saveState&&initial&&initial!==persisted){try{if(!native.saveState(JSON.stringify(db)))storageWarning='旧版数据迁移失败，请先备份'}catch(e){storageWarning='旧版数据迁移失败，请先备份'}}
-let page='home', sub='', active='', category='全部', query='', onlyFav=false, focus=false, toastHandle, formHandler, lastAlert=new Set();
+let page='home', sub='', active='', category='全部', query='', onlyFav=false, focus=false, toastHandle, formHandler, lastAlert=new Set(), tickHandle=null, wakeState=null;
 const cats=['全部',...WIKI_CATEGORIES];
 let wikiLimit=24,wikiType='全部',wikiSort='default',compareIds=[];
 const teaTypes=['全部',...WIKI_TYPES];
@@ -35,7 +35,7 @@ const fmtDate=t=>new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeri
 const totalWater=l=>l.rounds.reduce((n,r)=>n+(r.water||l.water||0),0);
 const modeName=m=>MODES.find(x=>x[0]===m)?.[1]||'自定义';
 function save(){
-  db._savedAt=Date.now();const raw=JSON.stringify(db);let webOk=false,sqlOk=false;
+  if(typeof invalidateNativeShellHome==='function')invalidateNativeShellHome();db._savedAt=Date.now();const raw=JSON.stringify(db);let webOk=false,sqlOk=false;
   if(native?.saveState){try{sqlOk=native.saveState(raw)}catch(e){}}
   try{localStorage.setItem(KEY,raw);webOk=true}catch(e){}
   if(sqlOk){storageWarning='';return true}
@@ -83,13 +83,18 @@ function liveDiagnostic(st){
   let labels={sent:'已向系统发送',permission_blocked:'通知权限未授权',channel_blocked:'倒计时频道被关闭',post_error:'发送失败',disabled:'实时通知已关闭',expired:'计时已结束',dismissed:'用户已关闭本次通知',not_sent:'尚未发送'};
   return vendorStatus(st)+'<p class="hint">设备：'+esc(st.manufacturer||'未知')+' '+esc(st.model||'')+' · API '+esc(st.api||'未知')+'<br>通知频道：'+(st.liveChannel?'可用':'不可用')+' · 发送：'+esc(labels[st.liveResult]||'尚未发送')+'<br>Android：'+esc(st.osRelease||'未知')+' · 原生实时通知 API：'+(st.standardLiveApi?'支持':'不支持')+'<br>活动通知：'+(st.liveActive||0)+' · 系统已提升：'+(st.livePromoted||0)+(st.api>=36?' · 结构资格：'+(st.promotable?'通过':'尚未通过或未发送'):'')+'</p>';
 }
-function syncWake(){try{native?.keepAwake(!!(db.preferences.awake&&db.sessions.some(s=>s.status==='running')&&page==='brew'))}catch(e){}}
+function syncWake(){
+ if(!native)return;
+ const on=!!(db.preferences.awake&&page==='brew'&&db.sessions.some(s=>s.status==='running'));
+ if(on===wakeState)return;
+ try{native.keepAwake(on);wakeState=on}catch(e){}
+}
 function schedule(s){if(!native)return 'browser';try{return native.schedule(s.alarm,s.end,s.name+' · 第'+(s.index+1)+'/'+s.times.length+'泡 · '+s.temp+'°C',db.preferences.live!==false)}catch(e){return 'error'}}
 function cancel(s){try{native?.cancel(s.alarm)}catch(e){}}
 function go(target){let parts=target.split(':');page=parts[0];sub=parts[1]||'';if(page!=='brew')focus=false;render(true)}
-function render(scroll=false){document.body.className=(db.preferences.theme==='jade'?'':'theme-'+db.preferences.theme)+(focus?' focus':'')+(nativeShellEnabled()?' native-shell':'');$('header').innerHTML=`<div class="brand"><span class="logo"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14h20l-3 7Q14 27 7 21zM13 13Q3 7 8 3q9 0 6 10Q18 1 24 4q0 8-11 9M5 26h18"/></svg></span><div>茶笺<small>LEAFORA</small></div></div><button class="ghost appearance-toggle" data-action="appearanceToggle" aria-label="切换深浅色" title="切换深浅色">${db.preferences.theme==='dark'?'☀':'☾'}</button>`;
-$('nav').innerHTML=[['home','首页','home'],['brew','冲泡','timer'],['wiki','百科','book'],['inventory','茶仓','box'],['me','我的','user']].map(([k,l,i])=>`<button class="${page===k?'active':''}" data-action="go" data-arg="${k}">${icon(i)}${l}</button>`).join('');
-$('main').innerHTML=({home:homePage,brew:brewPage,wiki:wikiPage,inventory:inventoryPage,me:mePage}[page]||homePage)();if(scroll)window.scrollTo(0,0);syncWake();tick(false);syncNativeShell(true)}
+function render(scroll=false){const nativeUi=nativeShellEnabled();document.body.className=(db.preferences.theme==='jade'?'':'theme-'+db.preferences.theme)+(focus?' focus':'')+(nativeUi?' native-shell':'');if(!nativeUi){$('header').innerHTML=`<div class="brand"><span class="logo"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14h20l-3 7Q14 27 7 21zM13 13Q3 7 8 3q9 0 6 10Q18 1 24 4q0 8-11 9M5 26h18"/></svg></span><div>茶笺<small>LEAFORA</small></div></div><button class="ghost appearance-toggle" data-action="appearanceToggle" aria-label="切换深浅色" title="切换深浅色">${db.preferences.theme==='dark'?'☀':'☾'}</button>`;
+$('nav').innerHTML=[['home','首页','home'],['brew','冲泡','timer'],['wiki','百科','book'],['inventory','茶仓','box'],['me','我的','user']].map(([k,l,i])=>`<button class="${page===k?'active':''}" data-action="go" data-arg="${k}">${icon(i)}${l}</button>`).join('');}
+$('main').innerHTML=({home:homePage,brew:brewPage,wiki:wikiPage,inventory:inventoryPage,me:mePage}[page]||homePage)();if(scroll)window.scrollTo(0,0);tick(false);syncNativeShell(true);armTick()}
 function homePage(){let t=TEAS[new Date().getDate()%TEAS.length], running=db.sessions.filter(s=>s.status!=='idle'), today=db.logs.filter(l=>new Date(l.date).toDateString()===new Date().toDateString());return head('A MOMENT FOR TEA','今日，喝杯好茶。',new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))+
 `<div class="hero"><svg class="art" viewBox="0 0 200 180" fill="none"><circle cx="103" cy="89" r="73" fill="currentColor" opacity=".05"/><ellipse cx="105" cy="144" rx="63" ry="13" stroke="currentColor" opacity=".3"/><path d="M45 82h120l-13 39q-48 32-95 0z" fill="var(--card)" stroke="currentColor" stroke-width="2"/><ellipse cx="105" cy="82" rx="60" ry="18" fill="var(--accent)" opacity=".6"/><path d="M92 59q-15-15 1-27M114 56q19-16 4-31" stroke="currentColor" opacity=".4" stroke-width="2" stroke-linecap="round"/></svg><div class="eyebrow">TODAY'S PICK · 每日探索</div><h2>${esc(t.name)}</h2><p class="muted">${esc(t.flavor)}</p><p>${t.temp}°C · ${timeLabel(t.seconds)} · 杯泡</p><div style="margin-top:15px">${btn('开始冲泡','newbrew',t.id,'primary')}</div></div>`+
 linkedDaily()+(running.length?card(`<div class="row between"><h3>进行中的茶席</h3>${btn('查看','go','brew','ghost')}</div>${running.map(s=>`<div class="row listitem"><div class="grow"><b>${esc(s.name)}</b><div class="muted">第${s.index+1}泡 · ${statusName(s)}</div></div><span data-timer="${s.id}">${formatTime(remaining(s))}</span>${btn('打开','session',s.id,'secondary small')}</div>`).join('')}`):'')+
@@ -112,7 +117,32 @@ card(`<div class="row between"><span class="pill" id="timerStatus">${statusName(
 function profilesList(){return visualPageToggle('profiles')+(db.profiles.length?db.profiles.map(p=>card(`${pickerView('profiles')==='cards'?visualRecordPhoto(teaBy(p.teaId)):''}<div class="row"><div class="grow"><b>${esc(p.name)}</b><div class="muted">${modeName(p.mode)} · ${p.temp}°C · ${p.grams}g / ${p.water}ml</div></div>${btn('使用','profile',p.id,'primary small')}${btn('删除','deleteProfile',p.id,'danger small')}</div>`)).join(''):empty('保存常用冲泡参数，下一次直接使用。'))}
 function start(s){if(['done','complete'].includes(s.status))return;syncRound(s);let left=s.left||s.times[s.index]*1000;s.end=now()+left;s.started=now();s.status='running';save();let r=schedule(s);if(r==='inexact'||r==='error')toast('计时已开始，后台提醒可能不准时');render();if(native&&!db.preferences.reminderGuideSeen&&reminderIssue(nativeStatus()))reminderGuide()}
 function pause(s){s.left=remaining(s);s.elapsed+=Math.max(0,Math.min(now()-s.started,s.end-s.started));s.status='paused';s.end=0;s.started=0;cancel(s);save();render()}
-function tick(refresh=true){let changed=false;for(let s of db.sessions){if(s.status==='running'&&remaining(s)<=0){s.elapsed+=Math.max(0,s.end-s.started);s.left=0;s.status='done';s.started=0;changed=true;if(!lastAlert.has(s.id+':'+s.index)){lastAlert.add(s.id+':'+s.index);if(!native){try{navigator.vibrate?.([250,100,250])}catch(e){}}toast(s.name+' · 第'+(s.index+1)+'泡完成')}}}if(changed){save();if(refresh&&page==='brew'){render();return}}let s=sessBy(active);if(s&&$('digits')){$('digits').textContent=formatTime(remaining(s));$('ring')?.setAttribute('stroke-dashoffset',String(622.035*(1-clamp(remaining(s)/(s.times[s.index]*1000),0,1))));if($('timerStatus'))$('timerStatus').textContent=statusName(s)}document.querySelectorAll('[data-timer]').forEach(e=>{let x=sessBy(e.dataset.timer);if(x)e.textContent=formatTime(remaining(x))});syncWake();syncNativeShell(changed)}
+function tick(refresh=true){let changed=false;for(let s of db.sessions){if(s.status==='running'&&remaining(s)<=0){s.elapsed+=Math.max(0,s.end-s.started);s.left=0;s.status='done';s.started=0;changed=true;if(!lastAlert.has(s.id+':'+s.index)){lastAlert.add(s.id+':'+s.index);if(!native){try{navigator.vibrate?.([250,100,250])}catch(e){}}toast(s.name+' · 第'+(s.index+1)+'泡完成')}}}if(changed){save();if(refresh&&page==='brew'){render();return}}// Hidden native homepage never needs DOM timer writes; only the visible counter changes.
+ if(page==='brew'||page==='home'&&(!nativeShellEnabled()||$('dialog').open)){
+  let s=sessBy(active),digits=$('digits');
+  if(s&&digits){
+   let left=remaining(s),time=formatTime(left),ring=$('ring'),status=$('timerStatus'),offset=String(622.035*(1-clamp(left/(s.times[s.index]*1000),0,1)));
+   if(digits.textContent!==time)digits.textContent=time;
+   if(ring&&ring.getAttribute('stroke-dashoffset')!==offset)ring.setAttribute('stroke-dashoffset',offset);
+   if(status&&status.textContent!==statusName(s))status.textContent=statusName(s);
+  }
+  document.querySelectorAll('[data-timer]').forEach(e=>{let x=sessBy(e.dataset.timer);if(x){let time=formatTime(remaining(x));if(e.textContent!==time)e.textContent=time}});
+ }
+ syncWake();syncNativeShell(changed)
+}
+// Never count ticks as elapsed time: remaining() still uses the absolute end timestamp.
+// Idle screens wake infrequently; active countdowns retain a 250ms ring or 1s snapshot,
+// with a shorter deadline wake for very short or nearly completed infusions.
+function nextTickDelay(at=Date.now()){
+ let running=db.sessions.filter(s=>s.status==='running');
+ if(!running.length)return 30000;
+ let next=Math.min(...running.map(s=>s.end-at));
+ return Math.max(16,Math.min(page==='brew'&&!document.hidden?250:1000,next));
+}
+function armTick(){
+ clearTimeout(tickHandle);
+ tickHandle=setTimeout(()=>{tick();armTick()},nextTickDelay());
+}
 function adjust(s,delta){if(s.lab){toast('实验固定时长已锁定，可提前或延后确认出汤');return}if(s.status==='complete'){toast('本茶席已完成');return}let max=86400*1000,old=s.times[s.index],next=clamp(old+delta,1,86400),change=(next-old)*1000;if(!change)return;s.times[s.index]=next;if(s.status==='running'){let left=clamp(remaining(s)+change,0,max);s.elapsed+=Math.max(0,Math.min(now()-s.started,s.end-s.started));s.left=left;s.started=now();s.end=now()+left;cancel(s);if(left)schedule(s)}else if(s.status==='done'){s.left=Math.max(0,change);if(s.left){s.elapsed+=Math.max(0,now()-s.end);s.status='paused'}}else s.left=clamp(s.left+change,0,max);save();tick();render()}
 function pour(s){if(s.status==='idle'||s.status==='complete'){toast('当前没有待确认的出汤');return}if(s.status==='running'){s.elapsed+=Math.max(0,Math.min(now()-s.started,s.end-s.started));s.left=remaining(s);s.status='paused';s.end=0;s.started=0;save()}cancel(s);let r={round:s.index+1,target:s.times[s.index],actualMs:s.elapsed+(s.status==='done'?Math.max(0,now()-s.end):0),temp:s.temp,water:s.water,score:0,note:''};openForm('第 '+(s.index+1)+' 泡 · 出汤记录',select('本泡滋味','score',[[0,'暂不评价'],[1,'1 · 不满意'],[2,'2'],[3,'3 · 适中'],[4,'4'],[5,'5 · 很喜欢']],0)+smartFeedbackFields(s)+textArea('本泡感受（选填）','note'),d=>{r.score=+d.score;r.note=d.note;applySmartFeedback(s,r,d.feedback);s.rounds.push(r);s.status='idle';s.elapsed=0;s.started=0;s.end=0;if(s.index+1<s.times.length){s.index++;syncRound(s);s.left=s.times[s.index]*1000;save();render()}else{s.left=0;s.status='complete';save();render();toast('全部泡数完成，请保存茶席')}return true},'保存并继续');}
 function finish(s){if(!['idle','complete'].includes(s.status)||!s.rounds.length){toast('请先确认至少一泡出汤，再结束茶席');return}let inv=invBy(s.inventoryId);openForm('完成茶席',select('整体评分','score',[[0,'暂不评价'],[1,'1 · 不喜欢'],[2,'2'],[3,'3'],[4,'4'],[5,'5 · 很喜欢']],0) +textArea('品鉴笔记','note')+tastingFields({},true)+`<p class="muted">记录 ${s.rounds.length} 泡 · ${s.grams}g 茶叶。${inv?'将从茶仓扣减用茶量。':''}</p>`,d=>{if(s.inventoryId&&(!inv||availableTea(db,s.inventoryId,s.id)<s.grams)){toast('库存不足或批次不存在，请先检查茶仓');return false}let log={...s,id:uid(),date:now(),score:+d.score,note:d.note,...readTastingForm(d),context:s.context||equipmentSnapshot(s)};delete log.status;delete log.alarm;let prev=db.sessions,oldStock=inv?.remaining;if(inv)inv.remaining=round1(inv.remaining-s.grams);db.logs.unshift(log);db.sessions=db.sessions.filter(x=>x.id!==s.id);if(!save()){db.sessions=prev;db.logs.shift();if(inv)inv.remaining=oldStock;return false}active='';focus=false;cancel(s);go(s.lab?'me:experiments':'me:logs');toast('已保存茶席记录');return true},'保存茶席');setupTastingForm()}
@@ -196,7 +226,7 @@ function applyLiveAction(){
   if(a.action==='add'&&s.status==='running')adjust(s,5);
   if(a.action==='pour'&&['running','done'].includes(s.status))pour(s);
 }
-window.appResume=()=>{tick();for(let s of db.sessions)if(s.status==='running'&&remaining(s)>0)schedule(s);if(page==='brew'||sub==='settings')render();if($('dialog').open&&$('dialogBody').textContent.includes('让茶笺在后台提醒你'))reminderGuide();applyLiveAction()};
+window.appResume=()=>{wakeState=null;tick();for(let s of db.sessions)if(s.status==='running'&&remaining(s)>0)schedule(s);if(page==='brew'||sub==='settings')render();if($('dialog').open&&$('dialogBody').textContent.includes('让茶笺在后台提醒你'))reminderGuide();applyLiveAction();armTick()};
 window.appBack=()=>{if($('dialog').open){requestDialogDismiss(true)}else if(focus){focus=false;render()}else if(page!=='home')go('home')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.appResume()});setupDialogDismiss();setupNativeShell();
-render();window.appResume();setInterval(tick,250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.appResume();else armTick()});setupDialogDismiss();setupNativeShell();
+render();window.appResume();

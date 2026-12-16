@@ -11,6 +11,13 @@ import android.provider.AlarmClock;
 import android.view.*;
 import android.webkit.*;
 import android.widget.FrameLayout;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import org.json.JSONObject;
 import org.json.JSONArray;
 import java.net.*;
@@ -19,6 +26,48 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends androidx.activity.ComponentActivity {
     private NativeShell shell;
+    private ChromeRoot root;
+    private Boolean keepScreenOn;
+    private String chromeTheme;
+    private int chromeBackground;
+    private int chromeSurface;
+    private boolean chromeBottom;
+
+    /** Safe-area content is padded once, but the window canvas continues behind all system bars. */
+    private static final class ChromeRoot extends FrameLayout {
+        private final Paint paint=new Paint();
+        private int bottomInset=0, surfaceColor;
+        private boolean bottomChrome;
+        ChromeRoot(Context context){super(context);setWillNotDraw(false);}
+        void setChrome(int background,int surface,boolean bottom){
+            setBackgroundColor(background);surfaceColor=surface;bottomChrome=bottom;invalidate();
+        }
+        void setSafeInsets(Insets safe, int navigationBottom){
+            if(getPaddingLeft()!=safe.left||getPaddingTop()!=safe.top||getPaddingRight()!=safe.right||getPaddingBottom()!=safe.bottom)
+                setPadding(safe.left,safe.top,safe.right,safe.bottom);
+            if(bottomInset!=navigationBottom){bottomInset=navigationBottom;invalidate();}
+        }
+        @Override protected void onDraw(Canvas canvas){
+            super.onDraw(canvas);
+            if(bottomChrome&&bottomInset>0){paint.setColor(surfaceColor);canvas.drawRect(0,getHeight()-bottomInset,getWidth(),getHeight(),paint);}
+        }
+    }
+    public String readChromeTheme(){return getPreferences(MODE_PRIVATE).getString("chromeTheme","jade");}
+    public void applyChrome(String theme,int background,int surface,boolean bottom){
+        if(theme.equals(chromeTheme)&&background==chromeBackground&&surface==chromeSurface&&bottom==chromeBottom)return;
+        boolean themeChanged=!theme.equals(chromeTheme);
+        chromeTheme=theme;chromeBackground=background;chromeSurface=surface;chromeBottom=bottom;
+        if(root!=null)root.setChrome(background,surface,bottom);
+        if(themeChanged){
+            getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(background));
+            if(web!=null)web.setBackgroundColor(background);
+            boolean light=!"dark".equals(theme);
+            WindowInsetsControllerCompat controller=WindowCompat.getInsetsController(getWindow(),getWindow().getDecorView());
+            controller.setAppearanceLightStatusBars(light);
+            controller.setAppearanceLightNavigationBars(light);
+            if(!theme.equals(readChromeTheme()))getPreferences(MODE_PRIVATE).edit().putString("chromeTheme",theme).apply();
+        }
+    }
     private WebView web;
     private AlarmManager alarms;
     private PersonalStore store;
@@ -110,18 +159,25 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         LiveBrew.channel(this);
         captureAction(getIntent());
         web = new WebView(this);
-        web.setBackgroundColor(0xfff6f5ef);
-        FrameLayout root = new FrameLayout(this);
-        shell = new NativeShell(this,web);
-        root.addView(shell.createView(), new FrameLayout.LayoutParams(-1,-1));
-        if (Build.VERSION.SDK_INT >= 30) {
-            getWindow().setDecorFitsSystemWindows(false);
-            root.setOnApplyWindowInsetsListener((v,insets)->{
-                android.graphics.Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
-                v.setPadding(bars.left,bars.top,bars.right,bars.bottom); return insets;
-            });
+        root = new ChromeRoot(this);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if(Build.VERSION.SDK_INT>=29){
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
         }
+        ViewCompat.setOnApplyWindowInsetsListener(root,(v,insets)->{
+            Insets safe=insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            Insets navigation=insets.getInsets(WindowInsetsCompat.Type.navigationBars());
+            root.setSafeInsets(safe,navigation.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+        shell = new NativeShell(this,web);
+        shell.prepareChrome();
+        root.addView(shell.createView(), new FrameLayout.LayoutParams(-1,-1));
         setContentView(root);
+        ViewCompat.requestApplyInsets(root);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
@@ -274,7 +330,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         });}
         @JavascriptInterface public void copy(String value){runOnUiThread(()->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("茶笺",value)));}
         @JavascriptInterface public void open(String url){runOnUiThread(()->{try{Uri u=Uri.parse(url);if("https".equals(u.getScheme()))startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}});}
-        @JavascriptInterface public void keepAwake(boolean on){runOnUiThread(()->{if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}
+        @JavascriptInterface public void keepAwake(boolean on){runOnUiThread(()->{if(keepScreenOn!=null&&keepScreenOn==on)return;keepScreenOn=on;if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(request,permissions,grants);
