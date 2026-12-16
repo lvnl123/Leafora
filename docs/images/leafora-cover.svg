@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360">
+<title>Leafora — A little ritual, every day.</title><desc>Original celadon-green brand illustration with a teacup, leaves and rising steam.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#f7f6ee"/><stop offset="1" stop-color="#e4ebdc"/></linearGradient><linearGradient id="cup" x2="0.8" y2="1"><stop stop-color="#93af91"/><stop offset="1" stop-color="#426b56"/></linearGradient><linearGradient id="tea" x2="0" y2="1"><stop stop-color="#b1b86a"/><stop offset="1" stop-color="#697d43"/></linearGradient></defs>
+<rect width="1200" height="360" rx="26" fill="url(#bg)"/>
+<circle cx="1000" cy="140" r="220" fill="#d3e0cf" opacity=".64"/><circle cx="1000" cy="140" r="186" fill="none" stroke="#adc2aa" stroke-width="1"/>
+<path d="M0 306C225 270 346 341 560 306S928 257 1200 306V360H0Z" fill="#dce6d6"/>
+<g transform="translate(70 44)"><rect width="54" height="54" rx="15" fill="#426b56"/><path d="M14 38C12 19 27 12 41 12C42 27 30 42 14 38ZM15 40L34 20" fill="none" stroke="#fffefa" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="140" y="68" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="4" fill="#426b56">PERSONAL TEA JOURNAL</text>
+<text x="70" y="174" font-family="Georgia, serif" font-weight="600" font-size="88" letter-spacing="-2" fill="#283b33">Leafora</text>
+<text x="74" y="218" font-family="Georgia, serif" font-size="25" font-style="italic" fill="#526d58">A little ritual, every day.</text>
+<path d="M74 246H463" stroke="#b0bfab"/><text x="74" y="279" font-family="Arial,sans-serif" font-size="14" font-weight="600" letter-spacing="2" fill="#426b56">BREW  ·  DISCOVER  ·  REMEMBER</text>
+<g transform="translate(720 55)">
+<path d="M35 218C22 153 26 77 92 34M35 218C60 152 111 121 145 113" fill="none" stroke="#67886b" stroke-width="3" stroke-linecap="round"/>
+<g fill="#759a71"><path d="M46 136C-1 116 0 72 15 53C47 75 55 105 46 136Z"/><path d="M58 90C46 45 80 24 110 15C108 50 87 76 58 90Z"/><path d="M81 162C90 122 130 95 164 102C149 137 111 156 81 162Z"/></g>
+<g fill="none" stroke="#fffefa" stroke-width="1.2" opacity=".5"><path d="M46 136L15 53M58 90L110 15M81 162L164 102"/></g></g>
+<g transform="translate(845 87)">
+<path d="M75 36C43 2 105 -12 76 -48M118 41C85 9 144 -7 125 -35" fill="none" stroke="#9aaf98" stroke-width="3.5" stroke-linecap="round"/>
+<ellipse cx="114" cy="222" rx="157" ry="24" fill="#93a991" opacity=".20"/>
+<ellipse cx="113" cy="210" rx="140" ry="28" fill="#b5cbb0"/><ellipse cx="113" cy="205" rx="125" ry="20" fill="#dce6d6"/>
+<path d="M215 91C286 64 295 162 219 168" stroke="#688e70" stroke-width="19" fill="none" stroke-linecap="round"/>
+<path d="M-1 84C2 154 28 202 111 202C191 202 217 154 225 84Z" fill="url(#cup)"/>
+<ellipse cx="112" cy="84" rx="113" ry="36" fill="#426b56"/><ellipse cx="112" cy="83" rx="102" ry="27" fill="#e0e8d5"/><ellipse cx="112" cy="89" rx="94" ry="20" fill="url(#tea)"/>
+<path d="M78 89Q108 77 136 89M97 95Q122 83 148 93" stroke="#f0e4a1" opacity=".65" fill="none" stroke-width="2"/>
+<path d="M30 116C37 155 63 174 94 181" stroke="#c3d4b5" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+</g></svg>
