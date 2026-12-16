@@ -64,6 +64,7 @@ jobs:
           node tests/test_collection_plus.js
           node --check app/src/main/assets/tasting_plus.js
           node tests/test_tasting_plus.js
+          node --check app/src/main/assets/native_shell.js
       - name: Verify compact mobile layout and dialogs
         run: |
           python -m pip install --quiet playwright

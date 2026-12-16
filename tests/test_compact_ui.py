@@ -197,4 +197,29 @@ with sync_playwright() as pw:
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()
+    # Native presentation bridge: test the real JS data/command path without requiring an Android emulator.
+    native_page=browser.new_page(viewport={'width':390,'height':740})
+    native_errors=[]
+    native_page.on('pageerror',lambda e:native_errors.append(str(e)))
+    native_page.evaluate("""() => {
+        let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}});
+        window.shellSnapshots=[];
+        window.TeaAndroid={hasNativeShell:()=>true,shellState:s=>shellSnapshots.push(JSON.parse(s)),shellToast:()=>{},keepAwake:()=>{},takeLiveAction:()=>'',status:()=>JSON.stringify({exact:true,notifications:true})};
+    }""")
+    native_page.set_content(html)
+    native_page.wait_for_function("shellSnapshots.some(s=>s.ready && s.page==='home' && s.pick.id)")
+    assert native_page.locator('nav').is_hidden()
+    assert native_page.evaluate("leaforaShellAction('go','wiki')")
+    assert native_page.evaluate("shellSnapshots.at(-1).page==='wiki'")
+    assert native_page.evaluate("leaforaShellAction('go','home')")
+    assert native_page.evaluate("leaforaShellAction('newbrew',shellSnapshots.at(-1).pick.id)")
+    native_page.wait_for_function("shellSnapshots.at(-1).modal===true")
+    assert not native_page.evaluate("leaforaShellAction('go','wiki')")
+    native_page.evaluate("closeDialog()")
+    native_page.wait_for_function("shellSnapshots.at(-1).modal===false")
+    assert native_page.evaluate("leaforaShellAction('theme')")
+    assert native_page.evaluate("shellSnapshots.at(-1).theme==='dark'")
+    assert not native_errors,native_errors
+    print('PASS native presentation bridge: navigation, modal isolation, theme and home snapshot',flush=True)
+    native_page.close()
     browser.close()

@@ -78,3 +78,6 @@ python tests/test_compact_ui.py
 README 面向饮茶用户，开发环境与工程约束在本页说明；逐版变化维护于 CHANGELOG，数据出处维护于 SOURCES 和 PHOTO_CREDITS。新增功能时同步更新对应文档，不在 README 中逐版堆叠工程日志。
 
 个人收藏照片独立于百科图片，单张标准压缩照片最多140KB编码数据，总量2.4MB；照片不进入茶席环境快照。浏览器回归按实际 HTML 加载脚本，模拟 Android 图片回调但不替代真机相册测试。
+
+## 原生界面迁移（v0.5.1）
+Kotlin 2.1.21 + Compose compiler plugin、Compose BOM 2025.05.01、Material 3；原生首页及导航由 NativeShell.kt 实现。WebView 保持单一实例及唯一业务数据来源，native_shell.js 仅同步展示快照和有限操作。其余页面仍为兼容层。构建需下载新增 AndroidX/Kotlin 依赖；原生布局和系统交互需真机验证。

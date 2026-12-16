@@ -17,7 +17,8 @@ import java.net.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
-public class MainActivity extends Activity {
+public class MainActivity extends androidx.activity.ComponentActivity {
+    private NativeShell shell;
     private WebView web;
     private AlarmManager alarms;
     private PersonalStore store;
@@ -111,7 +112,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setBackgroundColor(0xfff6f5ef);
         FrameLayout root = new FrameLayout(this);
-        root.addView(web, new FrameLayout.LayoutParams(-1,-1));
+        shell = new NativeShell(this,web);
+        root.addView(shell.createView(), new FrameLayout.LayoutParams(-1,-1));
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
             root.setOnApplyWindowInsetsListener((v,insets)->{
@@ -132,9 +134,13 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(),"TeaAndroid");
+        getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);}});
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
+        @JavascriptInterface public boolean hasNativeShell(){return shell!=null;}
+        @JavascriptInterface public void shellState(String raw){runOnUiThread(()->{if(!isDestroyed()&&shell!=null)shell.update(raw);});}
+        @JavascriptInterface public void shellToast(String message){runOnUiThread(()->android.widget.Toast.makeText(MainActivity.this,message,android.widget.Toast.LENGTH_SHORT).show());}
         @JavascriptInterface public void exportBackup(String raw){runOnUiThread(()->{
             if(pendingBackup!=null)return;
             pendingBackup=raw;
@@ -276,5 +282,5 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
     @Override public void onBackPressed(){if(web!=null)web.evaluateJavascript("window.appBack && appBack()",null);else super.onBackPressed();}
-    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
+    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
