@@ -215,7 +215,7 @@ public class MainActivity extends Activity {
                         JSONObject r=releases.getJSONObject(n);if(r.optBoolean("draft"))continue;
                         JSONArray assets=r.optJSONArray("assets");boolean hasApk=false;
                         if(assets!=null)for(int j=0;j<assets.length();j++){
-                            if(assets.getJSONObject(j).optString("name").matches("Leafora-v[0-9]+\\.[0-9]+\\.[0-9]+\\.apk")){hasApk=true;break;}
+                            if(assets.getJSONObject(j).optString("name").matches("Leafora-v[0-9]+\\.[0-9]+\\.[0-9]+(?:\\.[0-9]+)?\\.apk")){hasApk=true;break;}
                         }
                         if(hasApk)tags.put(r.optString("tag_name"));
                     }

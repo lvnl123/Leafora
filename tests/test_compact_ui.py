@@ -53,6 +53,21 @@ with sync_playwright() as pw:
         if width==390:
             page.locator('nav [data-arg="brew"]').click()
             page.locator('#main [data-action="newbrew"]').first.click()
+            tea_picker=page.locator('.visual-picker').filter(has=page.locator('#f_teaId'))
+            tea_picker.locator('[data-view="cards"]').click()
+            assert page.locator('#f_teaId').is_hidden()
+            tea_picker.locator('.visual-selected').click()
+            tea_picker.locator('.visual-search').fill('碧螺春')
+            tea_picker.locator('[data-choice="tea002"]').click()
+            assert page.locator('#f_teaId').input_value()=='tea002'
+            assert '碧螺春' in page.locator('#f_name').input_value()
+            assert tea_picker.locator('.visual-selected').is_visible()
+            assert page.evaluate("db.preferences.views['pick-tea']==='cards'")
+            tea_picker.locator('[data-view="list"]').click()
+            assert page.locator('#f_teaId').is_visible()
+            page.locator('#f_teaId').select_option('tea001')
+            assert page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
+            print('PASS card picker: search, selection, persistence, switch and narrow width',flush=True)
             page.locator('#f_mode').select_option('gongfu')
             page.locator('#f_water').fill('100')
             page.locator('.smart-settings summary').click()
@@ -125,7 +140,13 @@ with sync_playwright() as pw:
             assert page.evaluate("db.profiles.some(p=>p.sourceLabId===db.labPlans[0].id && p.temp===80)")
             assert page.evaluate("JSON.parse(localStorage.getItem(KEY)).labPlans.length===1")
             page.locator('#dialog [data-action="dialogDismiss"]').click()
-            print('PASS lab UI: protocol, locked parameters, log, inventory, saved plan',flush=True)
+            page.locator('nav [data-arg="inventory"]').click()
+            page.locator('[data-action="visualPage"][data-arg="inventory|cards"]').click()
+            assert page.locator('#main .visual-record-photo').count()==1
+            assert page.evaluate("JSON.parse(localStorage.getItem(KEY)).preferences.views.inventory==='cards'")
+            page.locator('[data-action="visualPage"][data-arg="inventory|list"]').click()
+            assert page.locator('#main .visual-record-photo').count()==0
+            print('PASS lab UI and inventory display modes',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()
