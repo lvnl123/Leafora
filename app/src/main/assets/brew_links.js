@@ -9,7 +9,7 @@ function roundPlan(s){
 function syncRound(s){if(validRoundPlan(s.roundPlan,s.times)&&s.roundPlan[s.index])Object.assign(s,s.roundPlan[s.index]);}
 function equipmentSnapshot(s,store=db){
  const gear=store.gear.find(x=>x.id===s.gear),water=store.water.find(x=>x.id===s.waterId),inv=store.inventory.find(x=>x.id===s.inventoryId);
- return {gear:gear?{id:gear.id,name:gear.name,ml:gear.ml,material:gear.material||''}:null,water:water?{id:water.id,name:water.name,tds:water.tds??'',hardness:water.hardness??''}:null,batch:inv?{id:inv.id,name:inv.name,brand:inv.brand||'',year:inv.year||'',leaf:inv.leaf||'normal',roast:inv.roast||'',opened:inv.opened||'',price:inv.price||0,initial:inv.initial,currency:inv.currency||''}:null};
+ return {gear:gear?{id:gear.id,name:gear.name,ml:gear.ml,material:gear.material||'',...(gear.shape?{shape:gear.shape}:{}),...(gear.flow?{flow:gear.flow}:{})}:null,water:water?{id:water.id,name:water.name,tds:water.tds??'',hardness:water.hardness??'',...(water.sourceType?{sourceType:water.sourceType}:{}),...(water.ph!==''&&water.ph!=null?{ph:water.ph}:{}),...(water.measured?{measured:water.measured}:{})}:null,batch:inv?{id:inv.id,name:inv.name,brand:inv.brand||'',year:inv.year||'',leaf:inv.leaf||'normal',roast:inv.roast||'',opened:inv.opened||'',price:inv.price||0,initial:inv.initial,currency:inv.currency||''}:null};
 }
 function availableTea(store,id,exclude=''){
  const i=store.inventory.find(x=>x.id===id);if(!i)return 0;
@@ -48,7 +48,7 @@ function linkedSuggestion(f){
  $('linkedSummary').innerHTML=(i?'<p class="hint">批次：'+esc(i.name)+' · 可用 '+availableTea(db,id)+'g · '+esc([i.year,i.roast].filter(Boolean).join(' / '))+'</p>':'')+
  (g?'<p class="hint">茶器：'+esc(g.material||'未记录材质')+' · 有效容量 '+g.ml+'ml；不推测保温曲线。</p>':'')+
  (w?'<p class="hint">水源：'+esc(w.name)+' · TDS '+esc(w.tds===''||w.tds==null?'未测':w.tds)+' mg/L · 硬度 '+esc(w.hardness===''||w.hardness==null?'未测':w.hardness)+' mg/L。记录供对照，不直接换算最佳水温。</p>':'')+
- (l?'<p class="hint">找到 '+(l.inventoryId===id&&id?'同批次':'同茶品')+'高评分茶席 '+esc(fmtDate(l.date))+' · '+l.score+'/5。</p>'+btn('带入历史方案','linkedUseHistory',l.id,'secondary block'):'');
+ (l?'<p class="hint">找到 '+(l.inventoryId===id&&id?'同批次':'同茶品')+'高评分茶席 '+esc(fmtDate(l.date))+' · '+l.score+'/5。</p>'+btn('带入历史方案','linkedUseHistory',l.id,'secondary block'):'')+experimentRecommendation(f);
 }
 function linkedInventoryOptions(t,id=''){return [['','不关联库存'],...db.inventory.filter(i=>i.teaId===t.id).map(i=>[i.id,i.name+' · 可用 '+availableTea(db,i.id)+'g'])]}
 function linkedSetInventory(f){let t=teaBy(f.teaId.value),prior=f.inventoryChoice.value;f.inventoryChoice.replaceChildren(...linkedInventoryOptions(t).map(([v,n])=>new Option(n,v)));if([...f.inventoryChoice.options].some(x=>x.value===prior))f.inventoryChoice.value=prior;linkedSuggestion(f)}

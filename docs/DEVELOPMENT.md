@@ -43,6 +43,8 @@ node tests/test_pro.js
 node tests/test_smart_brew.js
 node tests/test_brew_links.js
 node tests/test_brew_lab.js
+node tests/test_visual_picker.js
+node tests/test_collection_plus.js
 python -m pip install playwright
 python -m playwright install chromium
 python tests/test_compact_ui.py
@@ -73,3 +75,5 @@ python tests/test_compact_ui.py
 ## 文档维护
 
 README 面向饮茶用户，开发环境与工程约束在本页说明；逐版变化维护于 CHANGELOG，数据出处维护于 SOURCES 和 PHOTO_CREDITS。新增功能时同步更新对应文档，不在 README 中逐版堆叠工程日志。
+
+个人收藏照片独立于百科图片，单张标准压缩照片最多140KB编码数据，总量2.4MB；照片不进入茶席环境快照。浏览器回归按实际 HTML 加载脚本，模拟 Android 图片回调但不替代真机相册测试。

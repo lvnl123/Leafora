@@ -1,6 +1,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json
+import re
 ROOT=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -9,9 +10,8 @@ with sync_playwright() as pw:
     page.set_default_timeout(3500)
     page.on('pageerror',lambda e: errors.append(str(e)))
     assets=ROOT/'app/src/main/assets'
-    html=(assets/'index.html').read_text().replace('<link rel="stylesheet" href="style.css">','<style>'+ (assets/'style.css').read_text()+'</style>').replace('<script src="data.js"></script>','<script>'+ (assets/'data.js').read_text()+'</script>').replace('<script src="app.js"></script>','<script>'+ (assets/'app.js').read_text()+'</script>')
-    for script in ('photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','brew_links.js','brew_lab.js','visual_picker.js'):
-        html=html.replace('<script src="'+script+'"></script>','<script>'+ (assets/script).read_text()+'</script>')
+    html=(assets/'index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="style.css">','<style>'+(assets/'style.css').read_text(encoding='utf-8')+'</style>')
+    html=re.sub(r'<script src="([^"]+\.js)"></script>',lambda m:'<script>'+(assets/m.group(1)).read_text(encoding='utf-8')+'</script>',html)
     # Test DOM and application logic on about:blank with a storage adapter, because
     # the execution environment blocks normal browser navigation by policy.
     page.evaluate("""() => { let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}}); }""")

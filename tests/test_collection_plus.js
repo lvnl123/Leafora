@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const lab=fs.readFileSync('app/src/main/assets/brew_lab.js','utf8'),src=fs.readFileSync('app/src/main/assets/collection_plus.js','utf8');
+const {validCollectionMedia,collectionPhotoSize,equipmentUse,experimentalSuggestion}=new Function('const window={};\n'+lab+'\n'+src+'\nreturn {validCollectionMedia,collectionPhotoSize,equipmentUse,experimentalSuggestion}')();
+let photo='data:image/jpeg;base64,AAAA',db={inventory:[{photo}],gear:[],water:[],logs:[]};
+assert(validCollectionMedia(db));assert.equal(collectionPhotoSize(db),photo.length);assert(!validCollectionMedia({...db,gear:[{photo:'javascript:bad'}]}));assert(!validCollectionMedia({...db,gear:Array.from({length:30},()=>({photo:'data:image/jpeg;base64,'+'A'.repeat(100000)}))}));
+let context={gear:null,water:null,batch:null},p={id:'p',teaId:'tea001',mode:'cup',inventoryId:'',gear:'',waterId:'',date:1,repeats:2,order:'AB',baseline:{temp:80,seconds:90,grams:3,water:150},variable:'temp',values:{A:80,B:90},context};
+let logs=['A','B'].flatMap(arm=>[1,2].map(repeat=>({teaId:p.teaId,mode:p.mode,inventoryId:'',gear:'',waterId:'',grams:3,score:arm==='A'?3:5,context,lab:{planId:'p',arm,repeat},rounds:[{temp:p.values[arm],water:150,target:90,actualMs:90000}]})));
+db={...db,labPlans:[p],logs,sessions:[]};assert.equal(experimentalSuggestion(db,p,context).arm,'B');assert.equal(experimentalSuggestion({...db,logs:logs.slice(0,3)},p,context),null);assert.equal(experimentalSuggestion(db,{...p,gear:'other'},context),null);assert.equal(equipmentUse(db,'gear','').count,4);assert.equal(equipmentUse(db,'gear','').water,600);
+console.log('PASS collection photo validation, capacity, use statistics and exact-context experimental suggestion');

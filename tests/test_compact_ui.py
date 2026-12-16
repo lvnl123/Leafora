@@ -1,12 +1,12 @@
 from pathlib import Path
 import shutil
+import re
 from playwright.sync_api import sync_playwright
 
 assets=Path(__file__).resolve().parents[1]/'app/src/main/assets'
 html=(assets/'index.html').read_text(encoding='utf-8')
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(assets/'style.css').read_text(encoding='utf-8')+'</style>')
-for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','brew_links.js','brew_lab.js','app.js'):
-    html=html.replace('<script src="'+name+'"></script>','<script>'+(assets/name).read_text(encoding='utf-8')+'</script>')
+html=re.sub(r'<script src="([^"]+\.js)"></script>',lambda m:'<script>'+(assets/m.group(1)).read_text(encoding='utf-8')+'</script>',html)
 with sync_playwright() as pw:
     executable=shutil.which('google-chrome') or shutil.which('chromium')
     options={'args':['--no-sandbox']}
@@ -147,6 +147,29 @@ with sync_playwright() as pw:
             page.locator('[data-action="visualPage"][data-arg="inventory|list"]').click()
             assert page.locator('#main .visual-record-photo').count()==0
             print('PASS lab UI and inventory display modes',flush=True)
+            # Simulate the Android photo-picker callback; Android device tests are still needed.
+            page.evaluate("""() => {
+                let r=invBy('labstock');
+                collectionPending={kind:'inventory',id:r.id,token:'collection-test',owner:db,record:r};
+                window.leaforaWikiPhoto('collection-test','data:image/jpeg;base64,AAAA','');
+            }""")
+            assert page.evaluate("invBy('labstock').photo.startsWith('data:image/jpeg;base64,')")
+            page.locator('[data-action="visualPage"][data-arg="inventory|cards"]').click()
+            assert page.locator('#main .collection-image').count()==1
+            page.locator('nav [data-arg="me"]').click()
+            page.locator('#main [data-arg="me:gear"]').click()
+            page.locator('#main [data-action="collectionForm"]').first.click()
+            page.locator('#f_name').fill('测试盖碗')
+            page.locator('#f_shape').select_option('盖碗')
+            page.locator('#f_flow').fill('5')
+            page.locator('#dialog button[type="submit"]').click()
+            assert page.evaluate("db.gear.some(g=>g.name==='测试盖碗' && g.shape==='盖碗' && +g.flow===5)")
+            page.locator('nav [data-arg="me"]').click()
+            page.locator('#main [data-arg="me:collection"]').click()
+            assert page.locator('#main .collection-grid').count()==3
+            assert page.locator('#main .collection-image').count()==1
+            assert page.evaluate("JSON.parse(localStorage.getItem(KEY)).inventory.find(i=>i.id==='labstock').photo.startsWith('data:image/jpeg;base64,')")
+            print('PASS collection photo callback, persistence, equipment fields and gallery',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()
