@@ -212,11 +212,34 @@ with sync_playwright() as pw:
     assert native_page.evaluate("leaforaShellAction('go','wiki')")
     assert native_page.evaluate("shellSnapshots.at(-1).page==='wiki'")
     assert native_page.evaluate("leaforaShellAction('go','home')")
+    # Simulate a tiny/hidden WebView opening its dialog, then expanding to the actual
+    # viewport as native chrome is removed. This must never leave a one-pixel sheet.
+    native_page.set_viewport_size({'width':390,'height':80})
     assert native_page.evaluate("leaforaShellAction('newbrew',shellSnapshots.at(-1).pick.id)")
     native_page.wait_for_function("shellSnapshots.at(-1).modal===true")
+    assert native_page.evaluate("document.querySelector('.shell').inert && document.querySelector('#modalLayer').classList.contains('native-open')")
     assert not native_page.evaluate("leaforaShellAction('go','wiki')")
-    native_page.evaluate("closeDialog()")
+    for width,height in ((390,740),(320,568),(720,320),(390,280),(390,740)):
+        native_page.set_viewport_size({'width':width,'height':height})
+        native_page.wait_for_function("""() => {
+            const d=document.querySelector('#dialog'),h=document.querySelector('.dialog-top'),b=document.querySelector('#dialogBody');
+            const r=d.getBoundingClientRect(),hr=h.getBoundingClientRect(),br=b.getBoundingClientRect();
+            return r.height>100 && r.top>=0 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1
+                && hr.height>=48 && br.height>=40 && b.scrollWidth<=b.clientWidth+1;
+        }""")
+        assert native_page.locator('#dialogTitle').inner_text()=='新建茶席'
+        native_page.locator('#dialogBody').evaluate('(el)=>el.scrollTop=el.scrollHeight')
+        assert native_page.locator('#dialog button[type="submit"]').is_visible()
+        assert native_page.locator('#dialog button[type="submit"]').bounding_box()['y']<height
+        native_page.locator('#dialogBody').evaluate('(el)=>el.scrollTop=0')
+    native_page.locator('#f_name').fill('未保存茶席')
+    native_page.mouse.click(1,2)
+    assert native_page.evaluate("document.querySelector('#dialog').open"), 'dirty native form was dismissed'
+    native_page.on('dialog',lambda d:d.accept())
+    native_page.locator('#dialog .dialog-x').click()
     native_page.wait_for_function("shellSnapshots.at(-1).modal===false")
+    assert native_page.evaluate("!document.querySelector('.shell').inert && !document.querySelector('#modalLayer').classList.contains('native-open')")
+    print('PASS native modal: reopen, visible header and form, viewport expansion, keyboard/landscape and dirty-form protection',flush=True)
     assert native_page.evaluate("leaforaShellAction('theme')")
     assert native_page.evaluate("shellSnapshots.at(-1).theme==='dark'")
     # All native quick tools use the existing JS routing; verify those routes and
@@ -235,7 +258,9 @@ with sync_playwright() as pw:
             assert native_page.evaluate("getComputedStyle(document.body).getPropertyValue('--on-accent').trim()") in ('#fff','#203c29')
             native_page.locator('[data-action="wikiTools"]').click()
             assert native_page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
-            native_page.locator('#dialog [data-action="dialogDismiss"]').click()
+            assert native_page.locator('#dialog').bounding_box()['height']>100
+            native_page.mouse.click(1,2)
+            assert not native_page.evaluate("document.querySelector('#dialog').open"), 'ordinary native backdrop did not close'
     assert native_page.evaluate("leaforaShellAction('go','home')")
     assert native_page.evaluate("""() => {
         const before=shellSnapshots.length,wakeBefore=wakeCalls.length;

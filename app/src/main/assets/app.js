@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round1=n=>Math.round(n*10)/10, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>Date.now(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const native=window.TeaAndroid, KEY='teanotes.v1', defaults=()=>({version:1,inventory:[],sessions:[],logs:[],favorites:[],profiles:[],gear:[],water:[],experiments:[],labPlans:[],tastingTemplates:[],recipes:[],wishlist:[],wiki:{custom:[],edits:{},hidden:[],groups:[],gallery:{}},preferences:{theme:'jade',strength:'normal',awake:true,evening:false,live:true,reminderGuideSeen:false},nextAlarm:1000});
-const APP_VERSION='0.5.3', RELEASES='https://github.com/lvnl123/Leafora/releases';
+const APP_VERSION='0.5.4', RELEASES='https://github.com/lvnl123/Leafora/releases';
 let db=defaults(), storageWarning='', updatePending=false;
 function parseState(raw){try{const x=JSON.parse(raw);return x?.version===1&&Array.isArray(x.sessions)&&Array.isArray(x.inventory)&&Array.isArray(x.logs)?x:null}catch(e){return null}}
 let legacy=null, persisted=null;
@@ -181,14 +181,34 @@ function quiz(i){let q=QUIZ[i];if(!q){openDialog('<h2>本次自测结束</h2><p>
 function assistantPage(){let favorite=db.logs.filter(l=>l.score>=4).sort((a,b)=>b.score-a.score)[0],i=db.inventory.filter(v=>v.remaining>0).sort((a,b)=>a.remaining-b.remaining)[0];return head('TEA ASSISTANT','茶艺助手','本地规则引擎 · 不调用 AI 模型')+card(`<h3>为你推荐</h3><p>${i?`茶仓的 ${esc(i.name)} 还剩 ${i.remaining}g，可以优先尝试。`:favorite?`你曾喜欢 ${esc(favorite.name)}，可以再次尝试相近参数。`:'还没有足够的个人记录。可以从百科选择一种茶开始。'}</p><div style="margin-top:10px">${i?btn('从茶仓冲泡','invbrew',i.id,'primary'):favorite?btn('冲泡此茶','newbrew',favorite.teaId,'primary'):btn('浏览茶叶','go','wiki','primary')}</div>`)+card(`<h3>冲泡问题诊断</h3><p class="muted">选择你遇到的问题，查看可尝试的调整。</p><div class="grid" style="margin-top:12px">${[['苦涩明显','bitter'],['茶汤太淡','weak'],['香气不足','aroma'],['后几泡乏味','later']].map(([l,k])=>btn(l,'diagnose',k)).join('')}</div><div id="diagnosis" class="note">建议一次只调整一个变量，以便找到原因。</div>`)+card(`<h3>偏好学习</h3>${favorite?`<p>最高评分茶席：${esc(favorite.name)}，${favorite.score}/5 分。</p><p>可将其 ${favorite.temp}°C、${favorite.grams}g / ${favorite.water}ml 的参数保存为常用方案。</p>${btn('保存高评分方案','logProfile',favorite.id,'primary')}`:'<p class="muted">记录高评分茶席后，可复用喜欢的冲泡参数。</p>'}<p class="hint">拍照识茶、OCR、联网大模型和自动学习算法未接入。</p>`)}
 function sourcesPage(){return head('REFERENCES','资料来源','来源链接 · 参数校验状态')+card('<h3>数据库说明</h3><p>内置120条茶品数据为编辑整理的档案。各品种级冲泡参数是可编辑的起始估算，不等同于来源网站逐条发布的标准参数。日本茶及通用水温部分参考下列资料。正式知识库还需要逐条审校及授权检查。</p>')+SOURCES.map(([name,url,desc],i)=>card(`<h3>${esc(name)}</h3><p>${esc(desc)}</p>${btn('访问原站 ↗','source',String(i),'ghost')}`)).join('')}
 function settingsPage(){let st=nativeStatus();return head('PREFERENCES','设置与备份','本地优先 · 无需注册')+card(`<h3>外观</h3><div class="chips">${[['jade','青瓷'],['white','白瓷'],['rock','岩茶'],['dark','墨茶'],['matcha','抹茶'],['red','红玉']].map(([v,n])=>btn(n,'theme',v,'chip '+(db.preferences.theme===v?'active':''))).join('')}</div><h3 style="margin-top:15px">默认口味</h3><div class="chips">${[['light','清淡'],['normal','适中'],['strong','浓郁']].map(([v,n])=>btn(n,'strength',v,'chip '+(db.preferences.strength===v?'active':''))).join('')}</div><div class="row between listitem"><span>计时期间保持屏幕亮起</span>${btn(db.preferences.awake?'开启':'关闭','toggle','awake','secondary small')}</div>`)+card(`<h3>实时冲泡通知</h3><div class="row between listitem"><span>状态栏 / 锁屏倒计时</span>${btn(db.preferences.live!==false?'开启':'关闭','toggle','live','secondary small')}</div><p class="hint">${st.api>=36?(st.promotion?'系统允许实时动态通知；是否显示胶囊由系统决定。':'实时动态通知未获系统许可，将使用普通倒计时通知。'):'当前系统使用普通倒计时通知。'} 暂停、加时、出汤按钮会打开茶笺执行操作。</p>${native?btn('实时通知设置','liveSettings','','secondary'):''}${native?liveDiagnostic(st):''}${native?btn('刷新诊断','refreshDiag','','secondary'):''}${native?btn('提醒设置向导','reminderGuide','','primary'):''}<h3 style="margin-top:15px">提醒权限</h3><p>精确提醒：${st.exact?'已允许':'未允许 / 浏览器不支持'}<br>通知：${st.notifications?'已允许':'未允许 / 浏览器不支持'}</p>${native?btn('系统权限','permissions','','primary'):''}<p class="hint">Android 12+ 精确闹钟及 Android 13+ 通知需要授权；系统省电、重启、强制停止可能影响提醒。</p>`)+card(`<h3>数据与隐私</h3><p class="muted">数据保存在本机。Android 使用 SQLite 个人档案，WebView 保留兼容备份。卸载应用可能清除数据，建议定期导出。</p><div class="grid" style="margin-top:10px">${btn('导出 JSON','backup','','primary')}${btn('导入 JSON','restore')}${btn('导出日志 CSV','exportCsv')}${btn('清除个人数据','wipe','','danger')}</div>`)+card(`<h3>关于茶笺</h3><p>Leafora · v${APP_VERSION} Android 开发预览</p>${storageWarning?`<p class="dangertext">${esc(storageWarning)}</p>`:''}<p class="muted">本地优先。仅手动检查更新或主动读取外部茶叶数据库时联网；无广告、无强制账号。</p><div class="row wrap">${btn(updatePending?'正在检查…':'检查更新','checkUpdate','','primary')}${btn('下载页面','releasePage','','secondary')}</div>${btn('资料来源','go','me:sources','ghost')}`)}
+// Android WebView may calculate a zero-height top-layer dialog when a native screen
+// reveals and resizes the WebView in the same frame. Use a regular fixed modal layer there.
+function hideDialogElement(){
+ let d=$('dialog');
+ if(nativeShellEnabled()){
+  if(d.contains(document.activeElement))document.activeElement.blur();
+  d.removeAttribute('open');d.removeAttribute('aria-modal');
+  $('modalLayer').classList.remove('native-open');document.querySelector('.shell').inert=false;
+ }else if(d.open)d.close();
+}
+function showDialogElement(){
+ let d=$('dialog');
+ if(!nativeShellEnabled()){d.showModal();return}
+ $('modalLayer').classList.add('native-open');
+ document.querySelector('.shell').inert=true;
+ d.setAttribute('aria-modal','true');d.setAttribute('open','');
+ // Focus the close control once WebView has received its visible frame, not an input
+ // (which would pop the keyboard while the viewport is still being resized).
+ requestAnimationFrame(()=>{if(d.open&&document.activeElement===document.body)d.querySelector('.dialog-x')?.focus({preventScroll:true})});
+}
 function openDialog(content){
-  let d=$('dialog'),body=$('dialogBody');if(d.open)d.close();body.innerHTML=content;
+  let d=$('dialog'),body=$('dialogBody');if(d.open)hideDialogElement();body.innerHTML=content;
   // Move the leading heading visually to the fixed header; keep it in the DOM for existing form logic.
   let heading=body.firstElementChild;
   if(heading?.tagName==='FORM')heading=heading.firstElementChild;
   if(heading?.tagName==='H2'){ $('dialogTitle').textContent=heading.textContent;heading.hidden=true; }
   else $('dialogTitle').textContent='茶笺';
-  d.showModal();body.scrollTop=0;visualPickers=[];formHandler=null;dialogDirty=false;dialogProtected=false
+  showDialogElement();body.scrollTop=0;visualPickers=[];formHandler=null;dialogDirty=false;dialogProtected=false
 }
 function openForm(title,content,handler,submit='保存'){openDialog(`<form id="dataForm"><h2>${esc(title)}</h2>${content}<div class="formactions">${btn('取消','close','','ghost')}<button type="submit" class="primary">${esc(submit)}</button></div></form>`);formHandler=handler;setupVisualPickers($('dataForm'),title)}
 function confirmAction(title,description,fn){openDialog(`<h2>${esc(title)}</h2><p>${esc(description)}</p><div class="formactions">${btn('取消','close','','ghost')}${btn('确认','confirm','','danger')}</div>`);formHandler=fn;dialogProtected=true}
@@ -207,7 +227,7 @@ window.leaforaBackup=(raw,error)=>{if(error){toast(error);return}if(!raw)return;
 window.leaforaBackupSaved=message=>toast(message);
 function csvExport(){let cell=v=>'"'+String(v??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',rows=[['茶叶','日期','模式','投茶量g','水量ml','泡数','评分','笔记'],...db.logs.map(l=>[l.name,new Date(l.date).toISOString(),modeName(l.mode),l.grams,totalWater(l),l.rounds.length,l.score,l.note])];shareText('\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'Leafora-logs.csv','text/csv')}
 function editSession(s){if(s.lab){toast('受控实验参数已锁定');return}if(s.status!=='idle'){toast('请先完成当前泡');return}if(s.rounds.length){toast('已开始茶席，不能批量更改历史参数；可在计时界面调整当前泡时长');return}openForm('调整冲泡参数',input('水温 °C','temp',s.temp,'number','required min="0" max="100"')+input('投茶量 g','grams',s.grams,'number','required min="0.1" max="500" step="0.1"')+input('水量 ml','water',s.water,'number','required min="10" max="5000"')+input('逐泡时间（秒）','times',s.times.join(','),'text','required'),d=>{let t=parseTimes(d.times);if(!t)return false;if(s.inventoryId&&+d.grams>availableTea(db,s.inventoryId,s.id)){toast('批次可用库存不足');return false}let gear=db.gear.find(g=>g.id===s.gear);if(gear&&+d.water>gear.ml){toast('超过茶具容量');return false}Object.assign(s,{temp:+d.temp,grams:+d.grams,water:+d.water,times:t,roundPlan:t.map(()=>({temp:+d.temp,water:+d.water})),index:0,left:t[0]*1000});save();render();return true})}
-function closeDialog(){if($('dialog').open)$('dialog').close();formHandler=null}
+function closeDialog(){if($('dialog').open)hideDialogElement();formHandler=null}
 document.addEventListener('submit',e=>{if(e.target.id!=='dataForm')return;e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let f=formHandler;if(f&&f(d)!==false){if(formHandler===f)closeDialog()}});
 document.addEventListener('input',e=>{if(e.target.id==='proTermSearch'){$('proTermList').innerHTML=proTermList(e.target.value);return}if(e.target.id==='wikiSearch'||e.target.id==='wikiTag'){if(e.target.id==='wikiSearch')query=e.target.value;else wikiTag=e.target.value;wikiLimit=24;$('teaList').innerHTML=wikiList()}});
 document.addEventListener('change',e=>{if(e.target.id==='wikiType'||e.target.id==='wikiSort'){if(e.target.id==='wikiType')wikiType=e.target.value;else wikiSort=e.target.value;wikiLimit=24;$('teaList').innerHTML=wikiList()}});

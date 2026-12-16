@@ -55,4 +55,19 @@ function proMedia(){let w=wikiData(),rows=allTeas().filter(t=>t.photo||galleryRo
 let dialogDirty=false,dialogProtected=false,backdropDown=false;
 function dialogOutside(el,x,y){let r=el.getBoundingClientRect();return x<r.left||x>r.right||y<r.top||y>r.bottom}
 function requestDialogDismiss(explicit=false){if(!$('dialog').open)return;if(!explicit&&(dialogDirty||dialogProtected)){toast('正在编辑或确认，请使用顶部关闭按钮');return}if(dialogDirty&&!window.confirm('尚有未保存的修改，确定关闭？'))return;closeDialog();render()}
-function setupDialogDismiss(){let d=$('dialog');d.addEventListener('pointerdown',e=>{backdropDown=e.target===d&&dialogOutside(d,e.clientX,e.clientY)});d.addEventListener('click',e=>{if(backdropDown&&e.target===d&&dialogOutside(d,e.clientX,e.clientY)){e.preventDefault();requestDialogDismiss()}backdropDown=false});d.addEventListener('input',e=>{if(e.target.closest('form')&&!e.target.matches('.visual-search'))dialogDirty=true});d.addEventListener('change',e=>{if(e.target.closest('form'))dialogDirty=true});d.addEventListener('cancel',e=>{e.preventDefault();requestDialogDismiss(true)})}
+function setupDialogDismiss(){let d=$('dialog'),layer=$('modalLayer');d.addEventListener('pointerdown',e=>{backdropDown=e.target===d&&dialogOutside(d,e.clientX,e.clientY)});d.addEventListener('click',e=>{if(backdropDown&&e.target===d&&dialogOutside(d,e.clientX,e.clientY)){e.preventDefault();requestDialogDismiss()}backdropDown=false});d.addEventListener('input',e=>{if(e.target.closest('form')&&!e.target.matches('.visual-search'))dialogDirty=true});d.addEventListener('change',e=>{if(e.target.closest('form'))dialogDirty=true});d.addEventListener('cancel',e=>{e.preventDefault();requestDialogDismiss(true)});
+ // The Android compatibility layer is not a browser top-layer modal. It uses its
+ // own backdrop, with exactly the same dirty/protected-form dismissal rules.
+ layer?.addEventListener('pointerdown',e=>{if(e.target===layer)backdropDown=true});
+ layer?.addEventListener('click',e=>{if(e.target===layer&&backdropDown){e.preventDefault();requestDialogDismiss()}backdropDown=false});
+ document.addEventListener('keydown',e=>{
+  if(!nativeShellEnabled()||!d.open)return;
+  if(e.key==='Escape'){e.preventDefault();requestDialogDismiss(true);return}
+  if(e.key!=='Tab')return;
+  const items=[...d.querySelectorAll('button:not([disabled]), input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), a[href], summary, [tabindex="0"]')].filter(x=>x.getClientRects().length);
+  if(!items.length){e.preventDefault();return}
+  if(!d.contains(document.activeElement)||(e.shiftKey&&document.activeElement===items[0])||(!e.shiftKey&&document.activeElement===items.at(-1))){
+   e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus()
+  }
+ });
+}

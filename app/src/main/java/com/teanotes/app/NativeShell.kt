@@ -151,7 +151,13 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
                             Box(Modifier.weight(1f).fillMaxWidth()) {
                                 AndroidView(factory = { web }, modifier = Modifier.fillMaxSize(), update = {
                                     val visibility = if (nativeHome) View.INVISIBLE else View.VISIBLE
-                                    if (it.visibility != visibility) it.visibility = visibility
+                                    if (it.visibility != visibility) {
+                                        it.visibility = visibility
+                                        if (visibility == View.VISIBLE) {
+                                            it.requestLayout()
+                                            it.postInvalidateOnAnimation()
+                                        }
+                                    }
                                     val accessibility = if (nativeHome) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
                                     if (it.importantForAccessibility != accessibility) it.importantForAccessibility = accessibility
                                 })
