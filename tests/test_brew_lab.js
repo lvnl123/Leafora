@@ -1,0 +1,13 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const source=fs.readFileSync('app/src/main/assets/brew_lab.js','utf8');
+const {labVariant,validLabPlan,validLabBackup,labSlots,labSlotState,labDeviation,labStats}=new Function(source+'\nreturn {labVariant,validLabPlan,validLabBackup,labSlots,labSlotState,labDeviation,labStats}')();
+let p={id:'test',name:'水温',teaId:'tea001',inventoryId:'',gear:'',waterId:'',mode:'cup',date:1,note:'',repeats:2,order:'alternate',baseline:{temp:80,seconds:90,grams:3,water:150},variable:'temp',values:{A:80,B:90},context:{gear:null,water:null,batch:null}};
+assert(validLabPlan(p));assert(validLabBackup({}));assert(validLabBackup({labPlans:[p]}));assert(!validLabBackup({labPlans:[p,p]}));assert(!validLabPlan({...p,values:{A:80,B:80}}));assert(!validLabPlan({...p,values:{A:80,B:101}}));
+assert.deepEqual(labVariant(p,'B'),{temp:90,seconds:90,grams:3,water:150});assert.deepEqual(labSlots(p).map(x=>x.arm+x.repeat),['A1','B1','B2','A2']);
+let l={teaId:p.teaId,mode:p.mode,inventoryId:'',gear:'',waterId:'',grams:3,context:p.context,score:4,lab:{planId:p.id,arm:'A',repeat:1},rounds:[{temp:80,water:150,target:90,actualMs:91000}]};
+assert.equal(labDeviation(p,'A',l).issues.length,0);assert.equal(labDeviation(p,'A',l).delta,1);
+assert(labDeviation(p,'A',{...l,rounds:[{...l.rounds[0],actualMs:120000}]}).issues.length>0);
+let store={logs:[l,{...l,score:0,lab:{...l.lab,repeat:2}}],sessions:[]};
+assert.equal(labSlotState(p,{arm:'A',repeat:1},store).log,l);assert.equal(labStats(p,'A',store).mean,4);assert.equal(labStats(p,'A',store).clean.length,1);assert.equal(labStats(p,'B',store).mean,null);
+console.log('PASS controlled variables, repetitions, backup validation, actual deviation and missing-score exclusion');

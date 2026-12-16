@@ -42,6 +42,7 @@ node tests/test_atlas.js
 node tests/test_pro.js
 node tests/test_smart_brew.js
 node tests/test_brew_links.js
+node tests/test_brew_lab.js
 python -m pip install playwright
 python -m playwright install chromium
 python tests/test_compact_ui.py

@@ -61,7 +61,7 @@ function linkedUseHistory(id){let l=logBy(id),p=l&&replayLog(l),f=$('dataForm');
 }
 function linkedSignature(f){return [f.teaId.value,f.mode.value,f.temp.value,f.water.value].join('|')}
 function linkedPlanFromForm(f,times){return f._roundSignature===linkedSignature(f)&&validRoundPlan(f._roundPlan,times)?f._roundPlan.map(x=>({...x})):times.map(()=>({temp:+f.temp.value,water:+f.water.value}))}
-function advancedRounds(s){
+function advancedRounds(s){if(s.lab){toast('实验参数已锁定');return}
  if(!s.teaId||s.status!=='idle'){toast('请在未计时状态编辑剩余泡次');return}
  let p=roundPlan(s),start=s.index,gear=db.gear.find(g=>g.id===s.gear)||s.context?.gear;
  openForm('逐泡独立参数','<p class="hint">已确认的泡次锁定。每泡可独立设置时间、水温与注水量；投茶量为整席一次性使用。</p>'+s.times.map((n,i)=>i<start?'<div class="listitem"><b>第 '+(i+1)+' 泡 · 已完成</b></div>':'<div class="round-editor"><h3>第 '+(i+1)+' 泡</h3><div class="grid grid3">'+input('秒','rt'+i,n,'number','required min="1" max="86400" step="1"')+input('°C','rp'+i,p[i].temp,'number','required min="0" max="100" step="1"')+input('ml','rw'+i,p[i].water,'number','required min="10" max="5000" step="1"')+'</div></div>').join(''),d=>{

@@ -61,7 +61,7 @@ function smartApplyHistory(){
  f.times.value=h.times.join(',');dialogDirty=true;$('profileNote').textContent='采用个人历史高评分记录的逐泡中位数；相对当前方案最多调整20%。';smartFormSummary(f);
 }
 function smartSessionCard(s){
- if(!s.teaId)return '';
+ if(!s.teaId||s.lab)return '';
  let applicable=smartEligible(s.mode),last=s.rounds.at(-1),ratio=s.water>0&&s.grams>0?(s.water/s.grams).toFixed(1):'—';
  return card('<div class="row between"><h3>智能冲泡</h3>'+(applicable?btn(s.smart?.adaptive?'反馈调整：开':'反馈调整：关','smartToggle',s.id,'chip '+(s.smart?.adaptive?'active':'')):'<span class="pill">固定模板</span>')+'</div>'+
  '<div class="row between" style="margin-top:10px"><span class="muted">当前茶水比</span><b>1 : '+esc(ratio)+'</b></div>'+
@@ -69,7 +69,7 @@ function smartSessionCard(s){
  (s.status==='idle'&&s.rounds.length&&applicable?btn('调整本泡水温 / 时间','smartNext',s.id,'secondary block'):'')+
  (s.rounds.length?'<h3 style="margin-top:14px">计划与实际用时</h3>'+chartBars(s.rounds.flatMap(r=>[{label:'第 '+r.round+' 泡 · 计划',value:r.target},{label:'第 '+r.round+' 泡 · 实际',value:Math.round(r.actualMs/100)/10}]),'s')+'<p class="hint">已确认的实际时间，不代表传感器测量。</p>':''));
 }
-function smartEditNext(s){
+function smartEditNext(s){if(s.lab){toast('实验参数已锁定');return}
  if(s.status!=='idle'||!s.rounds.length||!smartEligible(s.mode))return;
  openForm('调整本泡参数',input('本泡水温 °C','temp',s.temp,'number','required min="0" max="100" step="1"')+input('本泡时长 秒','seconds',s.times[s.index],'number','required min="1" max="86400" step="1"')+'<p class="hint">仅调整本泡，其他泡次及已确认记录不改变。</p>',d=>{if(s.status!=='idle')return false;let p=roundPlan(s);p[s.index].temp=+d.temp;s.roundPlan=p;s.temp=+d.temp;s.times[s.index]=+d.seconds;s.left=s.times[s.index]*1000;save();render();return true});
 }
@@ -78,7 +78,7 @@ function smartFeedbackFields(s){
 }
 function applySmartFeedback(s,r,feedback){
  r.feedback=BREW_FEEDBACK.some(x=>x[0]===feedback)?feedback:'none';
- if(!s.smart?.adaptive||!smartEligible(s.mode)||s.index+1>=s.times.length)return;
+ if(s.lab||!s.smart?.adaptive||!smartEligible(s.mode)||s.index+1>=s.times.length)return;
  let before=s.times[s.index+1],after=feedbackPlan(before,r.feedback);
  if(before!==after){s.times[s.index+1]=after;r.adjustment={before,after}}
 }

@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 assets=Path(__file__).resolve().parents[1]/'app/src/main/assets'
 html=(assets/'index.html').read_text(encoding='utf-8')
 html=html.replace('<link rel="stylesheet" href="style.css">','<style>'+(assets/'style.css').read_text(encoding='utf-8')+'</style>')
-for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','brew_links.js','app.js'):
+for name in ('data.js','photo_catalog.js','photo_available.js','personal_wiki.js','wiki_plus.js','wiki_atlas.js','wiki_pro.js','brew_smart.js','brew_links.js','brew_lab.js','app.js'):
     html=html.replace('<script src="'+name+'"></script>','<script>'+(assets/name).read_text(encoding='utf-8')+'</script>')
 with sync_playwright() as pw:
     executable=shutil.which('google-chrome') or shutil.which('chromium')
@@ -93,6 +93,39 @@ with sync_playwright() as pw:
                 return s.times[2] === 60 && s.roundPlan[2].temp === 89 && s.roundPlan[2].water === 125;
             }"""), 'round plan was not persisted'
             print('PASS smart brew UI: ratio, feedback, disable adaptation, independent rounds and persistence',flush=True)
+            page.evaluate("""() => {db.inventory.push({id:'labstock',teaId:'tea001',name:'实验批次',initial:20,remaining:20,price:0});save()}""")
+            page.locator('nav [data-arg="me"]').click()
+            page.locator('#main [data-arg="me:experiments"]').click()
+            page.locator('#main [data-action="labNew"]').click()
+            page.locator('#f_teaId').select_option('tea001')
+            page.locator('#f_inventoryId').select_option('labstock')
+            page.locator('#f_name').fill('自动测试实验')
+            page.locator('#f_seconds').fill('1')
+            page.locator('#f_grams').fill('3')
+            page.locator('#f_a').fill('80')
+            page.locator('#f_b').fill('90')
+            page.locator('#dialog button[type="submit"]').click()
+            assert page.evaluate('db.labPlans.length===1')
+            page.locator('#main [data-action="labDetail"]').first.click()
+            page.locator('#dialog [data-action="labStart"]').first.click()
+            assert page.evaluate("sessBy(active).lab.arm==='A' && sessBy(active).temp===80 && sessBy(active).times[0]===1")
+            assert page.locator('#main [data-action="adjust"]').count()==0
+            assert page.locator('#main [data-action="smartToggle"]').count()==0
+            page.locator('#main [data-action="timer"]').click()
+            page.locator('#main [data-action="pour"]').click()
+            page.locator('#f_score').select_option('4')
+            page.locator('#dialog button[type="submit"]').click()
+            page.locator('#main [data-action="finish"]').click()
+            page.locator('#f_score').select_option('5')
+            page.locator('#dialog button[type="submit"]').click()
+            assert page.evaluate("db.logs.some(l=>l.lab?.arm==='A' && l.score===5) && invBy('labstock').remaining===17")
+            assert page.evaluate("labStats(db.labPlans[0],'A',db).mean===5")
+            page.locator('#main [data-action="labDetail"]').first.click()
+            page.locator('#dialog [data-action="labSave"]').first.click()
+            assert page.evaluate("db.profiles.some(p=>p.sourceLabId===db.labPlans[0].id && p.temp===80)")
+            assert page.evaluate("JSON.parse(localStorage.getItem(KEY)).labPlans.length===1")
+            page.locator('#dialog [data-action="dialogDismiss"]').click()
+            print('PASS lab UI: protocol, locked parameters, log, inventory, saved plan',flush=True)
         assert not errors, errors
         print(f'PASS {width}px: compact list, no horizontal overflow, backdrop, dirty form, filters',flush=True)
         page.close()
