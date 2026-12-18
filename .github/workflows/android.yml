@@ -73,6 +73,11 @@ jobs:
           node tests/test_culture_explore.js
           node --check app/src/main/assets/tea_journey.js
           node tests/test_tea_journey.js
+          node --check app/src/main/assets/warehouse.js
+          node --check app/src/main/assets/profile_exchange.js
+          node --check app/src/main/assets/annual_review.js
+          node tests/test_warehouse.js
+          node tests/test_profile_annual.js
       - name: Verify compact mobile layout and dialogs
         run: |
           python -m pip install --quiet playwright

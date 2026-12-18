@@ -8,7 +8,7 @@ out=assets/'photos';out.mkdir(exist_ok=True)
 ok=[]
 rate_limited=False
 for tea_id, entry in catalog.items():
-    name=entry[0]; digest=hashlib.md5(name.encode()).hexdigest()
+    name=entry[0].replace(' ','_'); digest=hashlib.md5(name.encode()).hexdigest()
     url='https://upload.wikimedia.org/wikipedia/commons/'+digest[0]+'/'+digest[:2]+'/'+urllib.parse.quote(name)
     dest=out/(tea_id+'.jpg')
     if dest.exists():
@@ -49,3 +49,4 @@ for tea_id, entry in catalog.items():
 (assets/'photo_available.js').write_text('const TEA_PHOTO_AVAILABLE = '+json.dumps(ok)+';\n',encoding='utf-8')
 print(f'::notice::Bundled {len(ok)}/{len(catalog)} licensed tea photos')
 if len(ok)<len(catalog): print('::warning::Some photos are unavailable; the app will label them as missing.')
+

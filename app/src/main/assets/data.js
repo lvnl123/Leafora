@@ -88,10 +88,30 @@ const TEA_REFERENCES = {
     "日本农林水产省 · 宇治茶与釜炒工艺",
     "https://www.maff.go.jp/e/policies/market/dento_syoku/menu/uzi_tea.html",
     "釜炒方法历史背景"
+  ],
+  "inSikkim": [
+    "印度茶叶局 · Sikkim",
+    "https://www.teaboard.gov.in/TEABOARDCSM/MjIwOQ%3D%3D",
+    "锡金产区与风味背景"
+  ],
+  "trRize": [
+    "土耳其文化和旅游部 · Rize Çayı",
+    "https://rize.ktb.gov.tr/TR-256613/rize-cayi.html",
+    "里泽红茶地理标志与加工背景"
+  ],
+  "jpSaga": [
+    "日本农林水产省 · 产区茶业资料（佐贺）",
+    "https://www.maff.go.jp/j/seisan/tokusan/cha/attach/pdf/ocha-43.pdf#page=13",
+    "嬉野茶产区和制法"
+  ],
+  "jpKamanobi": [
+    "日本农林水产省九州农政局 · 玉绿茶与釜伸び茶",
+    "https://www.maff.go.jp/kyusyu/syohianzen/attach/pdf/Heya250507-3.pdf#page=2",
+    "釜伸び茶工艺辨识"
   ]
 };
 
-const TEA_DB_VERSION = '2026.12.16';
+const TEA_DB_VERSION = '2026.12.18';
 const TEAS = [
   {
     "id": "tea001",
@@ -2597,5 +2617,89 @@ const TEAS = [
     "reviewStatus": "工艺背景已核验",
     "parameterStatus": "编辑起始值，未逐品实测",
     "source": "日本农林水产省工艺背景；参数为编辑估算"
+  },
+  {
+    "id": "tea129",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "锡金红茶",
+    "region": "印度锡金",
+    "process": "红茶加工",
+    "flavor": "轻盈、花香",
+    "temp": 90,
+    "seconds": 180,
+    "english": "Sikkim black tea",
+    "aliases": "Sikkim",
+    "appearance": "依实际批次而异",
+    "overview": "产区档案；印度茶叶局描述锡金茶的典型茶汤清浅、花香细致，实际随批次变化。",
+    "referenceIds": [
+      "inSikkim"
+    ],
+    "reviewStatus": "产区或工艺背景已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "官方产区或工艺背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea130",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "里泽红茶",
+    "region": "土耳其里泽",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "醇厚（批次有差异）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Rize tea",
+    "aliases": "Rize Çayı",
+    "appearance": "依实际批次而异",
+    "overview": "土耳其东黑海茶区红茶，里泽茶为当地登记的地理标志产品；本档案不认证具体商品。",
+    "referenceIds": [
+      "trRize"
+    ],
+    "reviewStatus": "产区或工艺背景已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "官方产区或工艺背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea131",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "嬉野茶",
+    "region": "日本佐贺、长崎",
+    "process": "蒸制或釜炒玉绿茶",
+    "flavor": "清香、圆润",
+    "temp": 80,
+    "seconds": 60,
+    "english": "Ureshino tea",
+    "aliases": "うれしの茶",
+    "appearance": "依实际批次而异",
+    "overview": "地区茶品牌包含蒸制和釜炒等玉绿茶；与一般工艺分类不可混同。",
+    "referenceIds": [
+      "jpSaga"
+    ],
+    "reviewStatus": "产区或工艺背景已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "官方产区或工艺背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea132",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "釜伸茶",
+    "region": "日本九州",
+    "process": "锅炒杀青、细长整形",
+    "flavor": "炒香（批次有差异）",
+    "temp": 80,
+    "seconds": 60,
+    "english": "Kamanobi tea",
+    "aliases": "釜伸び茶",
+    "appearance": "依实际批次而异",
+    "overview": "以锅炒杀青后将茶叶整理为较细长形态，区别于卷曲的釜炒玉绿茶。",
+    "referenceIds": [
+      "jpKamanobi"
+    ],
+    "reviewStatus": "产区或工艺背景已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "官方产区或工艺背景；冲泡参数为编辑估算"
   }
 ];

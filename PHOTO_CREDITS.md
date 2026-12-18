@@ -36,3 +36,6 @@
 
 ## 茶器博物馆照片
 - The Metropolitan Museum of Art, Open Access CC0：https://www.metmuseum.org/hubs/open-access 。对象编号 48117、42323、62898、48115、198459、198461；构建时验证公共领域状态、下载并缩放。每张显示的图像均与对应馆藏源链接关联。未下载成功则仅显示文字和来源。
+
+## v0.7.0 照片候选
+- tea130 — [Rize tea.JPG](https://commons.wikimedia.org/wiki/File:Rize_tea.JPG)；Chriswan Sungkono；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；土耳其里泽红茶冲泡示例；构建时缩放压缩。

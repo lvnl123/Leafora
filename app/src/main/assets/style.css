@@ -175,3 +175,6 @@ nav button .icon { width:23px; height:23px; }
 .journey-values>div{min-width:0;padding:7px 3px;background:var(--bg);border:1px solid var(--line);border-radius:10px;text-align:center;overflow-wrap:anywhere}
 .journey-values small{display:block;color:var(--muted);font-size:.75rem}
 .journey-values strong{font-size:.92rem;display:block}
+
+.ranking-index{display:inline-grid;place-items:center;min-width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+#profileShareJson{min-height:170px;font-family:monospace;white-space:pre;overflow:auto}

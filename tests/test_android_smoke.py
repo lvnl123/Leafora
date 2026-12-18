@@ -118,6 +118,16 @@ try:
     assert js("go('me:journeyCompare');true")
     until(lambda: js("sub==='journeyCompare' && $('main').innerText.includes('品鉴对照')"))
     print('PASS Android tea journey plan form and comparison page',flush=True)
+    assert js("go('me:purchases');true")
+    until(lambda: js("sub==='purchases' && $('main').innerText.includes('采购与商家')"))
+    assert js("warehouseVendorForm();true")
+    until(lambda: js("$('dialog').open && $('dialogBody').clientHeight>80"))
+    assert js("$('f_name').value='模拟器茶商';$('dataForm').requestSubmit();true")
+    until(lambda: js("warehouseVendors().length===1 && !$('dialog').open"))
+    for route,title in [('warehouse','储存空间'),('profileExchange','冲泡方案库'),('rating','个人茶品排行'),('annual','年度饮茶回顾')]:
+        assert js("go('me:"+route+"');true")
+        until(lambda: js("sub==='"+route+"' && $('main').innerText.includes('"+title+"')"))
+    print('PASS Android vendor form and warehouse, profiles, rankings, annual routes',flush=True)
 except Exception:
     try:
         print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)

@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
     # Exercise every personal section, including internal routes.
-    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:journey','me:teaShelf','me:journeyCompare','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
+    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:journey','me:teaShelf','me:journeyCompare','me:warehouse','me:purchases','me:profileExchange','me:rating','me:annual','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
         native_page.evaluate('(target)=>go(target)',target)
         for width,height in ((320,568),(740,390)):
             native_page.set_viewport_size({'width':width,'height':height})
@@ -435,6 +435,62 @@ with sync_playwright() as pw:
     native_page.evaluate("closeDialog();go('me:journey')")
     assert native_page.evaluate("restoreBackup(JSON.stringify({...db,sessions:[]})) && journeyStatus(db,journeyPlans()[0])==='done'")
     print('PASS tea journey planning, actual reservation and completion, comparison and backup roundtrip',flush=True)
+    # v0.7.0: vendor, split and move preserve cost and weight; import a share-safe profile.
+    native_page.evaluate("go('me:purchases')")
+    native_page.locator('#main [data-action="vendorNew"]').click()
+    native_page.locator('#f_name').fill('回归茶商')
+    native_page.locator('#f_contact').fill('店铺资料')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("warehouseVendors().length===1")
+    native_page.locator('#main [data-action="addInventory"]').click()
+    native_page.locator('#f_name').fill('分装原料')
+    native_page.locator('#f_price').fill('123.45')
+    native_page.locator('#f_vendorId').select_option(label='回归茶商')
+    native_page.locator('#f_orderRef').fill('ORDER-001')
+    native_page.locator('#f_place').fill('茶柜')
+    native_page.locator('#dialog button[type=submit]').click()
+    native_page.evaluate("stockDetail(db.inventory.find(i=>i.name==='分装原料').id)")
+    native_page.locator('#dialog [data-action="warehouseSplit"]').click()
+    native_page.locator('#f_grams').fill('33.3')
+    native_page.locator('#f_name').fill('分装小罐')
+    native_page.locator('#f_place').fill('陶罐')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='分装小罐'
+    assert native_page.evaluate("""() => {
+        let parts=db.inventory.filter(i=>i.acquisitionId);
+        return parts.length===2 && stockRound(parts.reduce((n,i)=>n+i.remaining,0))===100
+            && Math.abs(parts.reduce((n,i)=>n+i.price,0)-123.45)<1e-9
+            && warehouseOrderGroups(warehousePurchases(db)).some(g=>g[0].orderRef==='ORDER-001' && g.length===1 && g[0].parts===2);
+    }""")
+    native_page.locator('#dialog [data-action="warehouseMove"]').click()
+    native_page.locator('#f_place').fill('柜二层')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert '柜二层' in native_page.locator('#dialogBody').inner_text()
+    native_page.locator('#dialog [data-action="editInventory"]').click()
+    assert native_page.locator('#f_price').evaluate('(x)=>x.readOnly')
+    native_page.locator('#f_note').fill('分装编辑')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("db.inventory.find(i=>i.name==='分装小罐').note==='分装编辑' && validBackup({...db,sessions:[]})")
+    native_page.evaluate("go('me:profileExchange')")
+    native_page.locator('#main [data-action="profileImport"]').click()
+    native_page.locator('#f_json').fill('{"format":"leafora-brew-profile","version":1,"name":"回归方案","teaName":"西湖龙井","teaId":"tea001","mode":"cup","grams":3,"times":[30,45],"rounds":[{"temp":80,"water":120},{"temp":85,"water":130}],"leaf":"normal"}')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='核对冲泡方案'
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("db.profiles[0].name==='回归方案' && db.profiles[0].roundPlan[1].water===130")
+    native_page.locator('#main [data-action="profileShare"]').first.click()
+    assert native_page.evaluate("profileShareParse($('profileShareJson').value).name==='回归方案'")
+    native_page.evaluate("closeDialog();go('me:rating')")
+    assert native_page.locator('#main .ranking-index').count()>0
+    native_page.evaluate("go('me:annual')")
+    assert native_page.locator('#main .tea-chart-row').count()>=12
+    assert native_page.evaluate("restoreBackup(JSON.stringify({...db,sessions:[]})) && warehouseVendors().length===1 && db.warehouseMoves.length===2")
+    for target in ('me:warehouse','me:purchases','me:profileExchange','me:rating','me:annual'):
+        native_page.evaluate('(t)=>go(t)',target)
+        for width in (320,390,430):
+            native_page.set_viewport_size({'width':width,'height':640})
+            assert native_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), target
+    print('PASS warehouse split and transfer, purchase attribution, profile exchange, personal ranking, annual review and backup',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

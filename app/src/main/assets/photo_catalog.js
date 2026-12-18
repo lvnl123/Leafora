@@ -194,5 +194,12 @@ const TEA_PHOTOS = {
     "CC BY-SA 4.0",
     "https://creativecommons.org/licenses/by-sa/4.0/",
     "日本宫崎釜炒茶示例"
+  ],
+  "tea130": [
+    "Rize tea.JPG",
+    "Chriswan Sungkono",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+    "土耳其里泽红茶冲泡示例"
   ]
 };

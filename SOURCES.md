@@ -30,3 +30,10 @@
 - 斯里兰卡茶叶局：https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/ ，七个区域详情逐条列于 data.js。冲泡温度、时长仍是编辑估算。
 - Natural Earth 公有领域陆地数据：https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ ，来源文件 https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson ：坐标取一位小数，省略少量小型多边形，用作无行政边界的离线示意图。
 - Met Open Access https://www.metmuseum.org/hubs/open-access 与 API https://metmuseum.github.io/ 。只有 API 确认 isPublicDomain 为 true 且图像下载成功的馆藏照片才打包，按 CC0 缩放转码。
+
+## v0.7.0 茶品背景
+- 印度茶叶局 [Sikkim](https://www.teaboard.gov.in/TEABOARDCSM/MjIwOQ%3D%3D)：锡金茶区。
+- 土耳其文化与旅游部 [Rize Çayı](https://rize.ktb.gov.tr/TR-256613/rize-cayi.html)：里泽红茶及地理标志。
+- 日本农林水产省 [佐贺产区茶业](https://www.maff.go.jp/j/seisan/tokusan/cha/attach/pdf/ocha-43.pdf#page=13)：嬉野茶。
+- 日本九州农政局 [玉绿茶与釜伸び茶](https://www.maff.go.jp/kyusyu/syohianzen/attach/pdf/Heya250507-3.pdf#page=2)：工艺差别。
+冲泡值是可调整的编辑起始值，未经逐批实测。

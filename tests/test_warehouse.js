@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=n=>fs.readFileSync('app/src/main/assets/'+n+'.js','utf8');
+new Function('assert',[read('inventory_plus'),read('storage_insights'),read('warehouse')].join('\n')+`
+const t=+new Date(2026,11,18,12),i={id:'a',name:'茶叶',teaId:'tea001',initial:100,remaining:75,price:111.11,currency:'CNY',bought:'2026-12-17',opened:'2026-12-17',place:'茶柜',vendorId:'v',orderRef:'A1',observations:[{id:'o',date:'2026-12-17',temp:20,humidity:50,condition:'normal',note:''}],photo:'data:image/jpeg;base64,AA==',stockHistory:[]};
+const s={inventory:[i],sessions:[],logs:[],vendors:[{id:'v',name:'店',contact:'',note:''}]};
+assert(validWarehouseBackup(s));assert(!warehouseSplit(s,'a','b','m',100,'分装','柜',t));
+s.sessions=[{inventoryId:'a',grams:5}];assert(!warehouseSplit(s,'a','b','m',20,'分装','柜',t));s.sessions=[];
+let cost=stockCosts(s.inventory)[0][1];
+assert(warehouseSplit(s,'a','b','m',33.3,'分装','小罐',t));
+assert.equal(stockRound(s.inventory.reduce((n,b)=>n+b.remaining,0)),75);assert.equal(stockRound(s.inventory.reduce((n,b)=>n+b.initial,0)),100);
+assert(Math.abs(s.inventory.reduce((n,b)=>n+b.price,0)-111.11)<1e-9);assert(Math.abs(stockCosts(s.inventory)[0][1]-cost)<1e-9);
+let child=s.inventory.find(x=>x.id==='b'),parent=s.inventory.find(x=>x.id==='a');assert.equal(child.acquisitionId,'a');assert.equal(parent.acquisitionId,'a');assert.equal(child.parentBatchId,'a');assert(!child.photo&&!child.observations);assert.equal(child.stockHistory[0].reason,'splitIn');assert.equal(parent.stockHistory[0].reason,'splitOut');
+assert(warehouseTransfer(s,'b','m2','客厅',t));assert.equal(s.inventory.find(x=>x.id==='b').place,'客厅');
+assert(!warehouseTransfer(s,'b','m3','客厅',t));assert.equal(s.warehouseMoves.length,2);
+assert.equal(purchaseGroups(warehousePurchases(s)).length,1);assert.equal(warehouseOrderGroups(warehousePurchases(s)).length,1);
+assert.equal(spendingSummary(s,'all',new Date(t)).purchases.length,1);assert(Math.abs(spendingSummary(s,'all',new Date(t)).purchasesMoney[0][1]-111.11)<1e-9);
+assert(archivePurchase(s,s.inventory.find(x=>x.id==='b')));s.inventory=s.inventory.filter(x=>x.id!=='b');assert.equal(purchaseGroups(warehousePurchases(s)).length,1);assert(Math.abs(spendingSummary(s,'all',new Date(t)).purchasesMoney[0][1]-111.11)<1e-9);assert(validWarehouseBackup(s));assert(validStockBackup(s));assert(validStorageInsightsBackup(s));
+assert(!validWarehouseBackup({...s,warehouseMoves:[null]}));assert(!validWarehouseBackup({...s,vendors:[s.vendors[0],s.vendors[0]]}));
+let bad=JSON.parse(JSON.stringify(s));bad.inventory[0].currency='USD';assert(!validWarehouseBackup(bad));
+assert(!stockAdjust(s,s.inventory[0],20,'splitOut'));
+s.inventory[0].observations[0].condition='concern';assert(!warehouseSplit(s,'a','c','m3',1,'异常','柜',t));
+`)(assert);
+console.log('PASS split conservation, price allocation, active reservation guard, transfer, archive, order grouping and backup');

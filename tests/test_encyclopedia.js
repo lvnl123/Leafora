@@ -2,8 +2,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const d=fs.readFileSync('app/src/main/assets/data.js','utf8');
 const {TEAS,TEA_REFERENCES}=new Function(d+'\nreturn {TEAS,TEA_REFERENCES}')();
-assert.equal(TEAS.length,128);
-assert.equal(new Set(TEAS.map(t=>t.id)).size,128);
+assert.equal(TEAS.length,132);
+assert.equal(new Set(TEAS.map(t=>t.id)).size,132);
 assert.equal(TEAS[0].id,'tea001');assert.equal(TEAS[81].id,'tea082');
 assert(TEAS.every(t=>t.referenceIds.every(id=>TEA_REFERENCES[id])));
 const source=fs.readFileSync('app/src/main/assets/app.js','utf8');
