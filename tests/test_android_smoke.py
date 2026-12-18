@@ -102,6 +102,13 @@ try:
     ws = websocket.create_connection(until(target), timeout=10, suppress_origin=True)
     until(lambda: js("typeof db!=='undefined' && db.sessions.length===1"))
     print('PASS Android system back and persisted tea session after restart', flush=True)
+    assert js("go('me:cultureMap');true")
+    until(lambda: js("sub==='cultureMap' && document.querySelector('.culture-map').getBoundingClientRect().height>80"))
+    assert js("go('me:storage');true")
+    until(lambda: js("sub==='storage' && $('main').innerText.includes('储存与陈化档案')"))
+    assert js("go('me:spending');true")
+    until(lambda: js("sub==='spending' && $('main').innerText.includes('茶叶消费分析')"))
+    print('PASS Android new culture map, storage and spending routes',flush=True)
 except Exception:
     try:
         print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)

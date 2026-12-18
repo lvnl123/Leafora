@@ -21,3 +21,12 @@
 - Liu et al., Food Chemistry (2018), DOI 10.1016/j.foodchem.2018.06.130，https://pubmed.ncbi.nlm.nih.gov/30100430/ — 温度、时间、茶水比及颗粒大小会影响绿茶浸出与感官表现。
 - Global Japanese Tea Association, https://gjtea.org/japanese-tea-information/japanese-tea-brewing/ — 日式茶冲泡因素背景。
 本应用的百分比调整和历史匹配阈值是编辑设定的可调规则，不是上述研究直接验证的参数。
+
+
+## v0.6.1 茶文化、器物与百科
+- 大都会艺术博物馆：陆羽与《茶经》 https://www.metmuseum.org/zh/toah/ht/06/eac.html ；宋代建盏 https://www.metmuseum.org/art/collection/search/48117 ；宜兴壶 https://www.metmuseum.org/art/collection/search/42323 ；日本黑乐茶碗 https://www.metmuseum.org/art/collection/search/62898 ；日本茶碗 https://www.metmuseum.org/art/collection/search/48115 ；伍斯特茶叶罐与茶壶 https://www.metmuseum.org/art/collection/search/198461 与 https://www.metmuseum.org/art/collection/search/198459 。
+- 日本农林水产省：宇治茶及工艺史 https://www.maff.go.jp/e/policies/market/dento_syoku/menu/uzi_tea.html 。
+- 联合国教科文组织：见 tea_culture.js 中传统制茶及相关社会习俗、Çay 非遗原始资料。
+- 斯里兰卡茶叶局：https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/ ，七个区域详情逐条列于 data.js。冲泡温度、时长仍是编辑估算。
+- Natural Earth 公有领域陆地数据：https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ ，来源文件 https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson ：坐标取一位小数，省略少量小型多边形，用作无行政边界的离线示意图。
+- Met Open Access https://www.metmuseum.org/hubs/open-access 与 API https://metmuseum.github.io/ 。只有 API 确认 isPublicDomain 为 true 且图像下载成功的馆藏照片才打包，按 CC0 缩放转码。

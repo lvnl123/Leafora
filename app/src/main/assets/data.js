@@ -48,8 +48,49 @@ const TEA_REFERENCES = {
     "印度茶叶委员会 · 茶产区检索",
     "https://www.teaboard.gov.in/SEARCH/TEA",
     "印度茶产区名称与背景"
+  ],
+  "sl-nuwara-eliya": [
+    "斯里兰卡茶叶局 · Nuwara Eliya",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/nuwara-eliya/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-uva": [
+    "斯里兰卡茶叶局 · Uva",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/uva/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-dimbula": [
+    "斯里兰卡茶叶局 · Dimbula",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/dimbula/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-kandy": [
+    "斯里兰卡茶叶局 · Kandy",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/kandy/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-ruhuna": [
+    "斯里兰卡茶叶局 · Ruhuna",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/ruhuna/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-sabaragamuwa": [
+    "斯里兰卡茶叶局 · Sabaragamuwa",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/sabaragamuwa/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "sl-uda-pussellawa": [
+    "斯里兰卡茶叶局 · Uda Pussellawa",
+    "https://srilankateaboard.lk/ceylon-tea/tea-growing-regions/uda-pussellawa/",
+    "产区及区域风味概述，不保证单一商品风味"
+  ],
+  "jpPan": [
+    "日本农林水产省 · 宇治茶与釜炒工艺",
+    "https://www.maff.go.jp/e/policies/market/dento_syoku/menu/uzi_tea.html",
+    "釜炒方法历史背景"
   ]
 };
+
 const TEA_DB_VERSION = '2026.12.16';
 const TEAS = [
   {
@@ -2388,5 +2429,173 @@ const TEAS = [
     "parameterStatus": "编辑起始值，未逐品实测",
     "source": "编辑整理；品种级参数待核验",
     "teaType": "非茶树饮品"
+  },
+  {
+    "id": "tea121",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "努沃勒埃利耶红茶",
+    "region": "斯里兰卡 · 努沃勒埃利耶",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "清香、清爽",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Nuwara Eliya black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "高海拔产区，茶汤颜色通常较淡，香气细致；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-nuwara-eliya"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea122",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "乌瓦红茶",
+    "region": "斯里兰卡 · 乌瓦",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "香气鲜明",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Uva black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "斯里兰卡中部山地东侧产区，季节对风味有影响；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-uva"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea123",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "丁布拉红茶",
+    "region": "斯里兰卡 · 丁布拉",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "清鲜、醇和",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Dimbula black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "位于中部高地之间的传统产区；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-dimbula"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea124",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "康提红茶",
+    "region": "斯里兰卡 · 康提",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "醇和",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Kandy black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "与斯里兰卡茶种植产业早期发展关系密切；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-kandy"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea125",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "卢胡纳红茶",
+    "region": "斯里兰卡 · 卢胡纳",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "浓醇",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Ruhuna black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "斯里兰卡南部产区，以低地茶闻名；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-ruhuna"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea126",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "萨巴拉加穆瓦红茶",
+    "region": "斯里兰卡 · 萨巴拉加穆瓦",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "浓厚",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Sabaragamuwa black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "以低海拔茶园为主的产区；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-sabaragamuwa"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea127",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "乌达普塞拉瓦红茶",
+    "region": "斯里兰卡 · 乌达普塞拉瓦",
+    "process": "红茶加工（具体形态随批次变化）",
+    "flavor": "醇厚、香气细致",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Uda Pussellawa black tea",
+    "aliases": "",
+    "appearance": "",
+    "overview": "中部山地东坡的小型产区，茶汤有一定浓度；本条目是产区红茶档案，不代表单一品种。",
+    "referenceIds": [
+      "sl-uda-pussellawa"
+    ],
+    "reviewStatus": "产区参考来源已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "斯里兰卡茶叶局产区背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea128",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "釜炒茶",
+    "region": "日本（宫崎等地）",
+    "process": "锅炒杀青、后续整形干燥",
+    "flavor": "炒青香、清爽",
+    "temp": 80,
+    "seconds": 60,
+    "english": "Kamairicha",
+    "aliases": "釜炒り茶",
+    "appearance": "具体随制法和批次变化",
+    "overview": "以锅炒而非典型蒸制方式处理鲜叶的日本绿茶。不同地方做法有差别。",
+    "referenceIds": [
+      "jpPan"
+    ],
+    "reviewStatus": "工艺背景已核验",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "日本农林水产省工艺背景；参数为编辑估算"
   }
 ];

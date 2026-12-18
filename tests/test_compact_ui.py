@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
     # Exercise every personal section, including internal routes.
-    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
+    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
         native_page.evaluate('(target)=>go(target)',target)
         for width,height in ((320,568),(740,390)):
             native_page.set_viewport_size({'width':width,'height':height})
@@ -342,6 +342,54 @@ with sync_playwright() as pw:
     assert native_page.evaluate("validBackup(JSON.parse(JSON.stringify({...db,sessions:[]})))")
     native_page.evaluate("closeDialog()")
     print('PASS stock search, adjustment ledger, cultural reading, save and quiz',flush=True)
+    # New v0.6.1 modules: check all screen sizes/themes through the route loop,
+    # then exercise the actual controls rather than only calling algorithms.
+    native_page.set_viewport_size({'width':320,'height':640})
+    native_page.evaluate("go('me:timeline')")
+    native_page.locator('[data-action="timelineArea"][data-arg="中国"]').click()
+    assert native_page.locator('.timeline-entry').count()==4
+    native_page.locator('[data-action="museumObject"][data-arg="jian"]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='建盏'
+    native_page.evaluate("closeDialog();go('me:museum')")
+    native_page.locator('#museumSearch').fill('伍斯特')
+    assert native_page.locator('#museumList [data-action="museumObject"]').count()==2
+    native_page.locator('#museumList [data-action="museumObject"]').first.click()
+    assert native_page.locator('#dialogBody [data-action="exploreSource"]').count()>0
+    native_page.evaluate("closeDialog();go('me:cultureMap')")
+    native_page.locator('[data-action="cultureMapView"][data-arg="world"]').click()
+    native_page.locator('button[data-action="cultureMapSelect"][data-arg="worcester"]').click()
+    assert native_page.locator('#main').get_by_text('英国伍斯特',exact=True).count()>=1
+    assert native_page.locator('[data-action="cultureArticle"][data-arg="british-porcelain"]').count()==1
+    native_page.locator('[data-action="cultureMapView"][data-arg="asia"]').click()
+    native_page.locator('button[data-action="cultureMapSelect"][data-arg="srilanka"]').click()
+    native_page.locator('[data-action="atlasRegion"][data-arg="srilanka"]').click()
+    assert native_page.evaluate("page==='wiki' && atlasRegion==='srilanka' && matchedTeas().length===8")
+    native_page.evaluate("go('me:storage')")
+    native_page.locator('[data-action="storageAdd"]').first.click()
+    native_page.locator('#f_temp').fill('23.5')
+    native_page.locator('#f_humidity').fill('0')
+    native_page.locator('#f_note').fill('检查包装密封')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert '23.5°C' in native_page.locator('#dialogBody').inner_text()
+    native_page.locator('[data-action="storageEdit"]').click()
+    native_page.locator('#f_humidity').fill('')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("db.inventory[0].observations[0].humidity===null && db.inventory[0].observations.length===1")
+    # Confirm backup preserves observations and rejects invalid ranges.
+    assert native_page.evaluate("""() => {
+        const backup=JSON.stringify({...db,sessions:[]}), invalid=JSON.parse(backup);
+        invalid.inventory[0].observations[0].humidity=101;
+        return !validBackup(invalid)&&restoreBackup(backup)&&db.inventory[0].observations.length===1;
+    }""")
+    native_page.evaluate("closeDialog();go('me:spending')")
+    native_page.locator('[data-action="spendPeriod"][data-arg="all"]').click()
+    assert '当前库存成本估算' in native_page.locator('#main').inner_text()
+    # Deletion preserves purchase metadata without duplicating an active batch.
+    native_page.evaluate("go('inventory');stockDetail(db.inventory[0].id)")
+    native_page.locator('[data-action="deleteInventory"]').click()
+    native_page.locator('[data-action="confirm"]').click()
+    assert native_page.evaluate("db.inventory.length===0 && db.purchaseArchive.length===1 && validBackup({...db,sessions:[]})")
+    print('PASS culture routes, map-to-encyclopedia, storage add/edit, backup validation and purchase archive',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

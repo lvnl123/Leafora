@@ -166,5 +166,33 @@ const TEA_PHOTOS = {
     "CC BY-SA 4.0",
     "https://creativecommons.org/licenses/by-sa/4.0/",
     "武夷白鸡冠实拍示例"
+  ],
+  "tea036": [
+    "Dongding feuilles liqueur.jpg",
+    "Pancrat",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+    "冻顶乌龙干茶、茶汤与叶底示例"
+  ],
+  "tea038": [
+    "Thé baozhong feuilles infusion.jpg",
+    "Pancrat",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+    "包种茶干茶、茶汤与叶底示例"
+  ],
+  "tea043": [
+    "Theae folium \"lapsang souchong\"1.JPG",
+    "Maša Sinreih in Valentina Vivod",
+    "CC BY-SA 3.0",
+    "https://creativecommons.org/licenses/by-sa/3.0/",
+    "Lapsang Souchong 茶叶实例，无法证明地理标志或具体工艺"
+  ],
+  "tea128": [
+    "Kamairicha.jpg",
+    "Difference engine",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    "日本宫崎釜炒茶示例"
   ]
 };

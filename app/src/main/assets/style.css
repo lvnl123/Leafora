@@ -158,3 +158,12 @@ nav button .icon { width:23px; height:23px; }
 .stock-numbers b{font-size:17px;font-variant-numeric:tabular-nums}
 .stock-numbers span{font-size:12px;color:var(--muted);margin-top:4px}
 #cultureList .card .row,#stockList .card .row{min-width:0}
+
+.culture-timeline{border-left:2px solid var(--line);margin-left:8px;padding-left:16px}
+.timeline-entry{position:relative;margin:0 0 18px}
+.timeline-entry::before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.timeline-entry>.hint{display:block;margin-bottom:7px}
+.culture-map{display:block;width:100%;height:auto;max-height:340px;margin:12px auto}
+#museumList .card,#cultureList .card{overflow-wrap:anywhere}
+
+.museum-photo{margin:0 0 11px}.museum-photo img{display:block;width:100%;height:180px;object-fit:contain;border-radius:10px;background:var(--soft)}.museum-photo figcaption{margin-top:4px;overflow-wrap:anywhere}#dialog .museum-photo img{height:240px}

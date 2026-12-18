@@ -1,6 +1,6 @@
 # 茶叶图片来源及许可
 
-本版配置 24 张实拍图。构建时下载、缩小、JPEG 转码，维持原许可。只显示打包成功的照片。没有本茶品实拍时可以显示明确标为“同类示意”的茶类代表照片；不得据照片判定品种或产地。
+本版配置 28 张实拍图。构建时下载、缩小、JPEG 转码，维持原许可。只显示打包成功的照片。没有本茶品实拍时可以显示明确标为“同类示意”的茶类代表照片；不得据照片判定品种或产地。
 
 - tea001 — [Longjing_tea_leaves.jpg](https://commons.wikimedia.org/wiki/File:Longjing_tea_leaves.jpg)；Gary Soup；[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)；龙井干茶示例（照片不能证明具体产区）。
 - tea002 — [Biluochun_(medium_grade,_spring_2007).jpg](https://commons.wikimedia.org/wiki/File:Biluochun_(medium_grade%2C_spring_2007).jpg)；Verylikerice (English Wikipedia)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；江苏碧螺春干茶示例。
@@ -26,3 +26,13 @@
 - tea076 — [Chrysanthemum_tea.jpg](https://commons.wikimedia.org/wiki/File:Chrysanthemum_tea.jpg)；최광모 (Kwangmo)；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；菊花茶原料示例。
 - tea078 — [Rooibos_tea.jpg](https://commons.wikimedia.org/wiki/File:Rooibos_tea.jpg)；KENPEI；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；路易波士实拍示例。
 - tea107 — [Bai_Jiguan.jpg](https://commons.wikimedia.org/wiki/File:Bai_Jiguan.jpg)；Difference engine；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；武夷白鸡冠实拍示例。
+
+
+## v0.6.1 新增照片候选（构建成功后才显示）
+- tea036 — [Dongding feuilles liqueur.jpg](https://commons.wikimedia.org/wiki/File:Dongding_feuilles_liqueur.jpg)；Pancrat；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；冻顶乌龙干茶、茶汤与叶底示例。
+- tea038 — [Thé baozhong feuilles infusion.jpg](https://commons.wikimedia.org/wiki/File:Th%C3%A9_baozhong_feuilles_infusion.jpg)；Pancrat；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；包种茶干茶、茶汤与叶底示例。
+- tea043 — [Theae folium "lapsang souchong"1.JPG](https://commons.wikimedia.org/wiki/File:Theae_folium_%22lapsang_souchong%221.JPG)；Maša Sinreih in Valentina Vivod；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；Lapsang Souchong 茶叶实例，无法证明地理标志或具体工艺。
+- tea128 — [Kamairicha.jpg](https://commons.wikimedia.org/wiki/File:Kamairicha.jpg)；Difference engine；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；日本宫崎釜炒茶示例。
+
+## 茶器博物馆照片
+- The Metropolitan Museum of Art, Open Access CC0：https://www.metmuseum.org/hubs/open-access 。对象编号 48117、42323、62898、48115、198459、198461；构建时验证公共领域状态、下载并缩放。每张显示的图像均与对应馆藏源链接关联。未下载成功则仅显示文字和来源。
