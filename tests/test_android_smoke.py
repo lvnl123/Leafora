@@ -59,6 +59,26 @@ def js(expression):
             return result['result'].get('value')
 
 
+def wait_for_ai_answer(seconds):
+    def snapshot():
+        return js("""(() => {
+            const status = JSON.parse(TeaAndroid.aiStatus());
+            return {busy: status.busy, error: status.error, warm: status.warm,
+                    pending: Boolean(aiRequest), reply: aiMessages().at(-1)};
+        })()""")
+
+    try:
+        def finished():
+            state = snapshot()
+            return state if not state['pending'] and not state['busy'] else None
+        state = until(finished, seconds=seconds)
+    except AssertionError as exc:
+        raise AssertionError(f'Local AI did not finish: {snapshot()}') from exc
+    assert not state['error'], state
+    assert state['warm'] and state['reply']['role'] == 'assistant', state
+    assert state['reply']['content'].strip() and '�' not in state['reply']['content'], state
+
+
 def tap_text(text):
     adb('shell', 'uiautomator', 'dump', '/sdcard/leafora-smoke.xml')
     root = ET.fromstring(adb('shell', 'cat', '/sdcard/leafora-smoke.xml'))
@@ -158,7 +178,7 @@ try:
     adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('mkdir -p no_backup/local-ai && cp /data/local/tmp/leafora-model.gguf no_backup/local-ai/qwen3-0.6b-q8.gguf'))
     assert js("networkSet('networkMode','offline');go('me:ai');true")
     assert js("aiDraft='用中文简单打个招呼';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && aiMessages().at(-1).content.length>0"), seconds=240)
+    wait_for_ai_answer(seconds=240)
     assert js("!aiMessages().at(-1).content.includes('�')")
     print('PASS Android actual Qwen3 model loads and generates Chinese text while offline',flush=True)
     assert js("aiDraft='介绍白茶';aiSend();!!aiRequest")
@@ -173,11 +193,11 @@ try:
     adb('push','smoke-medium.gguf','/data/local/tmp/leafora-medium.gguf')
     adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('cp /data/local/tmp/leafora-medium.gguf no_backup/local-ai/qwen3-1.7b-q4.gguf'))
     assert js("go('me:ai');aiDraft='只用两个汉字打招呼';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
+    wait_for_ai_answer(seconds=480)
     assert js("!aiMessages().at(-1).content.includes('�')")
     assert js("aiBuildMessages('继续',false).messages.length>2")
     assert js("aiDraft='只回答好';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
+    wait_for_ai_answer(seconds=480)
     assert js("go('inventory');aiOpenFromPage();aiTopic==='inventory'")
     assert js("db.preferences.aiPersonal=true;aiTopic='brew';render();aiTools.some(t=>t.kind==='brew')")
     assert js("aiRunTool(aiTools.findIndex(t=>t.kind==='brew'));$('dialog').open && $('dialogTitle').textContent==='新建茶席'")
