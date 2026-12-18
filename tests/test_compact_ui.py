@@ -359,10 +359,11 @@ with sync_playwright() as pw:
     native_page.locator('[data-action="cultureMapView"][data-arg="world"]').click()
     native_page.locator('button[data-action="cultureMapSelect"][data-arg="worcester"]').click()
     assert native_page.locator('#main').get_by_text('英国伍斯特',exact=True).count()>=1
-    assert native_page.locator('[data-action="cultureArticle"][data-arg="british-porcelain"]').count()==1
+    assert native_page.evaluate("cultureMapSelection==='worcester'")
+    assert native_page.locator('#main [data-action="cultureArticle"][data-arg="british-porcelain"]').count()==1
     native_page.locator('[data-action="cultureMapView"][data-arg="asia"]').click()
     native_page.locator('button[data-action="cultureMapSelect"][data-arg="srilanka"]').click()
-    native_page.locator('[data-action="atlasRegion"][data-arg="srilanka"]').click()
+    native_page.locator('#main [data-action="atlasRegion"][data-arg="srilanka"]').click()
     assert native_page.evaluate("page==='wiki' && atlasRegion==='srilanka' && matchedTeas().length===8")
     native_page.evaluate("go('me:storage')")
     native_page.locator('[data-action="storageAdd"]').first.click()
