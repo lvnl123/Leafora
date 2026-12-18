@@ -3,7 +3,19 @@
 const AI_TOPICS=[['auto','自动关联'],['wiki','百科'],['compare','茶品对比'],['inventory','茶仓'],['brew','冲泡'],['logs','品鉴'],['profiles','方案'],['equipment','茶器与水'],['journey','计划'],['storage','储存采购'],['stats','统计'],['culture','文化'],['lab','实验'],['recipes','茶饮配方'],['collection','收藏'],['settings','设置备份']];
 let aiTopic='auto',aiOrigin='',aiTools=[],aiTeaSelection=null;
 function aiSourceKey(topic){return JSON.stringify([topic,aiTeaSelection?.ids||[],aiTeaSelection?.mode||'',topic==='brew'?active:'']);}
-function aiTopicFor(q){if(aiTopic!=='auto')return aiTopic;for(const [key,re] of [['recipes',/配方|调饮|冷泡饮料/],['collection',/收藏|包装|照片|心愿/],['settings',/备份|设置|权限|网络模式/],['inventory',/茶仓|库存|剩余|选茶/],['brew',/冲泡|水温|苦|淡|计时|茶席/],['logs',/品鉴|评分|日志|口味/],['profiles',/方案/],['equipment',/茶器|水质|TDS|容量/],['journey',/计划|明天|安排/],['storage',/储存|陈化|采购|商家|价格|消费/],['stats',/统计|年度|月份|喝了|多少/],['culture',/文化|历史|博物|茶俗/],['lab',/实验|变量|对照/]])if(re.test(q))return key;return /对比|比较|区别/.test(q)?'compare':aiOrigin||'wiki'}
+function aiTopicFor(question){
+    if(aiTopic!=='auto')return aiTopic;
+    const matches=[
+        ['recipes',/配方|调饮|冷泡饮料/],['collection',/收藏|包装|照片|心愿/],
+        ['settings',/备份|设置|权限|网络模式/],['journey',/茶席计划|计划|明天|安排/],
+        ['profiles',/冲泡方案|方案库/],['equipment',/茶器|水质|tds|容量/i],
+        ['storage',/储存|陈化|采购|商家|价格|消费/],['stats',/统计|年度|月份|喝了多少/],
+        ['lab',/实验|变量|对照/],['logs',/品鉴|评分|日志|口味/],
+        ['inventory',/茶仓|库存|剩余茶叶|选茶/],['compare',/对比|比较|区别/],
+        ['brew',/冲泡|水温|苦|淡|计时|茶席/],['culture',/文化|历史|博物|茶俗/]
+    ];
+    return matches.find(([,pattern])=>pattern.test(question))?.[0]||aiOrigin||'wiki';
+}
 function aiCatalog(personal){
     return personal||typeof TEAS==='undefined'?allTeas():TEAS;
 }
@@ -35,7 +47,7 @@ function aiLinkedData(q,personal){let topic=aiTopicFor(q),refs=[],data={},tools=
     case 'compare':data=aiCompareData(q,personal);refs=data.茶品?.map(t=>t.茶名)||[];add('打开茶品对比','compare');break;
     case 'inventory':{let rows=[...db.inventory].sort((a,b)=>(a.remaining||0)-(b.remaining||0));data={批次总数:rows.length,库存:aiPick(rows,['name','remaining','place','opened']).map((r,i)=>({...r,可用克数:stockFacts(db,rows[i]).available}))};refs=['茶仓实际库存'];add('管理茶仓','route','inventory');add('新建库存档案','inventory');for(const r of rows.slice(0,2))add('从 '+r.name+' 创建茶席','batchBrew',r.id);break}
     case 'brew':{let s=sessBy(active)||db.sessions[0];data={当前茶席:s?{name:s.name,temp:s.temp,grams:s.grams,water:s.water,当前泡:s.index+1,状态:statusName(s),剩余秒:Math.ceil(remaining(s)/1000)}:null};refs=['当前冲泡参数'];add('打开计时器','route','brew');add('新建茶席','brew');if(s)add('核对本席参数','editBrew',s.id);break}
-    case 'logs':{const recent=[...db.logs].sort((a,b)=>new Date(b.date)-new Date(a.date));data={记录数:db.logs.length,最近品鉴:aiPick(recent,['name','score','grams','temp','water','note','flavors','date'])};refs=['实际品鉴日志'];add('品鉴日志','route','me:logs');add('品鉴分析','route','me:tasting');add('品鉴对照','route','me:journeyCompare');if(recent[0]?.id)add('核对最近品鉴','editLog',recent[0].id);break}
+    case 'logs':{const recent=[...db.logs].sort((a,b)=>new Date(b.date)-new Date(a.date));data={记录数:db.logs.length,最近品鉴:aiPick(recent,['name','score','grams','temp','water','note','flavors','date']).map(r=>({茶名:r.name,评分:r.score,用茶克数:r.grams,水温:r.temp,水量:r.water,备注:r.note,风味:r.flavors,日期:r.date}))};refs=['实际品鉴日志'];add('品鉴日志','route','me:logs');add('品鉴分析','route','me:tasting');add('品鉴对照','route','me:journeyCompare');if(recent[0]?.id)add('核对最近品鉴','editLog',recent[0].id);break}
     case 'profiles':data={冲泡方案:aiPick(db.profiles,['id','name','teaId','temp','grams','water','times'])};refs=['本地方案库'];add('方案库','route','me:profileExchange');for(const p of db.profiles.slice(0,2))add('用 '+p.name+' 创建茶席','profileBrew',p.id);break;
     case 'equipment':data={茶器:aiPick(db.gear,['name','ml','material']),水源:aiPick(db.water,['name','tds','hardness'])};refs=['茶器与水质档案'];add('茶器管理','route','me:gear');add('新增茶器','gear');add('水质档案','route','me:water');add('新增水源','water');break;
     case 'journey':data={茶席计划:aiPick(journeyPlans(),['id','title','date','teaId','grams','note'])};refs=['茶席计划'];add('查看计划','route','me:journey');add('创建计划','plan');add('茶仓选茶','route','me:teaShelf');break;

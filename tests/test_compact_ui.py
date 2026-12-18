@@ -25,7 +25,9 @@ with sync_playwright() as pw:
         assert page.locator('[data-action="aiSend"]').is_disabled()
         assert not page.locator('#aiPersonal').is_checked()
         assert page.locator('[data-action="aiModel"]').count()==2
-        assert page.locator('[data-action="aiTopic"]').count()==15
+        topic_buttons=page.locator('[data-action="aiTopic"]')
+        assert topic_buttons.count()==16
+        assert topic_buttons.filter(has_text='茶品对比').count()==1
         page.locator('[data-action="aiTopic"][data-arg="inventory"]').click()
         assert not page.locator('#aiPersonal').is_checked()
         assert not page.locator('[data-action="aiTool"]').filter(has_text='创建茶席').count()
@@ -34,6 +36,12 @@ with sync_playwright() as pw:
         page.locator('[data-action="aiTool"]').filter(has_text='新增茶器').click()
         assert page.locator('#dialogTitle').inner_text()=='茶器档案'
         page.locator('#dialog [data-action="dialogDismiss"]').click()
+        page.locator('nav [data-arg="wiki"]').click()
+        page.evaluate("compareIds=TEAS.slice(0,2).map(t=>t.id);teaComparePlus()")
+        page.locator('#dialog [data-action="aiAskCompare"]').click()
+        assert page.locator('#aiPrompt').input_value()=='请比较这几款茶的风味和冲泡参数。'
+        assert page.evaluate("!$('dialog').open && aiBuildMessages(aiDraft,false).refs.length===2")
+        page.evaluate("compareIds=[]")
         page.locator('nav [data-arg="wiki"]').click()
         first=page.locator('#teaList .card').first
         first.wait_for()

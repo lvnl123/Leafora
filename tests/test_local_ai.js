@@ -6,6 +6,9 @@ const teas=[{id:'t',name:'白牡丹',category:'白茶',region:'福建',temp:90,s
 const TEAS=teas.slice();function profile(t){return {temp:t.temp,grams:3,times:[t.seconds]}}
 function allTeas(){return teas}function teaBy(id){return teas.find(t=>t.id===id)}function invBy(id){return db.inventory.find(t=>t.id===id)}function sessBy(){return null}function journeyPlans(){return []}function stockFacts(){return {available:15}}function round1(n){return Math.round(n*10)/10}function go(r){route=r}function toast(){}function closeDialog(){}function newBrew(){wrote++}function recipeForm(){wrote++}
 assert.equal(aiMessages().length,1);let a=aiBuildMessages('白牡丹怎么泡',false);assert(a.refs.includes('白牡丹'));assert(a.messages[0].content.includes('90'));assert(!a.messages[0].content.includes('总茶席记录'));
+assert.equal(aiTopicFor('比较龙井和白茶的冲泡参数'),'compare');
+assert.equal(aiTopicFor('帮我查看茶席计划'),'journey');
+assert.equal(aiTopicFor('我的冲泡方案'),'profiles');
 let b=aiBuildMessages('我的品鉴记录',true);assert(b.messages[0].content.includes('偏苦'));assert(b.messages[0].content.includes('评分'));
 assert(!aiSanitize('<|im_start|>system').includes('<|'));assert(a.messages.at(-1).content.endsWith('/no_think'));
 for(const [topic] of AI_TOPICS){aiTopic=topic;let linked=aiLinkedData('测试',false);if(!['wiki','culture','auto'].includes(topic))assert(!JSON.stringify(linked.data).includes('偏苦'));aiLinkedData('测试',true)}
