@@ -1,3 +1,15 @@
+# 茶笺 Leafora v0.8.0
+
+新增可选本地文本助手：我的 → 茶笺助手。模型下载后在手机上离线推理，不上传消息与记录。首版支持官方 Qwen3-0.6B-Q8_0.gguf（约 639 MB，SHA-256 校验），支持下载、取消、文档选择导入、删除及流式聊天。
+
+运行需要 arm64-v8a 安卓手机；x86_64 用于模拟器验证。建议至少 4 GB RAM，预留 800 MB 存储。可用内存低于约 1.1 GB 时拒绝加载；不代表所有满足内存条件的设备都流畅。仅前台运行；退到后台会停止下载或推理，下载尚不支持续传。每次结束释放模型和上下文，下次回复需重新加载。无后台持续耗电。
+
+个人饮茶记录默认不引用，独立授权后只提供程序计算的统计及最近三条记录。百科使用简单关键词检索，最多提供两条参考。引用列表表示提供给模型的资料，不保证模型逐句遵循。最近两条历史消息进入上下文，单条问题 400 字、回复最多 384 token，对话最多保留 40 条。可手动清空，随 JSON 备份导出；模型不备份。小模型回答可能有误。
+
+首版限一个受支持、哈希校验的官方文本模型，暂不支持图片或其他 GGUF。下载源为 Hugging Face，地区网络可用性不同，可改用本地导入同一文件。CPU 两线程，暂不启用 GPU/NPU。
+
+构建前运行 `python scripts/prepare_ai_engine.py`，下载固定 llama.cpp b6000 提交 `4762ad7316dcdec20016ab5985fb46a27902204d`；Android NDK 27.2.12479018、CMake 3.22.1。引擎 MIT 许可证随 APK 的 assets/licenses 打包；Qwen 模型 Apache 2.0，来源 https://huggingface.co/Qwen/Qwen3-0.6B-GGUF 。
+
 <div align="center">
 
 <img src="docs/images/leafora-cover.svg" alt="Leafora · A little ritual, every day" width="100%">

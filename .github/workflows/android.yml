@@ -33,7 +33,7 @@ jobs:
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
           "$SDKMANAGER" --sdk_root="$SDK_ROOT" --version
-          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools'
+          "$SDKMANAGER" --sdk_root="$SDK_ROOT" 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'ndk;27.2.12479018' 'cmake;3.22.1'
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
@@ -80,6 +80,8 @@ jobs:
           node tests/test_profile_annual.js
           node --check app/src/main/assets/network_mode.js
           node tests/test_network_mode.js
+          node --check app/src/main/assets/local_ai.js
+          node tests/test_local_ai.js
       - name: Verify compact mobile layout and dialogs
         run: |
           python -m pip install --quiet playwright
@@ -110,6 +112,8 @@ jobs:
           python -m pip install --quiet Pillow
           python scripts/fetch_tea_photos.py
           python scripts/fetch_museum_photos.py
+      - name: Prepare pinned local AI engine and license
+        run: python scripts/prepare_ai_engine.py
       - name: Compile debug APK
         run: gradle :app:assembleDebug --no-daemon --stacktrace
       - uses: actions/upload-artifact@v4
@@ -198,7 +202,7 @@ jobs:
   android_smoke:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -212,9 +216,14 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Install smoke test dependencies
         run: python -m pip install --quiet websocket-client
+      - name: Fetch official optional model for actual offline inference test
+        run: |
+          curl --fail --location --retry 3 --connect-timeout 30 --max-time 600 -o smoke-model.gguf https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
+          echo "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031  smoke-model.gguf" | sha256sum --check
       - name: Exercise actual Android WebView and native home
         uses: reactivecircus/android-emulator-runner@v2
         with:
+          ram-size: 4096M
           api-level: 34
           arch: x86_64
           target: google_apis

@@ -99,7 +99,7 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
         QuickTool("冲泡实验室", "me:experiments", Icons.Outlined.Science),
         QuickTool("专业品鉴分析", "me:tasting", Icons.Outlined.BarChart),
         QuickTool("个人收藏库", "me:collection", Icons.Outlined.Inventory2),
-        QuickTool("茶艺助手", "me:assistant", Icons.Outlined.LocalCafe),
+        QuickTool("茶笺助手", "me:ai", Icons.Outlined.LocalCafe),
         QuickTool("茶学知识", "me:knowledge", Icons.Outlined.MenuBook)
     )
 
@@ -462,3 +462,4 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
         }
     }
 }
+

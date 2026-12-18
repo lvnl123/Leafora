@@ -19,6 +19,11 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.evaluate("""() => { let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}}); }""")
         page.set_content(html)
+        page.evaluate("go('me:ai')")
+        assert page.locator('#aiPrompt').count()==1
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+        assert page.locator('[data-action="aiSend"]').is_disabled()
+        assert not page.locator('#aiPersonal').is_checked()
         page.locator('nav [data-arg="wiki"]').click()
         first=page.locator('#teaList .card').first
         first.wait_for()

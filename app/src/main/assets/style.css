@@ -180,3 +180,6 @@ nav button .icon { width:23px; height:23px; }
 #profileShareJson{min-height:170px;font-family:monospace;white-space:pre;overflow:auto}
 
 .network-state{border:1px solid var(--line);padding:9px 12px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:600;font-size:.88rem;overflow-wrap:anywhere}
+
+/* Optional local text assistant */
+.ai-chat{display:grid;gap:12px;margin:16px 0}.ai-message{min-width:0;border-radius:16px;padding:14px;background:var(--bg);overflow-wrap:anywhere}.ai-message.user{background:var(--card);border:1px solid var(--line)}.ai-message p{white-space:pre-wrap;line-height:1.7;margin:6px 0 0}.ai-message small{color:var(--muted)}#aiPrompt{width:100%;box-sizing:border-box;resize:vertical}#aiLive[hidden]{display:none}

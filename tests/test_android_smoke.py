@@ -148,6 +148,25 @@ try:
     until(lambda: js("!JSON.parse(TeaAndroid.networkStatus()).cache"))
     assert js("go('me:settings');networkSet('networkMode','auto')")
     print('PASS Android native connectivity bridge, offline policy, cached library entry and preference switch',flush=True)
+    assert js("go('me:ai');true")
+    until(lambda: js("sub==='ai' && JSON.parse(TeaAndroid.aiStatus()).engine"))
+    assert js("!JSON.parse(TeaAndroid.aiStatus()).installed && !TeaAndroid.aiGenerate('[]','invalid')")
+    # Place the verified real model in app-private storage. Production installs use
+    # the same SHA-256-checked downloader or Android document picker.
+    adb('push','smoke-model.gguf','/data/local/tmp/leafora-model.gguf')
+    adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('mkdir -p no_backup/local-ai && cp /data/local/tmp/leafora-model.gguf no_backup/local-ai/qwen3-0.6b-q8.gguf'))
+    assert js("networkSet('networkMode','offline');go('me:ai');true")
+    assert js("aiDraft='用中文简单打个招呼';aiSend();!!aiRequest")
+    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && aiMessages().at(-1).content.length>0"), seconds=240)
+    assert js("!aiMessages().at(-1).content.includes('�')")
+    print('PASS Android actual Qwen3 model loads and generates Chinese text while offline',flush=True)
+    assert js("aiDraft='介绍白茶';aiSend();!!aiRequest")
+    assert js("TeaAndroid.aiStop();true")
+    until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).busy"),seconds=45)
+    assert js("TeaAndroid.aiDelete();true")
+    until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).installed"))
+    print('PASS Android cancellation and model deletion after inference',flush=True)
+
 except Exception:
     try:
         print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)

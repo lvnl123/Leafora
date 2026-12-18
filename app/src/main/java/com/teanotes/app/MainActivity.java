@@ -70,6 +70,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     private WebView web;
     private NetworkAccess networkAccess;
+    private LocalAi localAi;
     private volatile boolean networkForeground=false;
     private void publishNetwork(){runOnUiThread(()->{if(!isDestroyed()&&web!=null&&networkAccess!=null)web.evaluateJavascript("window.leaforaNetworkChanged && window.leaforaNetworkChanged("+JSONObject.quote(networkAccess.state())+")",null);});}
     private void teaDatabaseResult(String raw,String error,boolean cached){
@@ -81,7 +82,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private String queuedAction="";
     private String wikiPhotoToken="";
     private boolean wikiPhotoHD=false;
-    private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203, IMPORT_TEA_PACK=3204, EXPORT_TEA_PACK=3205;
+    private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203, IMPORT_TEA_PACK=3204, EXPORT_TEA_PACK=3205, IMPORT_AI_MODEL=3206;
     private String pendingBackup=null;
     private boolean importingBackup=false;
     private void photoResult(String token,String value,String error){
@@ -90,6 +91,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     @Override protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);
+        if(req==IMPORT_AI_MODEL){if(result==RESULT_OK&&data!=null&&data.getData()!=null)localAi.importFile(data.getData());return;}
         if(req==EXPORT_BACKUP||req==EXPORT_TEA_PACK){
             String raw=pendingBackup;pendingBackup=null;
             if(result!=RESULT_OK||data==null||data.getData()==null||raw==null)return;
@@ -200,9 +202,17 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         web.addJavascriptInterface(new Bridge(),"TeaAndroid");
         getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){handleAppBack();}});
         networkAccess=new NetworkAccess(this,this::publishNetwork);networkAccess.start();
+        localAi=new LocalAi(this,networkAccess,raw->runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript("window.leaforaAi && window.leaforaAi("+JSONObject.quote(raw)+")",null);}));
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
+        @JavascriptInterface public String aiStatus(){return localAi.status();}
+        @JavascriptInterface public void aiDownload(){localAi.download();}
+        @JavascriptInterface public void aiImport(){runOnUiThread(()->{if(!localAiStatusBusy())try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT_AI_MODEL);}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"无法打开文件选择器",0).show();}});}
+        @JavascriptInterface public boolean aiGenerate(String messages,String id){return localAi.generate(messages,id);}
+        @JavascriptInterface public void aiStop(){localAi.cancel();}
+        @JavascriptInterface public void aiDelete(){localAi.delete();}
+
         @JavascriptInterface public boolean hasNativeShell(){return shell!=null;}
         @JavascriptInterface public void shellState(String raw){runOnUiThread(()->{if(!isDestroyed()&&shell!=null)shell.update(raw);});}
         @JavascriptInterface public void shellToast(String message){runOnUiThread(()->android.widget.Toast.makeText(MainActivity.this,message,android.widget.Toast.LENGTH_SHORT).show());}
@@ -369,6 +379,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         });
     }
     @Override public void onBackPressed(){handleAppBack();}
-    @Override protected void onDestroy(){if(networkAccess!=null)networkAccess.close();if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
+    private boolean localAiStatusBusy(){try{return new JSONObject(localAi.status()).optBoolean("busy");}catch(Exception e){return true;}}
+    @Override protected void onStop(){if(localAi!=null)localAi.cancel();super.onStop();}
+    @Override protected void onDestroy(){if(localAi!=null)localAi.close();if(networkAccess!=null)networkAccess.close();if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
 
