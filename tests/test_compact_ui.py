@@ -408,7 +408,17 @@ with sync_playwright() as pw:
     assert native_page.evaluate("journeyStatus(db,journeyPlans()[0])==='active' && availableTea(db,db.inventory[0].id)===db.inventory[0].remaining-5")
     native_page.locator('#main [data-action="timer"]').click()
     native_page.wait_for_function("sessBy(active).status==='done'",timeout=8000)
-    native_page.locator('#main [data-action="timer"]').click()
+    # A permission guide (if needed) is an independent full-screen modal.
+    # Never bypass an unknown modal or force-click an inert background.
+    if native_page.evaluate("$('dialog').open"):
+        title=native_page.locator('#dialogTitle').inner_text()
+        if title=='让茶笺在后台提醒你':
+            native_page.locator('#dialog [data-action="close"]').click()
+        else:
+            assert title=='第 1 泡 · 出汤记录',title
+    if not native_page.evaluate("$('dialog').open"):
+        native_page.locator('#main [data-action="timer"]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='第 1 泡 · 出汤记录'
     native_page.locator('#dialog button[type=submit]').click()
     native_page.locator('#main [data-action="finish"]').click()
     native_page.locator('#f_score').select_option('4')
