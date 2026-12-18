@@ -97,7 +97,7 @@ function compareChart(list){
 }
 function teaComparePlus(){let list=compareIds.map(teaBy).filter(Boolean);if(list.length<2){toast('至少选择两款茶品');return}
   let fields=[['茶类','teaType'],['产区','region'],['工艺','process'],['风味','flavor'],['资料状态','reviewStatus']];
-  openDialog('<h2>'+list.length+' 款茶品对比</h2><div class="chips">'+list.map(t=>btn(esc(t.name)+' ×','compareRemove',t.id,'chip active')).join('')+'</div>'+compareChart(list)+measuredRadar(list)+
+  openDialog('<h2>'+list.length+' 款茶品对比</h2><div class="chips">'+list.map(t=>btn(esc(t.name)+' ×','compareRemove',t.id,'chip active')).join('')+'</div>'+compareChart(list)+measuredRadar(list)+btn('让助手解读对比','aiAskCompare','','secondary block')+
   '<h3>档案对照表</h3><div class="tea-table-scroll"><table class="tea-table"><thead><tr><th>项目</th>'+list.map(t=>'<th>'+wikiPicture(t,false)+'<br>'+esc(t.name)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([n,k])=>'<tr><th>'+n+'</th>'+list.map(t=>'<td>'+esc(t[k]||'待补')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+btn('关闭','close','','primary block'))
 }
 function toggleAppearance(){let p=db.preferences;if(p.theme==='dark')p.theme=['jade','white','rock','matcha','red'].includes(p.lightTheme)?p.lightTheme:'jade';else{p.lightTheme=p.theme;p.theme='dark'}save();render()}

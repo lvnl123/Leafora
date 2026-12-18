@@ -11,6 +11,8 @@ set(GGML_OPENMP OFF CACHE BOOL "" FORCE)
 set(GGML_NATIVE OFF CACHE BOOL "" FORCE)
 set(GGML_LLAMAFILE OFF CACHE BOOL "" FORCE)
 set(GGML_CPU_ARM_ARCH armv8-a CACHE STRING "" FORCE)
+# Debug APKs use the same optimized inference kernels as release builds.
+add_compile_options("$<$<CONFIG:Debug>:-O2>")
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../../../../third_party/llama.cpp llama-build)
 add_library(leafora_ai SHARED local_ai.cpp)
 target_link_libraries(leafora_ai PRIVATE llama android log)

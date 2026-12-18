@@ -1,9 +1,9 @@
 """Run against a booted Android emulator and the actual debug APK."""
 import json
+import sys
 import re
 import shlex
 import subprocess
-import sys
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -57,6 +57,31 @@ def js(expression):
             if 'exceptionDetails' in result:
                 raise AssertionError(result['exceptionDetails'])
             return result['result'].get('value')
+
+
+def wait_for_ai_answer(seconds):
+    def snapshot():
+        return js("""(() => {
+            const status = JSON.parse(TeaAndroid.aiStatus());
+            return {busy: status.busy, error: status.error, warm: status.warm,
+                    loads: status.modelLoads, stage: status.inferenceStage, firstTokenMs: status.firstTokenMs,
+                    freeMemory: status.memory, totalMemory: status.memoryTotal,
+                    pending: Boolean(aiRequest), reply: aiMessages().at(-1)};
+        })()""")
+
+    try:
+        def finished():
+            state = snapshot()
+            return state if not state['pending'] and not state['busy'] else None
+        state = until(finished, seconds=seconds)
+    except AssertionError as exc:
+        raise AssertionError(f'Local AI did not finish: {snapshot()}') from exc
+    assert not state['error'], state
+    assert state['warm'] and state['reply']['role'] == 'assistant', state
+    assert state['reply']['content'].strip() and '�' not in state['reply']['content'], state
+    assert state['firstTokenMs'] > 0, state
+    print('Local AI completed:', {k:state[k] for k in ('loads','firstTokenMs','freeMemory','totalMemory')},flush=True)
+    return state
 
 
 def tap_text(text):
@@ -158,7 +183,7 @@ try:
     adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('mkdir -p no_backup/local-ai && cp /data/local/tmp/leafora-model.gguf no_backup/local-ai/qwen3-0.6b-q8.gguf'))
     assert js("networkSet('networkMode','offline');go('me:ai');true")
     assert js("aiDraft='用中文简单打个招呼';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && aiMessages().at(-1).content.length>0"), seconds=240)
+    wait_for_ai_answer(seconds=240)
     assert js("!aiMessages().at(-1).content.includes('�')")
     print('PASS Android actual Qwen3 model loads and generates Chinese text while offline',flush=True)
     assert js("aiDraft='介绍白茶';aiSend();!!aiRequest")
@@ -172,19 +197,30 @@ try:
     assert js("TeaAndroid.aiSelect('medium')")
     adb('push','smoke-medium.gguf','/data/local/tmp/leafora-medium.gguf')
     adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('cp /data/local/tmp/leafora-medium.gguf no_backup/local-ai/qwen3-1.7b-q4.gguf'))
-    assert js("go('me:ai');aiDraft='只用两个汉字打招呼';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
-    assert js("!aiMessages().at(-1).content.includes('�')")
-    assert js("aiBuildMessages('继续',false).messages.length>2")
-    assert js("aiDraft='只回答好';aiSend();!!aiRequest")
-    until(lambda: js("!aiRequest && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
-    assert js("go('inventory');aiOpenFromPage();aiTopic==='inventory'")
+    assert js("go('me:ai');db.preferences.aiPersonal=false;db.aiChat=[];save();aiDraft='记住我刚选的茶是龙井。请回复龙井。';aiSend();!!aiRequest")
+    cold = wait_for_ai_answer(seconds=360)
+    assert '龙井' in cold['reply']['content'], cold
+    for follow_up in ('上一条消息里我选的茶叫什么？只回答茶名', '再重复一次刚才的茶名'):
+        assert js(f"aiDraft={json.dumps(follow_up)};aiSend();!!aiRequest")
+        warm = wait_for_ai_answer(seconds=240)
+        assert warm['loads'] == cold['loads'] and '龙井' in warm['reply']['content'], warm
+    print('PASS Android 1.7B Q4 cold and two contextual warm turns from the same model load',flush=True)
+
+    assert js("go('inventory');document.querySelector('[data-action=askAiHere]').click();aiTopic==='inventory'")
+    assert js("!aiTools.some(t=>t.kind==='inventory')")
     assert js("db.preferences.aiPersonal=true;aiTopic='brew';render();aiTools.some(t=>t.kind==='brew')")
     assert js("aiRunTool(aiTools.findIndex(t=>t.kind==='brew'));$('dialog').open && $('dialogTitle').textContent==='新建茶席'")
-    assert js("closeDialog();go('me:ai');true")
+    assert js("closeDialog();go('wiki');compareIds=TEAS.slice(0,2).map(t=>t.id);teaComparePlus();true")
+    assert js("document.querySelector('[data-action=aiAskCompare]').click();aiTopic==='compare' && aiBuildMessages(aiDraft,false).refs.length===2")
+    assert js("go('me:ai');true")
     adb('shell','input','keyevent','3')
     until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=45)
-    print('PASS Android 1.7B Q4 offline generation, warm second turn, linked brew form and background release',flush=True)
+    adb('shell','am','start','-W','-n','com.teanotes.app/.MainActivity')
+    assert js("aiTopic='auto';aiOrigin='';aiTeaSelection=null;db.preferences.aiPersonal=false;save();aiDraft='刚才我选的茶叫什么？只回答茶名';aiSend();!!aiRequest")
+    resumed = wait_for_ai_answer(seconds=360)
+    assert resumed['loads'] == cold['loads'] + 1 and '龙井' in resumed['reply']['content'], resumed
+    print('PASS Android consent, app links, background release and contextual response after reload',flush=True)
+
 
 
 except Exception:

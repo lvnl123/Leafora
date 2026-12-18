@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.net.Uri;
-import android.os.StatFs;
+import android.os.SystemClock;
 import org.json.*;
 import java.io.*;
 import java.net.*;
@@ -27,6 +27,7 @@ final class LocalAi {
     private ScheduledFuture<?> idleRelease;
     private volatile Model choice=SMALL;
     private static native boolean loadedNative();
+    private static native int modelLoadsNative();
     private static native void releaseNative();
     private static final AtomicBoolean OCCUPIED=new AtomicBoolean();
     private static final boolean ENGINE;
@@ -43,14 +44,16 @@ final class LocalAi {
     private volatile HttpURLConnection connection;
     private volatile String phase="idle",error="",request="";
     private volatile long downloaded=0,total=639000000,lastEvent=0;
+    private volatile String inferenceStage="";
+    private volatile long inferenceStarted=0,firstTokenMs=0;
     private final ByteArrayOutputStream answer=new ByteArrayOutputStream();
     LocalAi(Context c,NetworkAccess n,Listener l){context=c.getApplicationContext();network=n;listener=l;File dir=new File(c.getNoBackupFilesDir(),"local-ai");dir.mkdirs();model=new File(dir,"qwen3-0.6b-q8.gguf");part=new File(dir,"model.part");String saved=context.getSharedPreferences("local-ai",0).getString("model",model.exists()?"small":recommended());choice="medium".equals(saved)?MEDIUM:SMALL;model=new File(dir,choice.file);total=choice.bytes;} 
     private String recommended(){ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();((ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);return m.totalMem>=5500000000L?"medium":"small";}
     synchronized boolean select(String id){if(busy||OCCUPIED.get()||(!"small".equals(id)&&!"medium".equals(id)))return false;release();choice="medium".equals(id)?MEDIUM:SMALL;model=new File(model.getParentFile(),choice.file);total=choice.bytes;downloaded=0;error="";context.getSharedPreferences("local-ai",0).edit().putString("model",id).apply();event(true);return true;}
     void release(){cancel();if(idleRelease!=null)idleRelease.cancel(false);if(ENGINE)WORK.execute(()->{releaseNative();event(true);});}
-    String status(){JSONObject j=new JSONObject();try{ActivityManager am=(ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();am.getMemoryInfo(m);j.put("modelId",choice.id).put("modelName",choice.name).put("modelBytes",choice.bytes).put("source",choice.url.substring(0,choice.url.indexOf("/resolve/"))).put("recommended",recommended()).put("warm",ENGINE&&loadedNative()).put("memoryTotal",m.totalMem).put("engine",ENGINE).put("installed",model.isFile()).put("busy",busy).put("phase",phase).put("error",error).put("bytes",downloaded).put("total",total).put("request",request).put("free",model.getParentFile().getUsableSpace()).put("memory",m.availMem);}catch(Exception ignored){}return j.toString();}
+    String status(){JSONObject j=new JSONObject();try{ActivityManager am=(ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE);ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();am.getMemoryInfo(m);j.put("modelId",choice.id).put("modelName",choice.name).put("modelBytes",choice.bytes).put("source",choice.url.substring(0,choice.url.indexOf("/resolve/"))).put("recommended",recommended()).put("warm",ENGINE&&loadedNative()).put("modelLoads",ENGINE?modelLoadsNative():0).put("inferenceStage",inferenceStage).put("firstTokenMs",firstTokenMs).put("memoryTotal",m.totalMem).put("engine",ENGINE).put("installed",model.isFile()).put("busy",busy).put("phase",phase).put("error",error).put("bytes",downloaded).put("total",total).put("request",request).put("free",model.getParentFile().getUsableSpace()).put("memory",m.availMem);}catch(Exception ignored){}return j.toString();}
     private void event(boolean force){long now=System.currentTimeMillis();if(!closed&&(force||now-lastEvent>150)){lastEvent=now;JSONObject j;try{j=new JSONObject(status());synchronized(answer){j.put("text",StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.IGNORE).decode(java.nio.ByteBuffer.wrap(answer.toByteArray())).toString());}listener.update(j.toString());}catch(Exception ignored){}}}
-    private synchronized boolean begin(String value,String id){if(closed||busy||!OCCUPIED.compareAndSet(false,true))return false;if(idleRelease!=null)idleRelease.cancel(false);cancelled=false;busy=true;phase=value;error="";request=id;downloaded=0;synchronized(answer){answer.reset();}event(true);return true;}
+    private synchronized boolean begin(String value,String id){if(closed||busy||!OCCUPIED.compareAndSet(false,true))return false;if(idleRelease!=null)idleRelease.cancel(false);cancelled=false;busy=true;phase=value;error="";request=id;downloaded=0;firstTokenMs=0;inferenceStage="generating".equals(value)?"checking":"";inferenceStarted=SystemClock.elapsedRealtime();synchronized(answer){answer.reset();}event(true);return true;}
     private void end(String message){error=cancelled?"已停止":message;phase="idle";busy=false;OCCUPIED.set(false);if(ENGINE)idleRelease=WORK.schedule(()->{if(!busy){releaseNative();event(true);}},5,TimeUnit.MINUTES);event(true);}
     private void check()throws IOException{if(closed||cancelled)throw new IOException("已停止");}
     void download(){if(!ENGINE||!network.permitted()){error="当前设备或网络模式不支持下载";event(true);return;}if(!begin("downloading",""))return;WORK.execute(()->{try{
@@ -74,7 +77,8 @@ final class LocalAi {
         if(!begin("generating",id))return false;
         WORK.execute(()->{try{check();ActivityManager.MemoryInfo m=new ActivityManager.MemoryInfo();((ActivityManager)context.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);if(m.lowMemory||(!loadedNative()&&m.availMem<choice.memory)||m.availMem<500000000L){releaseNative();throw new IOException("可用内存不足，请关闭其他大型应用后重试");}generateNative(model.getAbsolutePath(),prompt.getBytes(StandardCharsets.UTF_8),this);end(error);}catch(Exception|LinkageError e){end(e.getMessage()==null?"本地推理失败":e.getMessage());}});return true;}
     // JNI callback: complete byte buffer avoids corrupting Chinese split across tokens.
-    public boolean onBytes(byte[] bytes){if(closed||cancelled)return false;synchronized(answer){answer.write(bytes,0,bytes.length);}event(false);return true;}
+    public boolean onBytes(byte[] bytes){if(closed||cancelled)return false;if(bytes.length>0&&firstTokenMs==0)firstTokenMs=Math.max(1,SystemClock.elapsedRealtime()-inferenceStarted);synchronized(answer){answer.write(bytes,0,bytes.length);}event(false);return true;}
+    public void onStage(String stage){inferenceStage=stage;event(true);}
     public void onFinish(String message){error=message;}
     void cancel(){cancelled=true;if(ENGINE)cancelNative();HttpURLConnection c=connection;if(c!=null)new Thread(()->network.untrack(c),"ai-cancel").start();}
     synchronized void delete(){if(busy||OCCUPIED.get())return;release();model.delete();part.delete();error="";event(true);}
