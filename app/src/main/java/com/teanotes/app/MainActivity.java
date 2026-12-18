@@ -207,6 +207,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     public class Bridge {
         @JavascriptInterface public String aiStatus(){return localAi.status();}
+        @JavascriptInterface public boolean aiSelect(String id){return localAi.select(id);}
+        @JavascriptInterface public void aiRelease(){localAi.release();}
         @JavascriptInterface public void aiDownload(){localAi.download();}
         @JavascriptInterface public void aiImport(){runOnUiThread(()->{if(!localAiStatusBusy())try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.addCategory(Intent.CATEGORY_OPENABLE);startActivityForResult(i,IMPORT_AI_MODEL);}catch(Exception e){android.widget.Toast.makeText(MainActivity.this,"无法打开文件选择器",0).show();}});}
         @JavascriptInterface public boolean aiGenerate(String messages,String id){return localAi.generate(messages,id);}
@@ -380,7 +382,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     @Override public void onBackPressed(){handleAppBack();}
     private boolean localAiStatusBusy(){try{return new JSONObject(localAi.status()).optBoolean("busy");}catch(Exception e){return true;}}
-    @Override protected void onStop(){if(localAi!=null)localAi.cancel();super.onStop();}
+    @Override public void onTrimMemory(int level){super.onTrimMemory(level);if(level>=android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW&&localAi!=null)localAi.release();}
+    @Override protected void onStop(){if(localAi!=null)localAi.release();super.onStop();}
     @Override protected void onDestroy(){if(localAi!=null)localAi.close();if(networkAccess!=null)networkAccess.close();if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
 

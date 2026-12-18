@@ -24,6 +24,16 @@ with sync_playwright() as pw:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         assert page.locator('[data-action="aiSend"]').is_disabled()
         assert not page.locator('#aiPersonal').is_checked()
+        assert page.locator('[data-action="aiModel"]').count()==2
+        assert page.locator('[data-action="aiTopic"]').count()==15
+        page.locator('[data-action="aiTopic"][data-arg="inventory"]').click()
+        assert not page.locator('#aiPersonal').is_checked()
+        assert not page.locator('[data-action="aiTool"]').filter(has_text='创建茶席').count()
+        page.locator('#aiPersonal').check()
+        page.locator('[data-action="aiTopic"][data-arg="equipment"]').click()
+        page.locator('[data-action="aiTool"]').filter(has_text='新增茶器').click()
+        assert page.locator('#dialogTitle').inner_text()=='茶器档案'
+        page.locator('#dialog [data-action="dialogDismiss"]').click()
         page.locator('nav [data-arg="wiki"]').click()
         first=page.locator('#teaList .card').first
         first.wait_for()

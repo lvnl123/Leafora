@@ -86,6 +86,7 @@ jobs:
           node tests/test_network_mode.js
           node --check app/src/main/assets/local_ai.js
           node tests/test_local_ai.js
+          node --check app/src/main/assets/ai_links.js
       - name: Verify compact mobile layout and dialogs
         run: |
           python -m pip install --quiet playwright
@@ -197,10 +198,14 @@ jobs:
         run: |
           curl --fail --location --retry 3 --connect-timeout 30 --max-time 600 -o smoke-model.gguf https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
           echo "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031  smoke-model.gguf" | sha256sum --check
+      - name: Fetch standard 1.7B model for actual offline inference
+        run: |
+          curl --fail --location --retry 3 --connect-timeout 30 --max-time 600 -o smoke-medium.gguf https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf
+          echo "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5  smoke-medium.gguf" | sha256sum --check
       - name: Exercise actual Android WebView and native home
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          ram-size: 4096M
+          ram-size: 6144M
           api-level: 34
           arch: x86_64
           target: google_apis

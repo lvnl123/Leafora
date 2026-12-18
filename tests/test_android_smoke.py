@@ -150,6 +150,7 @@ try:
     print('PASS Android native connectivity bridge, offline policy, cached library entry and preference switch',flush=True)
     assert js("go('me:ai');true")
     until(lambda: js("sub==='ai' && JSON.parse(TeaAndroid.aiStatus()).engine"))
+    assert js("TeaAndroid.aiSelect('small')")
     assert js("!JSON.parse(TeaAndroid.aiStatus()).installed && !TeaAndroid.aiGenerate('[]','invalid')")
     # Place the verified real model in app-private storage. Production installs use
     # the same SHA-256-checked downloader or Android document picker.
@@ -166,6 +167,25 @@ try:
     assert js("TeaAndroid.aiDelete();true")
     until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).installed"))
     print('PASS Android cancellation and model deletion after inference',flush=True)
+    assert js("TeaAndroid.aiRelease();true")
+    until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).warm"))
+    assert js("TeaAndroid.aiSelect('medium')")
+    adb('push','smoke-medium.gguf','/data/local/tmp/leafora-medium.gguf')
+    adb('shell', 'run-as com.teanotes.app sh -c '+shlex.quote('cp /data/local/tmp/leafora-medium.gguf no_backup/local-ai/qwen3-1.7b-q4.gguf'))
+    assert js("go('me:ai');aiDraft='只用两个汉字打招呼';aiSend();!!aiRequest")
+    until(lambda: js("!aiRequest && aiMessages().at(-1)?.role==='assistant' && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
+    assert js("!aiMessages().at(-1).content.includes('�')")
+    assert js("aiBuildMessages('继续',false).messages.length>2")
+    assert js("aiDraft='只回答好';aiSend();!!aiRequest")
+    until(lambda: js("!aiRequest && JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=480)
+    assert js("go('inventory');aiOpenFromPage();aiTopic==='inventory'")
+    assert js("db.preferences.aiPersonal=true;aiTopic='brew';render();aiTools.some(t=>t.kind==='brew')")
+    assert js("aiRunTool(aiTools.findIndex(t=>t.kind==='brew'));$('dialog').open && $('dialogTitle').textContent==='新建茶席'")
+    assert js("closeDialog();go('me:ai');true")
+    adb('shell','input','keyevent','3')
+    until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).warm"),seconds=45)
+    print('PASS Android 1.7B Q4 offline generation, warm second turn, linked brew form and background release',flush=True)
+
 
 except Exception:
     try:
