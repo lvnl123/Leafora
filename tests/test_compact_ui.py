@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
     # Exercise every personal section, including internal routes.
-    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
+    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
         native_page.evaluate('(target)=>go(target)',target)
         for width,height in ((320,568),(740,390)):
             native_page.set_viewport_size({'width':width,'height':height})
@@ -321,6 +321,27 @@ with sync_playwright() as pw:
              &&db.sessions.length===0&&JSON.parse(localStorage.getItem(KEY)).inventory.length===before;
     }""")
     print('PASS all personal routes, return hierarchy, async form preservation, valid and invalid backup roundtrip',flush=True)
+    native_page.evaluate("go('inventory')")
+    native_page.locator('#stockSearch').fill('备份测试批次')
+    assert native_page.locator('#stockList [data-action="stockDetail"]').count()==1
+    native_page.locator('#stockList [data-action="stockAdjust"]').click()
+    native_page.locator('#f_remaining').fill('20')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("db.inventory.find(i=>i.name==='备份测试批次').stockHistory[0].after===20")
+    native_page.locator('#stockList [data-action="stockDetail"]').click()
+    native_page.locator('[data-action="stockHistory"]').click()
+    assert '100 → 20g' in native_page.locator('#dialogBody').inner_text()
+    native_page.evaluate("closeDialog();go('me:culture')")
+    native_page.locator('#cultureSearch').fill('茶马古道')
+    assert native_page.locator('#cultureList [data-action="cultureArticle"]').count()==1
+    native_page.locator('#cultureList [data-action="cultureArticle"]').click()
+    native_page.locator('[data-action="cultureAnswer"][data-arg="cn-road|1"]').click()
+    native_page.locator('[data-action="cultureRead"]').click()
+    native_page.locator('[data-action="cultureSaveArticle"]').click()
+    assert native_page.evaluate("db.cultureProgress.read.includes('cn-road') && db.cultureProgress.saved.includes('cn-road') && db.cultureProgress.answers['cn-road']===1")
+    assert native_page.evaluate("validBackup(JSON.parse(JSON.stringify({...db,sessions:[]})))")
+    native_page.evaluate("closeDialog()")
+    print('PASS stock search, adjustment ledger, cultural reading, save and quiz',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

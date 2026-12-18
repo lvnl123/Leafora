@@ -149,3 +149,12 @@ nav button .icon { width:23px; height:23px; }
 @media(max-height:420px) {
   .native-shell #modalLayer.native-open { padding:8px; }
 }
+
+
+/* Batch stock breakdown, compact and legible in all themes. */
+.stock-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0;text-align:center}
+.stock-numbers>div{min-width:0;padding:8px 3px;border:1px solid var(--line);border-radius:10px}
+.stock-numbers b,.stock-numbers span{display:block;overflow-wrap:anywhere}
+.stock-numbers b{font-size:17px;font-variant-numeric:tabular-nums}
+.stock-numbers span{font-size:12px;color:var(--muted);margin-top:4px}
+#cultureList .card .row,#stockList .card .row{min-width:0}

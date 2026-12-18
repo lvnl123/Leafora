@@ -28,6 +28,8 @@ def until(fn, seconds=35):
     raise AssertionError(f'Timed out: {error}')
 
 
+adb('shell','wm','size','1080x1920')
+adb('shell','wm','density','320')
 adb('install', '-r', sys.argv[1])
 adb('shell', 'am', 'start', '-W', '-n', 'com.teanotes.app/.MainActivity')
 pid = until(lambda: adb('shell', 'pidof', 'com.teanotes.app').split()[0])
@@ -60,11 +62,16 @@ def tap_text(text):
     adb('shell', 'uiautomator', 'dump', '/sdcard/leafora-smoke.xml')
     root = ET.fromstring(adb('shell', 'cat', '/sdcard/leafora-smoke.xml'))
     for node in root.iter('node'):
-        if node.get('text') == text or node.get('content-desc') == text:
+        if text in (node.get('text') or '') or text in (node.get('content-desc') or ''):
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds', '')))
             if x2 > x1 and y2 > y1:
                 adb('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
                 return True
+    # The default emulator is only 320x640 dp; the Compose LazyColumn may
+    # not compose the feature's button until it has scrolled into view.
+    size=adb('shell','wm','size')
+    w,h=map(int,re.findall(r'(\d+)x(\d+)',size)[-1])
+    adb('shell','input','swipe',str(w//2),str(int(h*.76)),str(w//2),str(int(h*.42)),'400')
     return False
 
 
@@ -95,6 +102,14 @@ try:
     ws = websocket.create_connection(until(target), timeout=10, suppress_origin=True)
     until(lambda: js("typeof db!=='undefined' && db.sessions.length===1"))
     print('PASS Android system back and persisted tea session after restart', flush=True)
+except Exception:
+    try:
+        print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)
+        print('Web state:',js("JSON.stringify({page,modal:$('dialog').open,width:innerWidth,height:innerHeight})"),flush=True)
+        print('Logcat:',adb('logcat','-d','-t','150'),flush=True)
+    except Exception as e:
+        print('Diagnostics unavailable:',e,flush=True)
+    raise
 finally:
     ws.close()
     adb('forward', '--remove', 'tcp:'+port)
