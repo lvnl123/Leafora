@@ -491,6 +491,53 @@ with sync_playwright() as pw:
             native_page.set_viewport_size({'width':width,'height':640})
             assert native_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), target
     print('PASS warehouse split and transfer, purchase attribution, profile exchange, personal ranking, annual review and backup',flush=True)
+    # v0.7.1: independent network policy, async connectivity changes and cache-only import.
+    native_page.evaluate("""() => {
+        window.net={connected:true,validated:true,metered:false,transport:'wifi',cache:true,cacheAt:Date.now()};
+        window.netCalls=[];TeaAndroid.networkStatus=()=>JSON.stringify(net);
+        TeaAndroid.setNetworkPolicy=(mode,metered)=>netCalls.push(['policy',mode,metered]);
+        TeaAndroid.open=url=>netCalls.push(['open',url]);TeaAndroid.checkUpdate=()=>netCalls.push(['update']);
+        TeaAndroid.readTeaDatabase=()=>netCalls.push(['remote']);
+        TeaAndroid.readCachedTeaDatabase=()=>netCalls.push(['cache']);
+        networkApplyPolicy();go('me:settings');
+    }""")
+    assert '联网可用' in native_page.locator('#main [data-network-state]').inner_text()
+    native_page.evaluate("net.metered=true;net.transport='cellular';leaforaNetworkChanged(JSON.stringify(net))")
+    assert '计费网络' in native_page.locator('#main [data-network-state]').inner_text()
+    native_page.locator('#main [data-action="networkMode"][data-arg="offline"]').click()
+    native_page.evaluate("checkUpdate();releasePage()")
+    assert native_page.evaluate("!netCalls.some(c=>['update','open'].includes(c[0]))")
+    native_page.evaluate("go('wiki');wikiImportDialog();wikiOnline()")
+    assert native_page.evaluate("netCalls.at(-1)[0]==='cache'")
+    native_page.evaluate("leaforaTeaDatabase(JSON.stringify([{name:'联网测试甲茶',category:'绿茶'},{name:'联网测试乙茶',category:'红茶'}]),'',true)")
+    assert '缓存' in native_page.locator('#dialogBody').inner_text()
+    native_page.locator('#wikiImportSearch').fill('乙茶')
+    assert native_page.locator('#wikiImportRows [data-action="wikiImportOne"]').count()==1
+    native_page.locator('#wikiImportRows [data-action="wikiImportOne"]').click()
+    assert native_page.evaluate("allTeas().some(t=>t.name==='联网测试乙茶')&&!allTeas().some(t=>t.name==='联网测试甲茶')")
+    native_page.evaluate("go('me:settings')")
+    native_page.locator('#main [data-action="networkMode"][data-arg="auto"]').click()
+    native_page.evaluate("checkUpdate()")
+    assert native_page.evaluate("!netCalls.some(c=>c[0]==='update')")
+    native_page.locator('#main [data-action="networkMetered"]').click()
+    native_page.evaluate("checkUpdate()")
+    assert native_page.evaluate("netCalls.at(-1)[0]==='update' && updatePending")
+    native_page.locator('#main [data-action="networkMode"][data-arg="offline"]').click()
+    native_page.evaluate("leaforaUpdate(JSON.stringify({tags:['v99.0.0-preview']}))")
+    assert native_page.evaluate("!updatePending && !$('dialog').open")
+    native_page.locator('#main [data-action="networkMode"][data-arg="online"]').click()
+    native_page.evaluate("net.validated=false;leaforaNetworkChanged(JSON.stringify(net));checkUpdate()")
+    assert native_page.evaluate("!updatePending && !networkDecision(db.preferences,networkInfo).allowed")
+    native_page.evaluate("net.validated=true;leaforaNetworkChanged(JSON.stringify(net))")
+    assert '联网可用' in native_page.locator('#main [data-network-state]').inner_text()
+    native_page.locator('#main [data-action="networkAutoUpdate"]').click()
+    assert native_page.evaluate("updatePending && netCalls.filter(c=>c[0]==='update').length===2")
+    native_page.evaluate("leaforaUpdate(JSON.stringify({tags:['v0.7.1-preview']}));networkMaybeAutoUpdate()")
+    assert native_page.evaluate("netCalls.filter(c=>c[0]==='update').length===2")
+    native_page.locator('#main [data-action="networkAutoUpdate"]').click()
+    native_page.locator('#main [data-action="networkMode"][data-arg="offline"]').click()
+    assert native_page.evaluate("(()=>{let x=JSON.parse(JSON.stringify({...db,sessions:[]}));delete x.preferences.networkMode;return restoreBackup(JSON.stringify(x))&&db.preferences.networkMode==='offline'})()")
+    print('PASS network mode switching, metered policy, cached selective import, stale update suppression, opt-in daily checks and backup policy',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

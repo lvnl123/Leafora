@@ -178,3 +178,5 @@ nav button .icon { width:23px; height:23px; }
 
 .ranking-index{display:inline-grid;place-items:center;min-width:36px;height:36px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
 #profileShareJson{min-height:170px;font-family:monospace;white-space:pre;overflow:auto}
+
+.network-state{border:1px solid var(--line);padding:9px 12px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:600;font-size:.88rem;overflow-wrap:anywhere}

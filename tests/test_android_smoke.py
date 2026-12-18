@@ -1,6 +1,7 @@
 """Run against a booted Android emulator and the actual debug APK."""
 import json
 import re
+import shlex
 import subprocess
 import sys
 import time
@@ -128,6 +129,25 @@ try:
         assert js("go('me:"+route+"');true")
         until(lambda: js("sub==='"+route+"' && $('main').innerText.includes('"+title+"')"))
     print('PASS Android vendor form and warehouse, profiles, rankings, annual routes',flush=True)
+    assert js("go('me:settings');true")
+    until(lambda: js("typeof TeaAndroid.networkStatus==='function' && typeof JSON.parse(TeaAndroid.networkStatus()).validated==='boolean'"))
+    assert js("networkSet('networkMode','offline')")
+    until(lambda: js("!JSON.parse(TeaAndroid.networkStatus()).permitted && !networkAllowed(false) && $('main').innerText.includes('已启用仅离线')"))
+    assert js("checkUpdate();!updatePending")
+    assert js("go('wiki');wikiImportDialog();true")
+    until(lambda: js("$('dialog').open && $('dialogBody').innerText.includes('读取上次缓存')"))
+    # Seed a public-data fixture in the debug APK's own cache, then exercise the actual
+    # Java file read + JavaScript import callback while offline. No external request.
+    payload=json.dumps([{'name':'Android离线缓存测试茶','category':'绿茶'}],ensure_ascii=False)
+    command="printf %s "+shlex.quote(payload)+" > cache/leafora-tea-database.json"
+    adb('shell',"run-as com.teanotes.app sh -c "+shlex.quote(command))
+    assert js("networkRefresh();wikiOnline(true);true")
+    until(lambda: js("$('dialogTitle').textContent==='导入预览' && $('dialogBody').innerText.includes('缓存')"))
+    assert js("wikiApplyPack(0);allTeas().some(t=>t.name==='Android离线缓存测试茶')")
+    assert js("TeaAndroid.clearNetworkCache();true")
+    until(lambda: js("!JSON.parse(TeaAndroid.networkStatus()).cache"))
+    assert js("go('me:settings');networkSet('networkMode','auto')")
+    print('PASS Android native connectivity bridge, offline policy, cached library entry and preference switch',flush=True)
 except Exception:
     try:
         print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)

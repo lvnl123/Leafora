@@ -69,6 +69,13 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         }
     }
     private WebView web;
+    private NetworkAccess networkAccess;
+    private volatile boolean networkForeground=false;
+    private void publishNetwork(){runOnUiThread(()->{if(!isDestroyed()&&web!=null&&networkAccess!=null)web.evaluateJavascript("window.leaforaNetworkChanged && window.leaforaNetworkChanged("+JSONObject.quote(networkAccess.state())+")",null);});}
+    private void teaDatabaseResult(String raw,String error,boolean cached){
+        String js="window.leaforaTeaDatabase && window.leaforaTeaDatabase("+JSONObject.quote(raw)+","+JSONObject.quote(error)+","+cached+")";
+        runOnUiThread(()->{if(!isDestroyed()&&web!=null){web.evaluateJavascript(js,null);publishNetwork();}});
+    }
     private AlarmManager alarms;
     private PersonalStore store;
     private String queuedAction="";
@@ -183,7 +190,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         settings.setJavaScriptEnabled(true); settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false); settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false); settings.setAllowUniversalAccessFromFileURLs(false);
-        settings.setTextZoom(100);
+        settings.setTextZoom(100);settings.setBlockNetworkLoads(true);
         web.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req){
                 return true; // Keep all untrusted web content outside the native bridge.
@@ -192,6 +199,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(),"TeaAndroid");
         getOnBackPressedDispatcher().addCallback(this,new androidx.activity.OnBackPressedCallback(true){@Override public void handleOnBackPressed(){handleAppBack();}});
+        networkAccess=new NetworkAccess(this,this::publishNetwork);networkAccess.start();
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
@@ -214,11 +222,18 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-teas.json");startActivityForResult(i,EXPORT_TEA_PACK);}
             catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
         });}
+        @JavascriptInterface public String networkStatus(){return networkAccess.state();}
+        @JavascriptInterface public boolean networkForeground(){return networkForeground;}
+        @JavascriptInterface public void setNetworkPolicy(String mode,boolean allowMetered){networkAccess.policy(mode,allowMetered);}
+        @JavascriptInterface public void clearNetworkCache(){new Thread(()->{networkAccess.clearCache();publishNetwork();},"leafora-cache-clear").start();}
+        @JavascriptInterface public void readCachedTeaDatabase(){
+            new Thread(()->{try{teaDatabaseResult(networkAccess.readCache(),"",true);}catch(Exception e){teaDatabaseResult("","暂无可用离线缓存，请导入本地文件或连接网络。",true);}},"leafora-cache-read").start();
+        }
         @JavascriptInterface public void readTeaDatabase(){
             new Thread(()->{
-                String raw="",error="";HttpURLConnection conn=null;
+                String raw="",error="";boolean cached=false;HttpURLConnection conn=null;
                 try{
-                    conn=(HttpURLConnection)new URL("https://chinatea.house/data/chinese-tea-dataset.json").openConnection();
+                    conn=(HttpURLConnection)new URL("https://chinatea.house/data/chinese-tea-dataset.json").openConnection();networkAccess.track(conn);
                     conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(12000);conn.setReadTimeout(15000);
                     conn.setRequestProperty("Accept","application/json");conn.setRequestProperty("User-Agent","Leafora-Android");
                     if(conn.getResponseCode()!=200)throw new IOException("HTTP "+conn.getResponseCode());
@@ -227,10 +242,15 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                         while((n=in.read(buf))!=-1){if(bytes.size()+n>6000000)throw new IOException("Dataset too large");bytes.write(buf,0,n);}
                         raw=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
                     }
-                }catch(Exception e){error="读取茶叶数据库失败，请检查网络，或从原站下载 JSON 后本地导入。";}
-                finally{if(conn!=null)conn.disconnect();}
-                String js="window.leaforaTeaDatabase && window.leaforaTeaDatabase("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
-                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
+                    if(!networkAccess.permitted())throw new IOException("Network policy blocked");
+                    Object parsed=new org.json.JSONTokener(raw.startsWith("\uFEFF")?raw.substring(1):raw).nextValue();
+                    JSONArray rows=parsed instanceof JSONArray?(JSONArray)parsed:null;
+                    if(parsed instanceof JSONObject){JSONObject object=(JSONObject)parsed;for(String key:new String[]{"teas","records","results"}){rows=object.optJSONArray(key);if(rows!=null)break;}}
+                    if(rows==null||rows.length()>3000)throw new IOException("Invalid tea dataset");
+                    try{networkAccess.saveCache(raw);}catch(Exception ignored){}
+                }catch(Exception e){raw="";try{raw=networkAccess.readCache();cached=true;}catch(Exception noCache){error="读取茶叶数据库失败或当前模式限制联网。可从本机导入 JSON。";}}
+                finally{networkAccess.untrack(conn);}
+                teaDatabaseResult(raw,error,cached);
             },"leafora-database").start();
         }
         @JavascriptInterface public void importBackup(){runOnUiThread(()->{
@@ -263,7 +283,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 JSONObject result=new JSONObject();
                 HttpURLConnection connection=null;
                 try{
-                    connection=(HttpURLConnection)new URL("https://api.github.com/repos/lvnl123/Leafora/releases?per_page=30").openConnection();
+                    connection=(HttpURLConnection)new URL("https://api.github.com/repos/lvnl123/Leafora/releases?per_page=30").openConnection();networkAccess.track(connection);connection.setInstanceFollowRedirects(false);
                     connection.setConnectTimeout(10000);connection.setReadTimeout(10000);
                     connection.setRequestProperty("Accept","application/vnd.github+json");
                     connection.setRequestProperty("User-Agent","Leafora-Android");
@@ -285,9 +305,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                         }
                         if(hasApk)tags.put(tag);
                     }
-                    result.put("tags",tags);
+                    if(!networkAccess.permitted())throw new IOException("Network policy blocked");result.put("tags",tags);
                 }catch(Exception e){try{result.put("error","无法获取版本信息，请检查网络或稍后重试");}catch(Exception ignored){}}
-                finally{if(connection!=null)connection.disconnect();}
+                finally{networkAccess.untrack(connection);}
                 String js="window.leaforaUpdate && window.leaforaUpdate("+JSONObject.quote(result.toString())+")";
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
             },"leafora-update").start();
@@ -333,14 +353,15 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             Intent i=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,value);startActivity(Intent.createChooser(i,"分享茶笺数据"));
         });}
         @JavascriptInterface public void copy(String value){runOnUiThread(()->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("茶笺",value)));}
-        @JavascriptInterface public void open(String url){runOnUiThread(()->{try{Uri u=Uri.parse(url);if("https".equals(u.getScheme()))startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}});}
+        @JavascriptInterface public void open(String url){runOnUiThread(()->{try{Uri u=Uri.parse(url);if(networkAccess.permitted()&&"https".equals(u.getScheme()))startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}});}
         @JavascriptInterface public void keepAwake(boolean on){runOnUiThread(()->{if(keepScreenOn!=null&&keepScreenOn==on)return;keepScreenOn=on;if(on)getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);});}
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(request,permissions,grants);
         if(web!=null&&(request==101||request==102))web.evaluateJavascript("window.appResume && appResume()",null);
     }
-    @Override protected void onResume(){super.onResume();if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
+    @Override protected void onResume(){super.onResume();networkForeground=true;if(web!=null)web.evaluateJavascript("window.appResume && appResume()",null);}
+    @Override protected void onPause(){networkForeground=false;super.onPause();}
     private void handleAppBack(){
         if(web==null){moveTaskToBack(true);return;}
         web.evaluateJavascript("window.appBack ? !!window.appBack() : false",result->{
@@ -348,6 +369,6 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         });
     }
     @Override public void onBackPressed(){handleAppBack();}
-    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
+    @Override protected void onDestroy(){if(networkAccess!=null)networkAccess.close();if(web!=null){web.removeJavascriptInterface("TeaAndroid");if(web.getParent() instanceof android.view.ViewGroup)((android.view.ViewGroup)web.getParent()).removeView(web);web.destroy();web=null;}if(store!=null)store.close();super.onDestroy();}
 }
 

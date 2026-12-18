@@ -23,7 +23,7 @@ const ATLAS_PACKS=[
  {id:'tw-cultivar',name:'台湾茶树品种 · 入门包',source:CULTIVAR_REF,desc:'金萱、翠玉、青心乌龙、四季春与红玉的茶品模板，原有同名茶品会去重。',ids:['jinxuan','cuiyu','qingxin','sijichun','ruby']}
 ];
 let atlasGroup='',atlasRegion='',atlasCultivar='',galleryPending=null;
-function atlasLink(url){if(native)native.open(url);else window.open(url,'_blank','noopener,noreferrer')}
+function atlasLink(url){networkOpen(url)}
 function atlasCultivars(t){return CULTIVARS.filter(c=>c[6].some(v=>[t.cultivar,t.name,t.english].some(s=>String(s||'').toLowerCase().includes(v.toLowerCase()))))}
 function regionMatches(t,r){if(r[0]==='india')return String(t.region||'').includes('印度')&&!['阿萨姆','大吉岭','尼尔吉里'].some(x=>String(t.name+' '+t.region).includes(x));return r[4].some(s=>String(t.region+' '+t.name).includes(s))}
 function regionTeas(r){return visibleTeas().filter(t=>regionMatches(t,r))}
@@ -77,3 +77,4 @@ function measuredRadar(list){
 function atlasDetail(t){let rs=TEA_REGIONS.filter(r=>regionMatches(t,r)),cs=atlasCultivars(t),groups=(wikiData().groups||[]).filter(g=>g.ids.includes(t.id));let related=visibleTeas().filter(x=>x.id!==t.id&&(x.teaType===t.teaType||rs.some(r=>regionMatches(x,r)))).sort((x,y)=>Number(y.teaType===t.teaType)-Number(x.teaType===t.teaType)).slice(0,5);
  return galleryHtml(t)+'<h3>知识关联</h3><div class="row wrap">'+rs.map(r=>btn(esc(r[1]),'atlasRegion',r[0],'chip')).join('')+cs.map(c=>btn(esc(c[1]),'atlasCultivar',c[0],'chip')).join('')+groups.map(g=>btn(esc(g.name),'atlasGroupView',g.id,'chip')).join('')+'</div>'+btn('管理我的分类','atlasGroupAssign',t.id,'secondary block')+(related.length?'<h3>相关茶品</h3><div class="chips">'+related.map(x=>btn(esc(x.name),'tea',x.id,'chip')).join('')+'</div>':'')+measuredRadar([t])
 }
+
