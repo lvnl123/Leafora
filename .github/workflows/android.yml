@@ -10,6 +10,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    outputs:
+      configured: ${{ steps.signing.outputs.configured }}
+      apk: ${{ steps.signed.outputs.apk }}
+      tag: ${{ steps.signed.outputs.tag }}
     permissions:
       contents: write
       actions: read
@@ -171,33 +175,6 @@ jobs:
             ${{ steps.signed.outputs.apk }}
             ${{ steps.signed.outputs.apk }}.sha256
           if-no-files-found: error
-      - name: Publish signed APK
-        if: steps.signing.outputs.configured == 'true' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.signed.outputs.tag }}
-          APK: ${{ steps.signed.outputs.apk }}
-        shell: bash
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; keeping its original APK."
-          else
-            gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "茶笺 Leafora $TAG" --prerelease --notes "固定签名 Android 开发预览版。此前临时签名版本可能需备份后卸载再安装。"
-          fi
-      - name: Publish direct-download debug preview
-        if: steps.signing.outputs.configured == 'false' && github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          VERSION="$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" app/build.gradle)"
-          test -n "$VERSION"
-          TAG="v$VERSION-preview"
-          APK="Leafora-v$VERSION-preview.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora v$VERSION 临时测试版" --prerelease --notes "未配置固定签名，仅供测试，可能无法覆盖安装。"
-          fi
 
   android_smoke:
     needs: build
@@ -229,3 +206,48 @@ jobs:
           target: google_apis
           disable-animations: true
           script: python tests/test_android_smoke.py smoke-apk/app-debug.apk
+
+  publish:
+    needs: [build, android_smoke]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.build.outputs.configured == 'false'
+        with:
+          name: Leafora-debug-apk
+          path: app/build/outputs/apk/debug
+      - uses: actions/download-artifact@v4
+        if: needs.build.outputs.configured == 'true'
+        with:
+          name: Leafora-signed-apk
+          path: .
+      - name: Publish signed APK
+        if: needs.build.outputs.configured == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+          APK: ${{ needs.build.outputs.apk }}
+        shell: bash
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; keeping its original APK."
+          else
+            gh release create "$TAG" "$APK" "$APK.sha256" --target "$GITHUB_SHA" --title "茶笺 Leafora $TAG" --prerelease --notes "固定签名 Android 开发预览版。此前临时签名版本可能需备份后卸载再安装。"
+          fi
+      - name: Publish direct-download debug preview
+        if: needs.build.outputs.configured == 'false' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION="$(sed -nE "s/.*versionName '([^']+)'.*/\1/p" app/build.gradle)"
+          test -n "$VERSION"
+          TAG="v$VERSION-preview"
+          APK="Leafora-v$VERSION-preview.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$APK"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "茶笺 Leafora v$VERSION 临时测试版" --prerelease --notes "未配置固定签名，仅供测试，可能无法覆盖安装。"
+          fi
