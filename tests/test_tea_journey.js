@@ -1,0 +1,23 @@
+'use strict';
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const read=n=>fs.readFileSync('app/src/main/assets/'+n+'.js','utf8');
+new Function('assert',[read('inventory_plus'),read('brew_links'),read('tea_journey')].join('\n')+`
+const p={id:'p1',teaId:'tea001',batchId:'b',title:'茶席',date:'2026-12-18',grams:5,note:'',skipped:false};
+const b={id:'b',name:'茶批次',teaId:'tea001',remaining:10,initial:20,opened:'2026-11-01',reviewDate:'2026-12-18'};
+const c={id:'c',name:'另一批',teaId:'tea002',remaining:20,initial:20,opened:'2026-12-01',observations:[{date:'2026-12-18',condition:'concern'}]};
+const store={inventory:[b,c],sessions:[],logs:[]};
+assert(validJourneyBackup(store));assert(journeyRecord(store,p));assert(validJourneyBackup(store));
+assert.equal(journeyStatus(store,p),'pending');assert.equal(journeyRows(store,'today','2026-12-18').length,1);assert.equal(journeyRows(store,'today','2026-12-17').length,0);
+assert.equal(availableTea(store,b.id),10);assert(!journeyRecord(store,{...p,grams:NaN}));assert(!journeyRecord(store,{...p,date:'2026-02-30'}));assert(!journeyRecord(store,{...p,grams:3.33}));
+assert(!validJourneyBackup({...store,journeyPlans:[p,p]}));assert(!validJourneyBackup({...store,journeyPlans:[{...p,skipped:'false'}]}));
+assert(journeyRecord(store,{...p,skipped:true}));assert.equal(journeyStatus(store,store.journeyPlans[0]),'skipped');assert(journeyRecord(store,p));
+store.sessions.push({id:'s1',journeyId:p.id,inventoryId:b.id,grams:5});assert.equal(journeyStatus(store,p),'active');assert.equal(availableTea(store,b.id),5);assert(!journeyRecord(store,{...p,grams:1}));
+store.sessions=[];assert.equal(journeyStatus(store,p),'pending');assert.equal(availableTea(store,b.id),10);
+store.logs=[{journeyId:p.id,inventoryId:b.id,rounds:[{actualMs:2000,temp:90,water:120}],score:0,dimensions:{香气:0,醇厚:4}},{rounds:[],score:4,dimensions:{醇厚:8,回甘:5}}];assert.equal(journeyStatus(store,p),'done');assert(!journeyRecord(store,p));assert(validJourneyBackup(store));
+const data=journeyCompareData(store.logs);assert.deepEqual(data.scores,[null,4]);assert.deepEqual(data.dims.find(x=>x.name==='香气').values,[0,null]);assert.deepEqual(data.rounds[0],[store.logs[0].rounds[0],null]);
+assert.deepEqual(journeyShelfRows(store,'review','2026-12-18').map(x=>[x.i.id,x.count,x.facts.review]),[['b',1,true]]);
+store.sessions=[{inventoryId:b.id,grams:10}];assert.equal(journeyShelfRows(store).length,0);
+store.sessions=[];store.logs=[];assert.equal(journeyStatus(store,p),'pending');
+assert(!validJourneyBackup({...store,journeyPlans:null}));assert(!validJourneyBackup({...store,logs:[{journeyId:0}]}));
+`)(assert);
+console.log('PASS tea plans, no premature reservation, active/retry/completion links, backup validation, shelf exclusions and zero-versus-missing comparisons');

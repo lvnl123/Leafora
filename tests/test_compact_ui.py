@@ -285,7 +285,7 @@ with sync_playwright() as pw:
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
     # Exercise every personal section, including internal routes.
-    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
+    for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:journey','me:teaShelf','me:journeyCompare','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
         native_page.evaluate('(target)=>go(target)',target)
         for width,height in ((320,568),(740,390)):
             native_page.set_viewport_size({'width':width,'height':height})
@@ -391,6 +391,40 @@ with sync_playwright() as pw:
     native_page.locator('[data-action="confirm"]').click()
     assert native_page.evaluate("db.inventory.length===0 && db.purchaseArchive.length===1 && validBackup({...db,sessions:[]})")
     print('PASS culture routes, map-to-encyclopedia, storage add/edit, backup validation and purchase archive',flush=True)
+    # v0.6.2: plan form, no stock reservation, actual completion and comparison.
+    native_page.evaluate("go('inventory');inventoryForm()")
+    native_page.locator('#f_name').fill('茶席计划批次')
+    native_page.locator('#dialog button[type=submit]').click()
+    native_page.evaluate("go('me:teaShelf')")
+    native_page.locator('#main [data-action="journeyBatch"]').click()
+    native_page.locator('#f_title').fill('周末品鉴')
+    native_page.locator('#f_grams').fill('5')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("journeyPlans().length===1 && availableTea(db,db.inventory[0].id)===db.inventory[0].remaining")
+    native_page.locator('#main [data-action="journeyStart"]').click()
+    assert native_page.locator('#f_grams').input_value()=='5'
+    native_page.locator('#f_times').fill('1')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("journeyStatus(db,journeyPlans()[0])==='active' && availableTea(db,db.inventory[0].id)===db.inventory[0].remaining-5")
+    native_page.locator('#main [data-action="timer"]').click()
+    native_page.wait_for_function("sessBy(active).status==='done'",timeout=8000)
+    native_page.locator('#main [data-action="timer"]').click()
+    native_page.locator('#dialog button[type=submit]').click()
+    native_page.locator('#main [data-action="finish"]').click()
+    native_page.locator('#f_score').select_option('4')
+    native_page.locator('#dialog button[type=submit]').click()
+    assert native_page.evaluate("sub==='journey' && journeyStatus(db,journeyPlans()[0])==='done' && db.logs[0].journeyId===journeyPlans()[0].id && db.inventory[0].remaining===db.inventory[0].initial-5")
+    assert native_page.evaluate("validBackup({...db,sessions:[]})")
+    native_page.evaluate("db.logs.push({...db.logs[0],id:uid(),name:'对照记录',journeyId:undefined,dimensions:{香气:0}});go('me:journeyCompare')")
+    native_page.locator('#journeyLogList [data-action="journeyComparePick"]').first.click()
+    native_page.locator('#journeyLogList [data-action="journeyComparePick"]').nth(1).click()
+    native_page.locator('#main [data-action="journeyCompareOpen"]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='实际品鉴记录对照'
+    assert native_page.locator('.journey-matrix').count()>4
+    assert native_page.evaluate("$('dialogBody').scrollWidth<=$('dialogBody').clientWidth+1")
+    native_page.evaluate("closeDialog();go('me:journey')")
+    assert native_page.evaluate("restoreBackup(JSON.stringify({...db,sessions:[]})) && journeyStatus(db,journeyPlans()[0])==='done'")
+    print('PASS tea journey planning, actual reservation and completion, comparison and backup roundtrip',flush=True)
     assert not native_errors,native_errors
     print('PASS native presentation bridge: navigation, modal isolation, theme, home snapshot, quick tools and responsive compatibility styles',flush=True)
     native_page.close()

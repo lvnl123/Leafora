@@ -109,6 +109,15 @@ try:
     assert js("go('me:spending');true")
     until(lambda: js("sub==='spending' && $('main').innerText.includes('茶叶消费分析')"))
     print('PASS Android new culture map, storage and spending routes',flush=True)
+    assert js("go('me:journey');true")
+    until(lambda: js("sub==='journey' && $('main').innerText.includes('茶席计划')"))
+    assert js("journeyForm();true")
+    until(lambda: js("$('dialog').open && $('dialogBody').clientHeight>80 && $('f_grams').value==='5'"))
+    assert js("$('dataForm').requestSubmit();true")
+    until(lambda: js("journeyPlans().length===1 && !$('dialog').open"))
+    assert js("go('me:journeyCompare');true")
+    until(lambda: js("sub==='journeyCompare' && $('main').innerText.includes('品鉴对照')"))
+    print('PASS Android tea journey plan form and comparison page',flush=True)
 except Exception:
     try:
         print('UI tree:',adb('shell','cat','/sdcard/leafora-smoke.xml'),flush=True)
