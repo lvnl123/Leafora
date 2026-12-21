@@ -39,7 +39,35 @@ function aiBuildMessages(question,personal){
     return {refs:context.refs, source:context.source, messages:[{role:'system',content:system},...turns,{role:'user',content:prompt+' /no_think'}]};
 }
 function aiPhase(){return {downloading:'正在下载',importing:'正在导入并校验',generating:({checking:'检查可用内存',loading:'正在加载模型',prefill:'正在读取本轮资料',decoding:'本地生成中'})[aiState.inferenceStage]||'本地生成中',idle:aiState.installed?(aiState.warm?'模型已加载 · 可连续聊天':'模型已安装'):'尚未下载模型'}[aiState.phase]||'等待中'}
-function aiPage(){aiRead();aiTools=aiLinkedData(aiDraft||aiLastQuestion,db.preferences.aiPersonal===true).tools;return head('LOCAL ASSISTANT','茶笺助手','下载模型后可离线聊天')+card('<h3>'+esc(aiState.modelName||'本地文本模型')+'</h3><div class="row wrap">'+btn('轻量 0.6B · 639 MB','aiModel','small','chip '+(aiState.modelId==='small'?'active':''))+btn('常用 1.7B · 1.28 GB','aiModel','medium','chip '+(aiState.modelId==='medium'?'active':''))+'</div><p class="hint">建议：'+(aiState.recommended==='medium'?'常用档':'轻量档')+'。常用档建议 6–8 GB 运行内存；轻量档适合内存较紧的设备。建议仅作起点，按实际可用内存检查。</p><p class="hint">可用内存 '+Math.round((aiState.memory||0)/100000000)/10+' GB · 可用存储 '+Math.round((aiState.free||0)/100000000)/10+' GB。均为 Apache 2.0 模型，所选文件会做 SHA-256 校验。</p><p id="aiStatus" role="status" aria-live="polite">'+esc(aiPhase())+'</p><p id="aiError" class="hint">'+esc(aiState.error||'')+'</p><div class="row wrap">'+btn('下载模型','aiDownload','','primary')+btn('导入本地模型','aiImport')+btn('删除所选模型','aiDelete','','danger')+btn('释放模型内存','aiRelease')+btn('模型来源与许可','aiSource')+'</div><p class="hint">下载受联网设置控制；停止下载后需重新开始。模型不包含在备份中。</p>')+card('<div class="row between"><h3>对话</h3>'+btn('清空对话','aiClear','','ghost')+'</div><label class="row"><input id="aiPersonal" type="checkbox" '+(db.preferences.aiPersonal===true?'checked':'')+' style="width:auto">允许本地助手联动我的个人资料</label><p class="hint">开启后按主题读取茶仓、茶席、日志、方案、设备、计划和储存采购等资料，仅在本机处理。最多保留 60 条对话，可随备份导出。</p>'+aiLinksMarkup()+'<div id="aiChat" class="ai-chat">'+aiMessages().map(m=>'<div class="ai-message '+m.role+'"><small>'+ (m.role==='user'?'你':'茶笺助手')+'</small><p>'+esc(m.content)+'</p></div>').join('')+'</div><p id="aiRefs" class="hint">'+(aiRefs.length?'本轮提供的本地资料：'+esc(aiRefs.join('、')):'')+'</p><div id="aiLive" class="ai-message" '+(aiRequest?'':'hidden')+'><small>茶笺助手 · 本地生成</small><p id="aiOutput" aria-live="polite">'+esc(aiOutput||'正在加载模型…')+'</p></div><label for="aiPrompt">消息</label><textarea id="aiPrompt" rows="3" maxlength="400" placeholder="例如：白茶怎么泡？">'+esc(aiDraft)+'</textarea><div class="row wrap">'+btn('发送','aiSend','','primary')+btn('停止','aiStop')+'</div><p class="hint">小模型可能答错。携带最近三轮完整对话及较早问题摘要，按长度裁剪。模型前台空闲 5 分钟、进入后台或内存紧张时释放；历史仍保留。</p>')+btn('原有规则助手','go','me:assistant','ghost')}
+function aiPage(){
+    aiRead();
+    const personal=db.preferences.aiPersonal===true;
+    aiTools=aiLinkedData(aiDraft||aiLastQuestion,personal).tools;
+    const modelStatus='<p id="aiStatus" role="status" aria-live="polite">'+esc(aiPhase())+'</p>'+
+        '<p id="aiError" class="hint">'+esc(aiState.error||'')+'</p>';
+    const models=compactPanel('ai-models','模型管理',aiState.modelName||'本地文本模型',
+        '<div class="row wrap">'+btn('轻量 0.6B · 639 MB','aiModel','small','chip '+(aiState.modelId==='small'?'active':''))+
+        btn('常用 1.7B · 1.28 GB','aiModel','medium','chip '+(aiState.modelId==='medium'?'active':''))+'</div>'+
+        '<p class="hint">推荐'+(aiState.recommended==='medium'?'常用档（建议 6–8 GB 运行内存）':'轻量档')+
+        ' · 可用内存 '+Math.round((aiState.memory||0)/1e8)/10+' GB · 可用存储 '+Math.round((aiState.free||0)/1e8)/10+' GB</p>'+
+        '<div class="row wrap">'+btn('下载模型','aiDownload','','primary')+btn('导入本地模型','aiImport')+
+        btn('释放模型内存','aiRelease')+btn('模型来源与许可','aiSource')+btn('删除所选模型','aiDelete','','danger')+'</div>'+
+        '<p class="hint">文件会经 SHA-256 校验。下载受联网设置控制，停止后需重新开始。模型文件不随备份导出。</p>',
+        aiState.engine&&!aiState.installed);
+    const sources=compactPanel('ai-context','关联功能',personal?'已允许引用本机资料':'个人资料引用已关闭',
+        '<label class="row"><input id="aiPersonal" type="checkbox" '+(personal?'checked':'')+
+        ' style="width:auto">允许引用个人资料</label>'+
+        '<p class="hint">按主题引用资料，仅在本机处理。最多保留 60 条对话，可随备份导出。</p>'+aiLinksMarkup());
+    const chat=card('<div class="row between"><h3>对话</h3>'+btn('清空对话','aiClear','','ghost')+'</div>'+modelStatus+
+        '<div id="aiChat" class="ai-chat">'+aiMessages().map(m=>'<div class="ai-message '+m.role+'"><small>'+
+        (m.role==='user'?'你':'茶笺助手')+'</small><p>'+esc(m.content)+'</p></div>').join('')+'</div>'+
+        '<p id="aiRefs" class="hint">'+(aiRefs.length?'本轮资料：'+esc(aiRefs.join('、')):'')+'</p>'+
+        '<div id="aiLive" class="ai-message" '+(aiRequest?'':'hidden')+'><small>茶笺助手 · 本地生成</small><p id="aiOutput" aria-live="polite">'+
+        esc(aiOutput||'正在加载模型…')+'</p></div><label for="aiPrompt">消息</label><textarea id="aiPrompt" rows="3" maxlength="400" placeholder="例如：白茶怎么泡？">'+
+        esc(aiDraft)+'</textarea><div class="row wrap">'+btn('发送','aiSend','','primary')+btn('停止','aiStop')+'</div>');
+    return head('LOCAL ASSISTANT','茶笺助手')+
+        (aiState.installed?chat+sources+models:models+sources+chat)+btn('茶艺助手 · 规则建议','go','me:assistant','ghost');
+}
 function aiPatch(){if(page!=='me'||sub!=='ai')return;let s=$('aiStatus');if(s)s.textContent=aiPhase()+(aiState.busy&&aiState.phase!=='generating'?' · '+Math.floor((aiState.bytes||0)/1000000)+' / '+Math.ceil((aiState.total||639000000)/1000000)+' MB':'');if($('aiError'))$('aiError').textContent=aiState.error||'';document.querySelectorAll('[data-action^="ai"]').forEach(b=>{let a=b.dataset.action;b.disabled=(a==='aiTopic'||a==='aiTool')?aiState.busy:a==='aiStop'?!aiState.busy:a==='aiSource'?false:aiState.busy||(!aiState.engine&&a!=='aiClear')||(a==='aiSend'&&!aiState.installed)||(a==='aiDelete'&&!aiState.installed)});if($('aiPersonal'))$('aiPersonal').disabled=aiState.busy;if($('aiPrompt'))$('aiPrompt').disabled=aiState.busy}
 window.leaforaAi=raw=>{
     let status;

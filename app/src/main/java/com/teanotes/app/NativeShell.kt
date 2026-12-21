@@ -93,16 +93,6 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
     private data class Tab(val key:String,val label:String,val icon:ImageVector)
     private val tabs=listOf(Tab("home","首页",Icons.Outlined.Home),Tab("brew","冲泡",Icons.Outlined.Timer),Tab("wiki","百科",Icons.Outlined.MenuBook),Tab("inventory","茶仓",Icons.Outlined.Inventory2),Tab("me","我的",Icons.Outlined.Person))
 
-    private data class QuickTool(val label: String, val target: String, val icon: ImageVector)
-    private val quickTools = listOf(
-        QuickTool("品鉴日志", "me:logs", Icons.Outlined.History),
-        QuickTool("冲泡实验室", "me:experiments", Icons.Outlined.Science),
-        QuickTool("专业品鉴分析", "me:tasting", Icons.Outlined.BarChart),
-        QuickTool("个人收藏库", "me:collection", Icons.Outlined.Inventory2),
-        QuickTool("茶笺助手", "me:ai", Icons.Outlined.LocalCafe),
-        QuickTool("茶学知识", "me:knowledge", Icons.Outlined.MenuBook)
-    )
-
     @Composable private fun Shell() {
         val m = chrome
         val theme = m.theme
@@ -235,7 +225,6 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
         val hasSessions by remember { derivedStateOf { sessionModel.length() > 0 } }
         BoxWithConstraints(Modifier.fillMaxSize().background(c.background), contentAlignment = Alignment.TopCenter) {
             val wide = maxWidth >= 580.dp
-            val columns = if (maxWidth >= 680.dp) 3 else 2
             LazyColumn(
                 modifier = Modifier.widthIn(max = 930.dp).fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = if (wide) 28.dp else 20.dp, vertical = 18.dp),
@@ -287,16 +276,11 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
                         }
                     }
                 }
-                item(key = "tools") {
-                    SectionHeading("常用工具")
-                    Spacer(Modifier.height(10.dp))
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        quickTools.chunked(columns).forEach { group ->
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                group.forEach { tool -> ToolTile(tool, Modifier.weight(1f)) }
-                                repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
+                item(key = "assistant") {
+                    OutlinedButton(onClick = { send("go", "me:ai") }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("茶笺助手")
                     }
                 }
             }
@@ -443,23 +427,4 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
         }
     }
 
-    @Composable private fun ToolTile(tool: QuickTool, modifier: Modifier) {
-        val c = MaterialTheme.colorScheme
-        Surface(
-            onClick = { send("go", tool.target) }, modifier = modifier,
-            color = c.surface, shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, c.outlineVariant)
-        ) {
-            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(tool.icon)
-                    Spacer(Modifier.weight(1f))
-                    Icon(Icons.Outlined.ChevronRight, null, tint = c.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                }
-                Text(tool.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Medium,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
 }
-

@@ -22,6 +22,11 @@ with sync_playwright() as pw:
         if name=='go' and arg and arg.startswith('me:') and not page.locator(f'[data-action="go"][data-arg="{arg}"]').filter(visible=True).count():
             page.locator('nav [data-arg="me"]').click()
         sel=f'[data-action="{name}"]'+(f'[data-arg="{arg}"]' if arg is not None else '')
+        target=page.locator(sel).first
+        if not target.is_visible() and target.count():
+            group=target.locator('xpath=ancestor::details[1]')
+            if group.count():
+                group.locator('summary').click()
         page.locator(sel).filter(visible=True).first.click()
     def field(name,value):page.locator(f'#f_{name}').fill(str(value))
     def submit():page.locator('#dataForm button[type="submit"]').click()

@@ -20,6 +20,8 @@ const PRO_TERMS=[
 let bulkMode=false,bulkIds=new Set();
 function wikiTools(){
  const groups=[
+  ['茶品档案','',[
+   ['资料库中心','导入与导出档案','box','wikiImport'],['新增茶品','创建个人档案','plus','wikiNew']]],
   ['茶叶知识','了解产区、品种与制作方式',[
    ['茶区地图','查看产地分布','globe','atlasMap'],['茶树品种','关联品种档案','leaf','atlasCultivars'],
    ['加工工艺','典型制作流程','flask','proProcesses'],['专业术语','查询茶叶术语','book','proTerms'],
@@ -28,7 +30,7 @@ function wikiTools(){
    ['我的分类','收藏专题与分类','box','atlasGroups'],['批量管理','统一标签与收藏','settings','proBulk'],
    ['图片管理','图鉴、容量与备份','spark','proMedia']]]
  ];
- const section=(g)=>'<section class="wiki-tool-section"><div class="wiki-tool-heading"><h3>'+g[0]+'</h3><p>'+g[1]+'</p></div><div class="wiki-tool-grid">'+g[2].map(([name,desc,ic,action],i)=>'<button type="button" class="wiki-tool-card'+(g[2].length%2&&i===g[2].length-1?' wiki-tool-wide':'')+'" data-action="'+action+'">'+icon(ic)+'<span class="wiki-tool-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="wiki-tool-arrow" aria-hidden="true">›</span></button>').join('')+'</div></section>';
+ const section=(g)=>'<section class="wiki-tool-section"><div class="wiki-tool-heading"><h3>'+g[0]+'</h3>'+(g[1]?'<p>'+g[1]+'</p>':'')+'</div><div class="wiki-tool-grid">'+g[2].map(([name,desc,ic,action],i)=>'<button type="button" class="wiki-tool-card'+(g[2].length%2&&i===g[2].length-1?' wiki-tool-wide':'')+'" data-action="'+action+'">'+icon(ic)+'<span class="wiki-tool-text"><strong>'+name+'</strong><small>'+desc+'</small></span><span class="wiki-tool-arrow" aria-hidden="true">›</span></button>').join('')+'</div></section>';
  openDialog('<h2>百科工具</h2>'+groups.map(section).join(''));
 }
 function wikiFilters(){let scope=[['all','全部档案'],['imported','数据库导入'],['personal','个人编辑'],['custom','自定义'],['hidden','已隐藏']];openForm('筛选与排序',select('档案范围','scope',scope,wikiScope)+select('专题 / 分类','cat',cats.map(x=>[x,x]),category)+select('实际茶类','type',teaTypes.map(x=>[x,x]),wikiType)+select('排序','sort',[['default','默认顺序'],['name','茶名'],['temp','水温从低到高']],wikiSort)+'<label class="row atlas-check"><input type="checkbox" name="fav" '+(onlyFav?'checked':'')+'>仅收藏</label><label class="row atlas-check"><input type="checkbox" name="photos" '+(wikiPhotosOnly?'checked':'')+'>仅实拍</label>'+btn('重置所有筛选','proFilterReset','','ghost block'),d=>{atlasResetFilters();wikiScope=d.scope;category=d.cat;wikiType=d.type;wikiSort=d.sort;onlyFav=!!d.fav;wikiPhotosOnly=!!d.photos;wikiLimit=24;render();return true},'应用筛选')}

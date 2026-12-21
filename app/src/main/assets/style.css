@@ -185,3 +185,16 @@ nav button .icon { width:23px; height:23px; }
 .ai-chat{display:grid;gap:12px;margin:16px 0}.ai-message{min-width:0;border-radius:16px;padding:14px;background:var(--bg);overflow-wrap:anywhere}.ai-message.user{background:var(--card);border:1px solid var(--line)}.ai-message p{white-space:pre-wrap;line-height:1.7;margin:6px 0 0}.ai-message small{color:var(--muted)}#aiPrompt{width:100%;box-sizing:border-box;resize:vertical}#aiLive[hidden]{display:none}
 
 .home-date{margin:0 0 6px}.home-greeting{font-family:serif;line-height:1.28;letter-spacing:0;overflow-wrap:anywhere}
+
+.compact-panel{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--card);min-width:0}
+.compact-panel summary,.compact-panel .directory-link{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:11px 14px;width:100%;text-align:left;cursor:pointer}
+.compact-panel summary{list-style:none}.compact-panel summary::-webkit-details-marker{display:none}
+.compact-panel summary strong,.compact-panel summary small{display:block}.compact-panel summary small{color:var(--muted);margin-top:3px}
+.compact-panel[open]>summary .directory-arrow{transform:rotate(90deg)}
+.directory-arrow{flex:none;color:var(--accent);font-size:20px;line-height:1}
+.compact-panel-body{padding:0 12px 10px}.directory-list{border-top:1px solid var(--line)}
+.compact-panel .directory-link{background:transparent;color:var(--ink);border:0;border-radius:0;font:inherit;margin:0}
+.directory-list .directory-link+.directory-link{border-top:1px solid var(--line)}
+.compact-panel summary:focus-visible,.compact-panel .directory-link:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+.me-summary{margin-bottom:10px}.me-shortcuts{margin-bottom:14px}.section-back{margin-bottom:10px}
+#aiStatus,#aiError{margin:4px 0 8px}#aiError:empty,#aiChat:empty,#aiRefs:empty{display:none}

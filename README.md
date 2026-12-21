@@ -1,4 +1,4 @@
-# 茶笺 Leafora v0.8.3
+# 茶笺 Leafora v0.8.4
 
 本地助手提供轻量 Qwen3 0.6B Q8（约 639 MB）与常用 Qwen3 1.7B Q4_K_M（约 1.28 GB）两档，分别来自 Qwen 与 ggml-org 的 Apache 2.0 GGUF 发布，均在下载/导入时做 SHA-256 校验。模型独立下载，不放进安装包。
 

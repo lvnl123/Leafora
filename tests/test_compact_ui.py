@@ -31,8 +31,20 @@ with sync_playwright() as pw:
             return DAILY_GREETINGS.length>=180 && new Set(lines.slice(0,-1)).size===DAILY_GREETINGS.length
                 && lines.at(-1)===lines[0];
         }""")
-        page.evaluate("go('me:ai')")
+        page.locator('nav [data-arg="me"]').click()
+        assert page.locator('#main details[open]').count()==0
+        assert page.locator('#main [data-arg="me:logs"]').is_visible()
+        assert page.locator('#main [data-arg="me:annual"]').is_hidden()
+        page.locator('[data-panel="me-tasting"] > summary').click()
+        assert page.locator('#main [data-arg="me:annual"]').is_visible()
+        page.locator('#main [data-arg="me:annual"]').click()
+        assert '年度' in page.locator('#main h1').inner_text()
+        page.locator('nav [data-arg="me"]').click()
+        assert page.locator('[data-panel="me-tasting"][open]').count()==1
+        page.locator('#main [data-arg="me:ai"]').click()
         assert page.locator('#aiPrompt').count()==1
+        assert page.locator('[data-action="aiTopic"]').first.is_hidden()
+        page.locator('[data-panel="ai-context"] > summary').click()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
         assert page.locator('[data-action="aiSend"]').is_disabled()
         assert not page.locator('#aiPersonal').is_checked()
@@ -59,14 +71,14 @@ with sync_playwright() as pw:
         first.wait_for()
         assert first.bounding_box()['y']<600, 'first tea card below the usable viewport'
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), 'horizontal overflow'
-        assert page.locator('#main [data-action="wikiImport"]').count()==1
-        assert page.locator('#main [data-action="wikiNew"]').count()==1
+        assert page.locator('#main [data-action="wikiImport"]').count()==0
+        assert page.locator('#main [data-action="wikiNew"]').count()==0
         page.locator('[data-action="wikiTools"]').click()
         assert page.locator('#dialog').evaluate('(d)=>d.open')
         assert page.locator('#dialogTitle').inner_text()=='百科工具'
-        assert page.locator('#dialog .wiki-tool-section').count()==2
-        assert page.locator('#dialog .wiki-tool-card').count()==9
-        assert page.locator('#dialog [data-action="wikiImport"]').count()==0
+        assert page.locator('#dialog .wiki-tool-section').count()==3
+        assert page.locator('#dialog .wiki-tool-card').count()==11
+        assert page.locator('#dialog [data-action="wikiImport"]').is_visible()
         assert page.locator('#dialogBody').evaluate('(el)=>el.scrollWidth <= el.clientWidth+1')
         page.locator('#dialog [data-action="proTerms"]').click()
         header_y=page.locator('.dialog-top').bounding_box()['y']
@@ -76,7 +88,8 @@ with sync_playwright() as pw:
         page.locator('[data-action="wikiTools"]').click()
         page.mouse.click(1,422)
         assert not page.locator('#dialog').evaluate('(d)=>d.open'), 'ordinary dialog backdrop did not close'
-        page.locator('#main [data-action="wikiNew"]').click()
+        page.locator('[data-action="wikiTools"]').click()
+        page.locator('#dialog [data-action="wikiNew"]').click()
         page.locator('#f_name').fill('未保存测试')
         page.mouse.click(1,422)
         assert page.locator('#dialog').evaluate('(d)=>d.open'), 'dirty form accidentally dismissed'
@@ -145,6 +158,7 @@ with sync_playwright() as pw:
             print('PASS smart brew UI: ratio, feedback, disable adaptation, independent rounds and persistence',flush=True)
             page.evaluate("""() => {db.inventory.push({id:'labstock',teaId:'tea001',name:'实验批次',initial:20,remaining:20,price:0});save()}""")
             page.locator('nav [data-arg="me"]').click()
+            page.locator('[data-panel="me-brewing"] > summary').click()
             page.locator('#main [data-arg="me:experiments"]').click()
             page.locator('#main [data-action="labNew"]').click()
             page.locator('#f_teaId').select_option('tea001')
@@ -200,6 +214,7 @@ with sync_playwright() as pw:
             page.locator('#dialog button[type="submit"]').click()
             assert page.evaluate("db.gear.some(g=>g.name==='测试盖碗' && g.shape==='盖碗' && +g.flow===5)")
             page.locator('nav [data-arg="me"]').click()
+            page.locator('[data-panel="me-collection"] > summary').click()
             page.locator('#main [data-arg="me:collection"]').click()
             assert page.locator('#main .collection-grid').count()==3
             assert page.locator('#main .collection-image').count()==1
@@ -279,7 +294,7 @@ with sync_playwright() as pw:
     assert native_page.evaluate("shellSnapshots.at(-1).theme==='dark'")
     # All native quick tools use the existing JS routing; verify those routes and
     # the new compatibility palette/layout at multiple widths and in both modes.
-    for target in ('me:logs','me:experiments','me:tasting','me:collection','me:assistant','me:knowledge'):
+    for target in ('me:logs','me:experiments','me:tasting','me:collection','me:assistant','me:knowledge','me:ai'):
         assert native_page.evaluate('(target)=>leaforaShellAction("go",target)', target)
         assert native_page.evaluate('shellSnapshots.at(-1).page==="me"')
         assert native_page.evaluate('shellSnapshots.at(-1).sub')==target.split(':')[1]
@@ -326,6 +341,11 @@ with sync_playwright() as pw:
             native_page.set_viewport_size({'width':width,'height':height})
             assert native_page.locator('#main').inner_text().strip(), target
             assert native_page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'), target
+    native_page.evaluate("go('inventory')")
+    assert native_page.locator('[data-panel="inventory-tools"] [data-arg="me:warehouse"]').is_hidden()
+    native_page.locator('[data-panel="inventory-tools"] > summary').click()
+    native_page.locator('[data-panel="inventory-tools"] [data-arg="me:warehouse"]').click()
+    assert native_page.evaluate("page==='me' && sub==='warehouse'")
     native_page.evaluate("go('me:settings')")
     assert native_page.evaluate("appBack() && page==='me' && sub===''")
     assert native_page.evaluate("appBack() && page==='home' && appBack()===false")

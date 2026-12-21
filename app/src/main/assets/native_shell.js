@@ -33,7 +33,7 @@ function syncNativeShell(force=false){
 }
 window.leaforaShellAction=(action,arg='')=>{
  if(!nativeShellEnabled()||$('dialog').open||focus)return false;
- if(action==='go'&&['home','brew','wiki','inventory','me','me:logs','me:experiments','me:tasting','me:collection','me:assistant','me:knowledge'].includes(arg))go(arg);
+ if(action==='go'&&['home','brew','wiki','inventory','me','me:logs','me:experiments','me:tasting','me:collection','me:assistant','me:knowledge','me:ai'].includes(arg))go(arg);
  else if(action==='theme')toggleAppearance();
  else if(action==='newbrew'&&teaBy(arg))newBrew(arg);
  else if(action==='tea'&&teaBy(arg)){go('wiki');teaDetail(teaBy(arg))}
