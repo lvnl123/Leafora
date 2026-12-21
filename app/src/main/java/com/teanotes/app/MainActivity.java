@@ -86,6 +86,42 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private static final int PICK_VISION_IMAGE=3207;
     private String visionToken="";
     private File visionCapture;
+    private static final int TEA_IMPORT_BYTES=18000000;
+
+    private void readImportFile(Uri source,boolean teaPack) {
+        int limit=teaPack?TEA_IMPORT_BYTES:PersonalStore.MAX_BYTES;
+        try (InputStream input=getContentResolver().openInputStream(source)) {
+            if(input==null)throw new IOException("No input");
+            ByteArrayOutputStream buffer=new ByteArrayOutputStream();
+            byte[] part=new byte[16384];
+            for(int count;(count=input.read(part))!=-1;) {
+                if(buffer.size()+count>limit){
+                    runOnUiThread(()->sendImportChunk("",0,teaPack,teaPack?"资料包超过 18 MB":"备份超过 32 MB"));
+                    return;
+                }
+                buffer.write(part,0,count);
+            }
+            String raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
+            runOnUiThread(()->sendImportChunk(raw,0,teaPack,""));
+        } catch(Exception|OutOfMemoryError e) {
+            runOnUiThread(()->sendImportChunk("",0,teaPack,"无法读取文件"));
+        }
+    }
+
+    private void sendImportChunk(String raw,int offset,boolean teaPack,String error) {
+        if(isDestroyed()||web==null){importingBackup=false;return;}
+        boolean done=offset==raw.length();
+        int end=done?offset:PersonalStore.chunkEnd(raw,offset);
+        String js="window.leaforaImportChunk && window.leaforaImportChunk("+
+                JSONObject.quote(raw.substring(offset,end))+","+(offset==0)+","+done+","+teaPack+","+JSONObject.quote(error)+")";
+        if(done){
+            importingBackup=false;
+            web.evaluateJavascript(js,null);
+        }else{
+            web.evaluateJavascript(js,value->sendImportChunk(raw,end,teaPack,error));
+        }
+    }
+
     private String pendingBackup=null;
 
     private void visionResult(String token, String raw, String error) {
@@ -165,7 +201,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 String message="备份文件已保存";
                 try(OutputStream out=getContentResolver().openOutputStream(target,"wt")){
                     if(out==null)throw new IOException("No output");
-                    out.write(raw.getBytes(StandardCharsets.UTF_8));
+                    try(Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8)){writer.write(raw);}
                 }catch(Exception e){message="备份文件写入失败";}
                 final String js="window.leaforaBackupSaved && window.leaforaBackupSaved("+JSONObject.quote(message)+")";
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
@@ -173,22 +209,10 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             return;
         }
         if(req==IMPORT_BACKUP||req==IMPORT_TEA_PACK){
-            importingBackup=false;
-            if(result!=RESULT_OK||data==null||data.getData()==null)return;
+            if(result!=RESULT_OK||data==null||data.getData()==null){importingBackup=false;return;}
             Uri source=data.getData();
-            new Thread(()->{
-                String raw="",error="";
-                try(InputStream in=getContentResolver().openInputStream(source)){
-                    if(in==null)throw new IOException("No input");
-                    ByteArrayOutputStream buffer=new ByteArrayOutputStream();
-                    byte[] chunk=new byte[16384];int count;
-                    while((count=in.read(chunk))!=-1){if(buffer.size()+count>12000000)throw new IOException("Backup too large");buffer.write(chunk,0,count);}
-                    raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
-                }catch(Exception e){error="无法读取 JSON 备份（最大 12 MB）";}
-                String callback=req==IMPORT_TEA_PACK?"leaforaTeaPack":"leaforaBackup";
-                String js="window."+callback+" && window."+callback+"("+JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
-                runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
-            },"leafora-import").start();
+            boolean teaPack=req==IMPORT_TEA_PACK;
+            new Thread(()->readImportFile(source,teaPack),"leafora-import").start();
             return;
         }
         if(req!=PICK_WIKI_PHOTO)return;
@@ -288,6 +312,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         @JavascriptInterface public void shellToast(String message){runOnUiThread(()->android.widget.Toast.makeText(MainActivity.this,message,android.widget.Toast.LENGTH_SHORT).show());}
         @JavascriptInterface public void exportBackup(String raw){runOnUiThread(()->{
             if(pendingBackup!=null)return;
+            if(!PersonalStore.fitsUtf8(raw,PersonalStore.MAX_BYTES)){android.widget.Toast.makeText(MainActivity.this,"备份超过 32 MB",0).show();return;}
             pendingBackup=raw;
             try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-backup.json");startActivityForResult(i,EXPORT_BACKUP);}
             catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
@@ -298,7 +323,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
             catch(Exception e){importingBackup=false;android.widget.Toast.makeText(MainActivity.this,"文件选择器不可用",0).show();}
         });}
         @JavascriptInterface public void exportTeaPack(String raw){runOnUiThread(()->{
-            if(pendingBackup!=null)return;pendingBackup=raw;
+            if(pendingBackup!=null)return;
+            if(!PersonalStore.fitsUtf8(raw,TEA_IMPORT_BYTES)){android.widget.Toast.makeText(MainActivity.this,"资料包超过 18 MB",0).show();return;}
+            pendingBackup=raw;
             try{Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json").putExtra(Intent.EXTRA_TITLE,"Leafora-teas.json");startActivityForResult(i,EXPORT_TEA_PACK);}
             catch(Exception e){pendingBackup=null;android.widget.Toast.makeText(MainActivity.this,"文件保存器不可用",0).show();}
         });}

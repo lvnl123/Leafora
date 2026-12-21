@@ -3,13 +3,15 @@
 const WIKI_FIELDS=['name','english','aliases','category','teaType','region','process','flavor','appearance','overview','history','storage','grade','cultivar','season','note','tags','sourceUrl','origin','parameterStatus'];
 const WIKI_CATEGORIES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱专题','日本茶','花茶及其他','自定义'];
 const WIKI_TYPES=['绿茶','白茶','黄茶','乌龙茶','红茶','黑茶','普洱生茶专题','再加工茶','再加工茶或调饮','非茶树饮品','自定义'];
+const WIKI_ENTRY_LIMIT=12000, WIKI_STORAGE_BYTES=16000000;
+function wikiFitsStorage(w){return new TextEncoder().encode(JSON.stringify(w)).length<=WIKI_STORAGE_BYTES}
 const WIKI_PHOTO_LIMIT=420000, WIKI_TOTAL_PHOTOS=5200000;
 let wikiScope='all', wikiTag='', wikiLayout='list', photoDraft='', photoToken='', photoBusy=false;
 function wikiData(){if(!db.wiki)db.wiki={custom:[],edits:{},hidden:[]};return db.wiki}
 function validWikiPhoto(v){return typeof v==='string'&&v.length<=WIKI_PHOTO_LIMIT&&(v===''||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v))}
 function validateWiki(w){
   if(w===undefined)return true;
-  if(!w||!Array.isArray(w.custom)||w.custom.length>3000||!w.edits||typeof w.edits!=='object'||Array.isArray(w.edits)||!Array.isArray(w.hidden))return false;
+  if(!w||!Array.isArray(w.custom)||w.custom.length>WIKI_ENTRY_LIMIT||!w.edits||typeof w.edits!=='object'||Array.isArray(w.edits)||!Array.isArray(w.hidden))return false;
   let ids=new Set(TEAS.map(t=>t.id)),size=0;
   const validRow=r=>{
     if(!r||typeof r!=='object'||Array.isArray(r))return false;
@@ -83,7 +85,7 @@ function wikiForm(id=''){
     const previous=db.wiki,w=JSON.parse(JSON.stringify(wikiData()));if(t)recordWikiHistory(w,id);
     if(t?.custom){let idx=w.custom.findIndex(x=>x.id===id);if(idx<0)return false;w.custom[idx]={...row,id}}
     else if(t){w.edits[id]=row}else{row.id='custom-'+uid();w.custom.unshift(row)}
-    if(!validateWiki(w)||JSON.stringify(w).length>6000000){toast('档案数据或照片超出容量限制');return false}
+    if(!validateWiki(w)||!wikiFitsStorage(w)){toast('档案数据或照片超出容量限制');return false}
     db.wiki=w;if(!save()){db.wiki=previous;return false}
     wikiLimit=24;go('wiki');toast('个人茶叶档案已保存');return true
   });

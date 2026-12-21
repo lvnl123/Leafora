@@ -15,7 +15,7 @@
 ![Offline first](https://img.shields.io/badge/Offline-first-8da585?style=flat-square)
 ![No ads](https://img.shields.io/badge/Ads-None-8da585?style=flat-square)
 
-**[下载 v0.8.7 Preview APK](https://github.com/lvnl123/Leafora/releases/download/v0.8.7-preview/Leafora-v0.8.7-preview.apk)**　·　[识图与助手](#tea-vision)　·　[功能介绍](#features)　·　[更新日志](CHANGELOG.md)
+**[下载 v0.8.8 Preview APK](https://github.com/lvnl123/Leafora/releases/download/v0.8.8-preview/Leafora-v0.8.8-preview.apk)**　·　[识图与助手](#tea-vision)　·　[功能介绍](#features)　·　[更新日志](CHANGELOG.md)
 
 </div>
 
@@ -119,7 +119,8 @@
 - 茶区点位图及在线地图入口
 - 茶树品种、加工工艺、专业术语
 - 国家标准索引、资料来源
-- 精选资料包与 JSON / CSV 导入
+- 国内与海外精选资料包，可逐条查看参考出处
+- 本地 JSON / CSV 单包最多 12,000 条、18 MB，个人百科最多 12,000 条、16 MB
 
 </td>
 <td valign="top">
@@ -157,7 +158,7 @@
 
 [![Download APK](https://img.shields.io/badge/下载%20Android%20APK-426b56?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lvnl123/Leafora/releases)
 
-64 位 Android 8.0 及以上 · v0.8.7 Preview 安装包约 80 MB
+64 位 Android 8.0 及以上 · v0.8.8 Preview 安装包约 80 MB
 
 </div>
 
@@ -173,6 +174,7 @@
 
 | 版本 | 内容 |
 | --- | --- |
+| **0.8.8** | 批量导入扩至 12,000 条，新增两套国内外离线资料包。 |
 | **0.8.7** | 新增 40 条国内外茶品，内置百科扩至 172 条。 |
 | **0.8.6** | 补充信阳毛尖独立实拍，百科缺图时明确显示「暂无实拍」。 |
 | **0.8.5** | 加入离线识图，连接百科、茶仓、冲泡与本地文本助手。 |
@@ -191,7 +193,7 @@
 | **0.4.x** | 智能冲泡、实验、茶器与水质联动 | 已交付 |
 | **0.5.x** | 专业品鉴、风味画像与界面重构 | 已交付 |
 | **0.6.x – 0.7.x** | 茶文化、专业茶仓、个人茶事与联网模式 | 已交付 |
-| **0.8.x** | 智能功能与场景联动 | **当前，已发布到 0.8.7** |
+| **0.8.x** | 智能功能与场景联动 | **当前，已发布到 0.8.8** |
 | **0.9.x** | 系统整合、桌面小组件、可选同步、全面性能测试 | 规划中 |
 | **1.0** | 稳定签名与正式版本 | 规划中 |
 

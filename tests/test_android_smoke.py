@@ -4,6 +4,7 @@ import json
 import sys
 import re
 import shlex
+import sqlite3
 import subprocess
 import tempfile
 import time
@@ -34,6 +35,20 @@ def until(fn, seconds=35):
 adb('shell','wm','size','1080x1920')
 adb('shell','wm','density','320')
 adb('install', '-r', sys.argv[1])
+# Supply a version-one database to verify that upgrading preserves the old snapshot.
+with tempfile.TemporaryDirectory() as directory:
+    old_db=directory+'/leafora-personal.db'
+    with sqlite3.connect(old_db) as connection:
+        connection.execute('PRAGMA user_version=1')
+        connection.execute('CREATE TABLE personal_state (id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT NOT NULL)')
+        connection.execute('INSERT INTO personal_state VALUES (1, ?)', (json.dumps({
+            'version':1,'inventory':[],'sessions':[],'logs':[],
+            'wiki':{'custom':[{'id':'custom-legacy','name':'旧库迁移茶','category':'绿茶','teaType':'绿茶',
+                              'temp':80,'seconds':120}],'edits':{},'hidden':[]}
+        },ensure_ascii=False),))
+    adb('push',old_db,'/data/local/tmp/leafora-test-legacy.db')
+    adb('shell','run-as com.teanotes.app sh -c '+shlex.quote(
+        'mkdir -p databases && cp /data/local/tmp/leafora-test-legacy.db databases/leafora-personal.db'))
 adb('shell', 'am', 'start', '-W', '-n', 'com.teanotes.app/.MainActivity')
 pid = until(lambda: adb('shell', 'pidof', 'com.teanotes.app').split()[0])
 port = adb('forward', 'tcp:0', 'localabstract:webview_devtools_remote_' + pid)
@@ -105,6 +120,7 @@ def tap_text(text):
 
 try:
     until(lambda: js("typeof nativeShellEnabled==='function' && nativeShellEnabled() && page==='home'"))
+    assert js("teaBy('custom-legacy')?.name==='旧库迁移茶'")
     greeting=js("dailyGreeting().text")
     assert greeting and js("nativeShellModel().greeting") == greeting
     adb('shell','uiautomator','dump','/sdcard/leafora-smoke.xml')
@@ -301,6 +317,37 @@ try:
     resumed = wait_for_ai_answer(seconds=360)
     assert resumed['loads'] == cold['loads'] + 1 and '龙井' in resumed['reply']['content'], resumed
     print('PASS Android consent, app links, background release and contextual response after reload',flush=True)
+
+    assert js("networkSet('networkMode','offline');go('wiki');wikiOpenSourcePack('regional-world');importPreview.rows.length===8")
+    assert js("wikiApplyPack(0);allTeas().some(t=>t.name==='黄树皮雪山绿茶'&&t.sourceUrl.includes('vietnamtourism'))")
+    # Use the Android document picker with a file larger than a single WebView message chunk.
+    with tempfile.NamedTemporaryFile(suffix='.csv') as pack:
+        csv='name,category,description\n'+''.join(
+            f'批量验证茶{n:05d},绿茶,'+('长文本档案用于验证大型数据库恢复。'*12)+'\n'
+            for n in range(11997))
+        pack.write(csv.encode('utf-8'))
+        pack.flush()
+        adb('push',pack.name,'/sdcard/Download/LeaforaBulk.csv')
+    assert js("wikiImportDialog();TeaAndroid.importTeaPack();true")
+    try:
+        until(lambda: tap_text('LeaforaBulk'), seconds=12)
+    except AssertionError:
+        until(lambda: tap_text('Show roots'), seconds=12)
+        until(lambda: tap_text('Downloads'), seconds=12)
+        until(lambda: tap_text('LeaforaBulk'), seconds=30)
+    until(lambda: js("importPreview?.rows.length===11997 && incomingImportChunks.length===0"), seconds=75)
+    assert js("wikiImportPage(1);importPage===1 && document.querySelectorAll('#wikiImportRows [data-action=wikiImportOne]').length===50")
+    assert js("wikiApplyPack();db.wiki.custom.length===12000 && JSON.parse(TeaAndroid.loadState()).wiki.custom.length===12000 && !!teaBy('custom-legacy')")
+    adb('shell','am','force-stop','com.teanotes.app')
+    ws.close()
+    adb('forward','--remove','tcp:'+port)
+    adb('shell','am','start','-W','-n','com.teanotes.app/.MainActivity')
+    pid=until(lambda: adb('shell','pidof','com.teanotes.app').split()[0])
+    port=adb('forward','tcp:0','localabstract:webview_devtools_remote_'+pid)
+    ws=websocket.create_connection(until(target),timeout=20,suppress_origin=True)
+    assert until(lambda: js("typeof db!=='undefined' && db.wiki.custom.length===12000 && !!teaBy('custom-legacy')"))
+    assert js("validBackup(JSON.parse(JSON.stringify({...db,sessions:[]})))")
+    print('PASS Android legacy SQLite migration, offline pack, 12,000-entry storage and reopen',flush=True)
 
 
 
