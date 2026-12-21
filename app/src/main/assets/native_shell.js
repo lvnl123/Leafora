@@ -13,7 +13,7 @@ function nativeShellHomeFacts(at){
  let today=db.logs.filter(l=>new Date(l.date).toDateString()===day),used=new Set(db.logs.map(l=>l.inventoryId)),ids=new Set(allTeas().map(x=>x.id));
  let i=db.inventory.filter(x=>availableTea(db,x.id)>0&&ids.has(x.teaId)).sort((a,b)=>Number(used.has(a.id))-Number(used.has(b.id))||a.remaining-b.remaining)[0];
  nativeHomeDb=db;nativeHomeSavedAt=db._savedAt;nativeHomeDay=day;
- return nativeHomeCache={date:date.toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}),pick:{id:t.id,name:t.name,meta:[t.teaType||t.category,t.region].filter(Boolean).join(' · '),flavor:t.flavor||'',photo:photo?.id||'',example:!!photo?.example},batch:i?{id:i.id,name:i.name,meta:'可用 '+availableTea(db,i.id)+'g · 茶仓批次'}:null,count:today.length,grams:round1(today.reduce((n,l)=>n+l.grams,0)),water:today.reduce((n,l)=>n+totalWater(l),0)};
+ return nativeHomeCache={date:homeDateLabel(date),greeting:dailyGreeting(date).text,pick:{id:t.id,name:t.name,meta:[t.teaType||t.category,t.region].filter(Boolean).join(' · '),flavor:t.flavor||'',photo:photo?.id||'',example:!!photo?.example},batch:i?{id:i.id,name:i.name,meta:'可用 '+availableTea(db,i.id)+'g · 茶仓批次'}:null,count:today.length,grams:round1(today.reduce((n,l)=>n+l.grams,0)),water:today.reduce((n,l)=>n+totalWater(l),0)};
 }
 function nativeShellModel(at=Date.now()){
  let chrome={ready:true,page,sub,focus,modal:$('dialog').open,theme:db.preferences.theme,title:$('main').querySelector('h1')?.textContent||''};

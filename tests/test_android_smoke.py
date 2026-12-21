@@ -103,6 +103,12 @@ def tap_text(text):
 
 try:
     until(lambda: js("typeof nativeShellEnabled==='function' && nativeShellEnabled() && page==='home'"))
+    greeting=js("dailyGreeting().text")
+    assert greeting and js("nativeShellModel().greeting") == greeting
+    adb('shell','uiautomator','dump','/sdcard/leafora-smoke.xml')
+    home=ET.fromstring(adb('shell','cat','/sdcard/leafora-smoke.xml'))
+    assert any(node.get('text')==greeting for node in home.iter('node')), 'Daily greeting missing from the native home'
+    print('PASS Android daily greeting under the home date', flush=True)
     until(lambda: tap_text('开始冲泡'))
     until(lambda: js("""(() => {
         const d=$('dialog'),r=d.getBoundingClientRect(),h=$('dialogTitle').getBoundingClientRect(),b=$('dialogBody').getBoundingClientRect();

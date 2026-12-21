@@ -244,7 +244,7 @@ class NativeShell(private val activity: MainActivity, private val web: WebView) 
                 item(key = "greeting") {
                     Text(m.optString("date"), style = MaterialTheme.typography.labelLarge, color = c.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
-                    Text("今天，喝杯茶。", style = MaterialTheme.typography.headlineLarge.copy(
+                    Text(m.optString("greeting"), style = MaterialTheme.typography.headlineLarge.copy(
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium, lineHeight = 41.sp
                     ), color = c.onBackground)
                 }

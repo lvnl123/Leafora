@@ -19,6 +19,18 @@ with sync_playwright() as pw:
         page.on('dialog',lambda d:d.accept())
         page.evaluate("""() => { let m={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=String(v),removeItem:k=>delete m[k]}}); }""")
         page.set_content(html)
+        assert page.locator('#homeGreeting').inner_text()==page.evaluate('dailyGreeting().text')
+        assert page.locator('#homeDate').bounding_box()['y']<page.locator('#homeGreeting').bounding_box()['y']
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+        assert page.evaluate("""() => {
+            const day=new Date(2026,2,1), lines=[];
+            for(let i=0;i<DAILY_GREETINGS.length+1;i++){
+                lines.push(dailyGreeting(day).text);
+                day.setDate(day.getDate()+1);
+            }
+            return DAILY_GREETINGS.length>=180 && new Set(lines.slice(0,-1)).size===DAILY_GREETINGS.length
+                && lines.at(-1)===lines[0];
+        }""")
         page.evaluate("go('me:ai')")
         assert page.locator('#aiPrompt').count()==1
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
@@ -230,7 +242,7 @@ with sync_playwright() as pw:
         window.TeaAndroid={hasNativeShell:()=>{supportCalls++;return true},shellState:s=>shellSnapshots.push(JSON.parse(s)),shellToast:()=>{},keepAwake:on=>wakeCalls.push(on),schedule:()=>'exact',cancel:()=>{},takeLiveAction:()=>'',status:()=>JSON.stringify({exact:true,notifications:true})};
     }""")
     native_page.set_content(html)
-    native_page.wait_for_function("shellSnapshots.some(s=>s.ready && s.page==='home' && s.pick.id)")
+    native_page.wait_for_function("shellSnapshots.some(s=>s.ready && s.page==='home' && s.pick.id && s.greeting===dailyGreeting().text)")
     assert native_page.locator('nav').is_hidden()
     assert native_page.evaluate("leaforaShellAction('go','wiki')")
     assert native_page.evaluate("shellSnapshots.at(-1).page==='wiki'")

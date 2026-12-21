@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round1=n=>Math.round(n*10)/10, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>Date.now(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const native=window.TeaAndroid, KEY='teanotes.v1', defaults=()=>({version:1,inventory:[],sessions:[],logs:[],favorites:[],profiles:[],gear:[],water:[],experiments:[],labPlans:[],tastingTemplates:[],recipes:[],wishlist:[],wiki:{custom:[],edits:{},hidden:[],groups:[],gallery:{}},preferences:{theme:'jade',strength:'normal',awake:true,evening:false,live:true,reminderGuideSeen:false,networkMode:'auto',networkMetered:false,networkAutoUpdate:false},nextAlarm:1000});
-const APP_VERSION='0.8.2', RELEASES='https://github.com/lvnl123/Leafora/releases';
+const APP_VERSION='0.8.3', RELEASES='https://github.com/lvnl123/Leafora/releases';
 let db=defaults(), storageWarning='', updatePending=false;
 function parseState(raw){try{const x=JSON.parse(raw);return x?.version===1&&Array.isArray(x.sessions)&&Array.isArray(x.inventory)&&Array.isArray(x.logs)?x:null}catch(e){return null}}
 let legacy=null, persisted=null;
@@ -95,7 +95,11 @@ function go(target){let parts=target.split(':');page=parts[0];sub=parts[1]||'';i
 function render(scroll=false){const nativeUi=nativeShellEnabled();document.body.className=(db.preferences.theme==='jade'?'':'theme-'+db.preferences.theme)+(focus?' focus':'')+(nativeUi?' native-shell':'');if(!nativeUi){$('header').innerHTML=`<div class="brand"><span class="logo"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 14h20l-3 7Q14 27 7 21zM13 13Q3 7 8 3q9 0 6 10Q18 1 24 4q0 8-11 9M5 26h18"/></svg></span><div>茶笺<small>LEAFORA</small></div></div><button class="ghost appearance-toggle" data-action="appearanceToggle" aria-label="切换深浅色" title="切换深浅色">${db.preferences.theme==='dark'?'☀':'☾'}</button>`;
 $('nav').innerHTML=[['home','首页','home'],['brew','冲泡','timer'],['wiki','百科','book'],['inventory','茶仓','box'],['me','我的','user']].map(([k,l,i])=>`<button class="${page===k?'active':''}" data-action="go" data-arg="${k}">${icon(i)}${l}</button>`).join('');}
 $('main').innerHTML=({home:homePage,brew:brewPage,wiki:wikiPage,inventory:inventoryPage,me:mePage}[page]||homePage)();if(!(page==='me'&&sub==='ai'))$('main').insertAdjacentHTML('beforeend','<div class="section">'+btn('结合此页问助手','askAiHere','','secondary block')+'</div>');if(scroll)window.scrollTo(0,0);tick(false);syncNativeShell(true);armTick();if(page==='me'&&sub==='ai')aiPatch()}
-function homePage(){let t=TEAS[new Date().getDate()%TEAS.length], running=db.sessions.filter(s=>s.status!=='idle'), today=db.logs.filter(l=>new Date(l.date).toDateString()===new Date().toDateString());return head('A MOMENT FOR TEA','今日，喝杯好茶。',new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))+
+function homePage(){
+ const date=new Date(), greeting=dailyGreeting(date), day=date.toDateString();
+ const t=TEAS[date.getDate()%TEAS.length], running=db.sessions.filter(s=>s.status!=='idle');
+ const today=db.logs.filter(l=>new Date(l.date).toDateString()===day);
+ return `<p id="homeDate" class="muted home-date">${esc(homeDateLabel(date))}</p><h1 id="homeGreeting" class="home-greeting" data-day="${greeting.day}">${esc(greeting.text)}</h1>`+
 `<div class="hero"><svg class="art" viewBox="0 0 200 180" fill="none"><circle cx="103" cy="89" r="73" fill="currentColor" opacity=".05"/><ellipse cx="105" cy="144" rx="63" ry="13" stroke="currentColor" opacity=".3"/><path d="M45 82h120l-13 39q-48 32-95 0z" fill="var(--card)" stroke="currentColor" stroke-width="2"/><ellipse cx="105" cy="82" rx="60" ry="18" fill="var(--accent)" opacity=".6"/><path d="M92 59q-15-15 1-27M114 56q19-16 4-31" stroke="currentColor" opacity=".4" stroke-width="2" stroke-linecap="round"/></svg><div class="eyebrow">TODAY'S PICK · 每日探索</div><h2>${esc(t.name)}</h2><p class="muted">${esc(t.flavor)}</p><p>${t.temp}°C · ${timeLabel(t.seconds)} · 杯泡</p><div style="margin-top:15px">${btn('开始冲泡','newbrew',t.id,'primary')}${btn('问助手','aiAskTea',t.id,'secondary')}</div></div>`+
 linkedDaily()+(running.length?card(`<div class="row between"><h3>进行中的茶席</h3>${btn('查看','go','brew','ghost')}</div>${running.map(s=>`<div class="row listitem"><div class="grow"><b>${esc(s.name)}</b><div class="muted">第${s.index+1}泡 · ${statusName(s)}</div></div><span data-timer="${s.id}">${formatTime(remaining(s))}</span>${btn('打开','session',s.id,'secondary small')}</div>`).join('')}`):'')+
 `<div class="grid">${tile('冲泡计时','多泡 · 自定义','timer','brew')}${tile('茶叶百科',TEAS.length+' 种内置茶品','book','wiki')}${tile('品鉴日志','记录滋味与香气','note','me:logs')}${tile('冲泡实验室','比较不同参数','flask','me:experiments')}${tile('茶艺助手','离线规则建议','spark','me:assistant')}${tile('茶学知识','文化与专业资料','globe','me:knowledge')}</div><section class="section"><h2>今天的茶事</h2><div class="grid grid3">${metric(today.length,'茶席')}${metric(round1(today.reduce((n,l)=>n+l.grams,0))+'g','用茶')}${metric(today.reduce((n,l)=>n+totalWater(l),0)+'ml','冲泡水量')}</div></section>`}
@@ -117,6 +121,15 @@ card(`<div class="row between"><span class="pill" id="timerStatus">${statusName(
 function profilesList(){return (sub==='profileExchange'?'':btn('方案导入与分享','go','me:profileExchange','secondary block'))+visualPageToggle('profiles')+(db.profiles.length?db.profiles.map(p=>card(`${pickerView('profiles')==='cards'?visualRecordPhoto(teaBy(p.teaId)):''}<div class="row wrap"><div class="grow"><b>${esc(p.name)}</b><div class="muted">${modeName(p.mode)} · ${p.temp}°C · ${p.grams}g / ${p.water}ml</div></div>${btn('使用','profile',p.id,'primary small')}${btn('分享','profileShare',p.id,'secondary small')}${btn('删除','deleteProfile',p.id,'danger small')}</div>`)).join(''):empty('保存常用冲泡参数，下一次直接使用。'))}
 function start(s){if(['done','complete'].includes(s.status))return;syncRound(s);let left=s.left||s.times[s.index]*1000;s.end=now()+left;s.started=now();s.status='running';save();let r=schedule(s);if(r==='inexact'||r==='error')toast('计时已开始，后台提醒可能不准时');render();if(native&&!db.preferences.reminderGuideSeen&&reminderIssue(nativeStatus()))reminderGuide()}
 function pause(s){s.left=remaining(s);s.elapsed+=Math.max(0,Math.min(now()-s.started,s.end-s.started));s.status='paused';s.end=0;s.started=0;cancel(s);save();render()}
+function refreshWebHomeGreeting(){
+ const title=$('homeGreeting');
+ if(!title)return;
+ const date=new Date(), {day,text}=dailyGreeting(date);
+ if(title.dataset.day===String(day))return;
+ title.dataset.day=String(day);
+ title.textContent=text;
+ $('homeDate').textContent=homeDateLabel(date);
+}
 function tick(refresh=true){let changed=false;for(let s of db.sessions){if(s.status==='running'&&remaining(s)<=0){s.elapsed+=Math.max(0,s.end-s.started);s.left=0;s.status='done';s.started=0;changed=true;if(!lastAlert.has(s.id+':'+s.index)){lastAlert.add(s.id+':'+s.index);if(!native){try{navigator.vibrate?.([250,100,250])}catch(e){}}toast(s.name+' · 第'+(s.index+1)+'泡完成')}}}if(changed){save();if(refresh&&page==='brew'){render();return}}// Hidden native homepage never needs DOM timer writes; only the visible counter changes.
  if(page==='brew'||page==='home'&&(!nativeShellEnabled()||$('dialog').open)){
   let s=sessBy(active),digits=$('digits');
@@ -128,6 +141,7 @@ function tick(refresh=true){let changed=false;for(let s of db.sessions){if(s.sta
   }
   document.querySelectorAll('[data-timer]').forEach(e=>{let x=sessBy(e.dataset.timer);if(x){let time=formatTime(remaining(x));if(e.textContent!==time)e.textContent=time}});
  }
+ if(page==='home'&&!nativeShellEnabled())refreshWebHomeGreeting();
  syncWake();syncNativeShell(changed)
 }
 // Never count ticks as elapsed time: remaining() still uses the absolute end timestamp.
