@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
-new Function('assert','window','document',fs.readFileSync('app/src/main/assets/ai_links.js','utf8')+'\n'+fs.readFileSync('app/src/main/assets/local_ai.js','utf8')+`
+new Function('assert','window','document',fs.readFileSync('app/src/main/assets/ai_links.js','utf8')+'\n'+fs.readFileSync('app/src/main/assets/local_ai.js','utf8')+'\n'+fs.readFileSync('app/src/main/assets/tea_vision.js','utf8')+`
 let wrote=0,route='';const db={logs:[{id:'l',teaId:'t',grams:5,name:'白牡丹',score:4,note:'偏苦',date:'2026-01-01'}],inventory:[{id:'batch',name:'白牡丹',teaId:'t',remaining:20}],sessions:[],profiles:[{id:'p',name:'旧方案'}],gear:[],water:[],recipes:[],wishlist:[],favorites:[],experiments:[],preferences:{},aiChat:[{role:'system',content:'bad'},{role:'user',content:'此前问题'}]},native=null,active='';
 const teas=[{id:'t',name:'白牡丹',category:'白茶',region:'福建',temp:90,seconds:120,flavor:'清甜'}];
 const TEAS=teas.slice();function profile(t){return {temp:t.temp,grams:3,times:[t.seconds]}}
@@ -39,5 +39,16 @@ assert.deepEqual(follow.map(m=>m.role),['system','user','assistant','user']);
 assert(follow[2].content.includes('白牡丹'));
 assert(!JSON.stringify(follow).includes('未完成的旧提问'));
 assert(!JSON.stringify(follow).includes('私人库存汇总'));
+const pack='品名：白牡丹\\n产地：福建\\n采摘年份：2025\\n净含量：０.０５ kg\\n水温：85 ℃\\n冲泡时间：2 分钟';
+assert.deepEqual(visionFields(pack),{name:'白牡丹',region:'福建',year:'2025',grams:50,temperature:85,seconds:120});
+assert.equal(visionFields('规格：50g × 3\\n水温：125°C').grams,null);
+assert.equal(visionFields('水温：125°C').temperature,null);
+visionAttachment={id:'scan1',text:pack,labels:['Package']};
+const attached=aiBuildMessages('请整理图片信息',false);
+assert(attached.refs.includes('茶图识别结果'));
+assert(attached.messages[0].content.includes('白牡丹'));
+db.aiChat=[{role:'user',content:'这图写的什么'},{role:'assistant',content:'上张图片的私有文字',personal:false,visionId:'scan1'}];
+visionAttachment=null;
+assert(!JSON.stringify(aiBuildMessages('继续',false)).includes('上张图片的私有文字'));
 `)(assert,{}, {addEventListener(){}});
 console.log('PASS local AI consent across linked topics, actual data projections, bounded continuity, action whitelist and stale-ID checks');

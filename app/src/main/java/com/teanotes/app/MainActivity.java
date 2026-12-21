@@ -83,7 +83,71 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     private String wikiPhotoToken="";
     private boolean wikiPhotoHD=false;
     private static final int PICK_WIKI_PHOTO=3201, EXPORT_BACKUP=3202, IMPORT_BACKUP=3203, IMPORT_TEA_PACK=3204, EXPORT_TEA_PACK=3205, IMPORT_AI_MODEL=3206;
+    private static final int PICK_VISION_IMAGE=3207;
+    private String visionToken="";
+    private File visionCapture;
     private String pendingBackup=null;
+
+    private void visionResult(String token, String raw, String error) {
+        String js = "window.leaforaVision && window.leaforaVision("+JSONObject.quote(token)+","+
+                JSONObject.quote(raw)+","+JSONObject.quote(error)+")";
+        runOnUiThread(()->{
+            if (visionToken.equals(token)) visionToken="";
+            if (!isDestroyed() && web!=null) web.evaluateJavascript(js,null);
+        });
+    }
+
+    private void chooseVisionImage(String token, boolean camera) {
+        if (!token.matches("[a-zA-Z0-9_-]{1,80}") || !visionToken.isEmpty()) return;
+        visionToken=token;
+        try {
+            Intent intent;
+            if (camera) {
+                File directory = new File(getCacheDir(),"vision-capture");
+                if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Cannot create capture directory");
+                File[] previous=directory.listFiles();
+                if (previous!=null) for (File file : previous) file.delete();
+                visionCapture = File.createTempFile("leafora-", ".jpg", directory);
+                Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".vision",visionCapture);
+                intent=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                        .putExtra(android.provider.MediaStore.EXTRA_OUTPUT,uri)
+                        .setClipData(ClipData.newRawUri("Leafora photo",uri))
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } else {
+                intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+            }
+            startActivityForResult(intent,PICK_VISION_IMAGE);
+        } catch (Exception e) {
+            if (visionCapture!=null) visionCapture.delete();
+            visionCapture=null;
+            visionResult(token,"",camera?"系统相机不可用，请从相册选择":"系统图片选择器不可用");
+        }
+    }
+
+    private void receiveVisionImage(int result, Intent data) {
+        String token=visionToken;
+        File capture=visionCapture;
+        visionCapture=null;
+        if (token.isEmpty() || result!=RESULT_OK) {
+            if (capture!=null) capture.delete();
+            if (!token.isEmpty()) visionResult(token,"","");
+            return;
+        }
+        Uri uri=capture!=null ? Uri.fromFile(capture) : data!=null ? data.getData() : null;
+        if (uri==null) {
+            visionResult(token,"","没有收到图片");
+            return;
+        }
+        new Thread(()->{
+            try {
+                visionResult(token,TeaVision.scan(getApplicationContext(),uri).toString(),"");
+            } catch (Exception | OutOfMemoryError e) {
+                visionResult(token,"","无法识别这张图片，请换一张清晰的照片");
+            } finally {
+                if (capture!=null) capture.delete();
+            }
+        },"leafora-vision").start();
+    }
     private boolean importingBackup=false;
     private void photoResult(String token,String value,String error){
         String js="window.leaforaWikiPhoto && window.leaforaWikiPhoto("+JSONObject.quote(token)+","+JSONObject.quote(value)+","+JSONObject.quote(error)+")";
@@ -91,6 +155,7 @@ public class MainActivity extends androidx.activity.ComponentActivity {
     }
     @Override protected void onActivityResult(int req,int result,Intent data){
         super.onActivityResult(req,result,data);
+        if(req==PICK_VISION_IMAGE){receiveVisionImage(result,data);return;}
         if(req==IMPORT_AI_MODEL){if(result==RESULT_OK&&data!=null&&data.getData()!=null)localAi.importFile(data.getData());return;}
         if(req==EXPORT_BACKUP||req==EXPORT_TEA_PACK){
             String raw=pendingBackup;pendingBackup=null;
@@ -206,6 +271,9 @@ public class MainActivity extends androidx.activity.ComponentActivity {
         web.loadUrl("file:///android_asset/index.html");
     }
     public class Bridge {
+        @JavascriptInterface public void pickVision(String token,boolean camera){
+            if(token!=null)runOnUiThread(()->chooseVisionImage(token,camera));
+        }
         @JavascriptInterface public String aiStatus(){return localAi.status();}
         @JavascriptInterface public boolean aiSelect(String id){return localAi.select(id);}
         @JavascriptInterface public void aiRelease(){localAi.release();}

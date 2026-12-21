@@ -21,7 +21,7 @@ let bulkMode=false,bulkIds=new Set();
 function wikiTools(){
  const groups=[
   ['茶品档案','',[
-   ['资料库中心','导入与导出档案','box','wikiImport'],['新增茶品','创建个人档案','plus','wikiNew']]],
+   ['资料库中心','导入与导出档案','box','wikiImport'],['新增茶品','创建个人档案','plus','wikiNew'],...(native?.pickVision?[['茶图识别','读取包装和图片','spark','visionStart']]:[])]],
   ['茶叶知识','了解产区、品种与制作方式',[
    ['茶区地图','查看产地分布','globe','atlasMap'],['茶树品种','关联品种档案','leaf','atlasCultivars'],
    ['加工工艺','典型制作流程','flask','proProcesses'],['专业术语','查询茶叶术语','book','proTerms'],

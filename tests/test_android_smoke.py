@@ -1,9 +1,11 @@
 """Run against a booted Android emulator and the actual debug APK."""
+import base64
 import json
 import sys
 import re
 import shlex
 import subprocess
+import tempfile
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -192,6 +194,52 @@ try:
     wait_for_ai_answer(seconds=240)
     assert js("!aiMessages().at(-1).content.includes('�')")
     print('PASS Android actual Qwen3 model loads and generates Chinese text while offline',flush=True)
+    fixture = js("""(() => {
+        const canvas=document.createElement('canvas');
+        canvas.width=1080;canvas.height=670;
+        const ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.font='64px sans-serif';ctx.fillStyle='#000';
+        ['品名：西湖龙井','净含量：50 g','产地：浙江杭州','水温：85 °C','冲泡时间：90 秒']
+          .forEach((line,i)=>ctx.fillText(line,60,110+i*110));
+        return canvas.toDataURL('image/png').split(',')[1];
+    })()""")
+    with tempfile.NamedTemporaryFile(suffix='.png') as photo:
+        photo.write(base64.b64decode(fixture))
+        photo.flush()
+        adb('push',photo.name,'/sdcard/Download/LeaforaVision.png')
+    adb('shell','am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE',
+        '-d','file:///sdcard/Download/LeaforaVision.png')
+    assert js("visionEntry();visionPick(false);!!visionTask")
+    try:
+        until(lambda: tap_text('LeaforaVision'), seconds=12)
+    except AssertionError:
+        until(lambda: tap_text('Show roots'), seconds=12)
+        until(lambda: tap_text('Downloads'), seconds=12)
+        until(lambda: tap_text('LeaforaVision'), seconds=30)
+    until(lambda: js("!visionTask && visionResult && $('dialogTitle').textContent==='茶图识别结果'"), seconds=60)
+    recognized = js("({fields:visionFields(visionResult.text),text:visionResult.text})")
+    assert recognized['fields']['grams']==50 and '龙井' in recognized['text'], recognized
+    assert js("""(() => {
+        const tea=visionMatches(visionResult.text).find(t=>t.name.includes('龙井'));
+        if(!tea)return false;
+        $('f_visionTea').value=tea.id;
+        visionUse('inventory');
+        return $('f_initial').value==='50' && db.inventory.length===0;
+    })()""")
+    assert js("""(() => {
+        visionReview();
+        $('f_visionTea').value=visionMatches(visionResult.text).find(t=>t.name.includes('龙井')).id;
+        visionUse('brew');
+        return $('f_temp').value==='85' && $('f_times').value==='90';
+    })()""")
+    assert js("visionReview();visionUse('assistant');true")
+    assert js("aiBuildMessages('包装净含量是多少？',false).messages[0].content.includes('50')")
+    assert js("aiDraft='包装标的净含量是多少？只回答数字和单位。';aiSend();!!aiRequest")
+    image_answer=wait_for_ai_answer(seconds=180)
+    assert '50' in image_answer['reply']['content'], image_answer
+    assert js("visionAttachment=null;!aiBuildMessages('继续',false).refs.includes('茶图识别结果')")
+    print('PASS Android offline recognition from a real file, editable drafts and text-model follow-up',flush=True)
     assert js("aiDraft='介绍白茶';aiSend();!!aiRequest")
     assert js("TeaAndroid.aiStop();true")
     until(lambda: js("!JSON.parse(TeaAndroid.aiStatus()).busy"),seconds=45)

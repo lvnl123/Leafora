@@ -11,6 +11,10 @@
         <activity android:name=".MainActivity" android:launchMode="singleTop" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.vision"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/vision_paths" />
+        </provider>
         <receiver android:name=".TeaAlarm" android:exported="false" />
         <receiver android:name=".LiveDismissReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">

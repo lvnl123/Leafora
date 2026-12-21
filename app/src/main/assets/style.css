@@ -198,3 +198,5 @@ nav button .icon { width:23px; height:23px; }
 .compact-panel summary:focus-visible,.compact-panel .directory-link:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
 .me-summary{margin-bottom:10px}.me-shortcuts{margin-bottom:14px}.section-back{margin-bottom:10px}
 #aiStatus,#aiError{margin:4px 0 8px}#aiError:empty,#aiChat:empty,#aiRefs:empty{display:none}
+
+.vision-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px}.vision-facts dt{color:var(--muted)}.vision-facts dd{margin:0;overflow-wrap:anywhere}.vision-text{max-height:180px;overflow:auto;padding:0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
