@@ -111,8 +111,8 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 Uri uri=androidx.core.content.FileProvider.getUriForFile(this,getPackageName()+".vision",visionCapture);
                 intent=new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
                         .putExtra(android.provider.MediaStore.EXTRA_OUTPUT,uri)
-                        .setClipData(ClipData.newRawUri("Leafora photo",uri))
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                intent.setClipData(ClipData.newRawUri("Leafora photo",uri));
             } else {
                 intent=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
             }
