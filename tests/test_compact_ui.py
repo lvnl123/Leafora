@@ -334,6 +334,32 @@ with sync_playwright() as pw:
     native_page.wait_for_function("shellSnapshots.at(-1).sessions?.[0]?.status.includes('可以出汤')",timeout=8000)
     assert native_page.evaluate("sessBy(active).status==='done' && shellSnapshots.at(-1).sessions[0].time==='00:00' && nextTickDelay()===30000")
     print('PASS adaptive timer, absolute deadline, idle bridge deduplication and home cache invalidation',flush=True)
+    # Widget settings use the native palette catalog. Exercise the real dialog at narrow widths.
+    native_page.evaluate("""() => {
+        const palette={id:'jade',name:'青瓷',start:'#FFFAEE',center:'#F0F3E6',end:'#C6DFCD',text:'#243D31',secondary:'#496154',accent:'#307054',border:'#CACFC0'};
+        TeaAndroid.brewWidgetCatalog=()=>JSON.stringify({palettes:[palette,{...palette,id:'ink',name:'夜蓝'}],styles:[{id:'cup',name:'茶席'},{id:'minimal',name:'简约'}],systemTheme:'jade'});
+        TeaAndroid.setBrewWidgetAppearance=(theme,mode,style)=>{window.widgetSelection=[theme,mode,style];return true};
+        TeaAndroid.pinBrewWidget=()=>{};
+        TeaAndroid.canPinBrewWidget=()=>false;
+        go('me:settings');
+    }""")
+    native_page.set_viewport_size({'width':320,'height':568})
+    native_page.locator('[data-action="widgetAppearance"]').click()
+    assert native_page.locator('#dialogTitle').inner_text()=='小组件外观'
+    native_page.locator('[data-action="widgetAppearanceChoose"][data-arg="theme|ink"]').click()
+    native_page.locator('[data-action="widgetAppearanceChoose"][data-arg="style|minimal"]').click()
+    assert native_page.locator('.widget-preview.centered').count()==1
+    assert native_page.evaluate("widgetSelection[1]==='ink' && widgetSelection[2]==='minimal'")
+    assert native_page.locator('#dialogBody').evaluate('(e)=>e.scrollWidth<=e.clientWidth+1')
+    native_page.locator('#dialog [data-action="dialogDismiss"]').click()
+    native_page.evaluate("""() => {
+        delete TeaAndroid.brewWidgetCatalog;
+        delete TeaAndroid.setBrewWidgetAppearance;
+        delete TeaAndroid.pinBrewWidget;
+        delete TeaAndroid.canPinBrewWidget;
+        db.preferences.widgetTheme='app';
+        db.preferences.widgetStyle='cup';
+    }""")
     # Exercise every personal section, including internal routes.
     for target in ('brew','inventory','wiki','me','me:logs','me:stats','me:experiments','me:gear','me:water','me:recipes','me:knowledge','me:culture','me:timeline','me:museum','me:cultureMap','me:storage','me:spending','me:journey','me:teaShelf','me:journeyCompare','me:warehouse','me:purchases','me:profileExchange','me:rating','me:annual','me:sources','me:assistant','me:settings','me:calendar','me:collection','me:tasting','me:tasteTemplates'):
         native_page.evaluate('(target)=>go(target)',target)

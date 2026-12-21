@@ -1,0 +1,162 @@
+<resources>
+    <color name="widget_jade_start">#FFFAEE</color>
+    <color name="widget_jade_center">#F0F3E6</color>
+    <color name="widget_jade_end">#C6DFCD</color>
+    <color name="widget_jade_text">#243D31</color>
+    <color name="widget_jade_secondary">#496154</color>
+    <color name="widget_jade_accent">#307054</color>
+    <color name="widget_jade_border">#CACFC0</color>
+    <array name="widget_palette_jade">
+        <item>@color/widget_jade_start</item>
+        <item>@color/widget_jade_center</item>
+        <item>@color/widget_jade_end</item>
+        <item>@color/widget_jade_text</item>
+        <item>@color/widget_jade_secondary</item>
+        <item>@color/widget_jade_accent</item>
+        <item>@color/widget_jade_border</item>
+    </array>
+    <color name="widget_white_start">#FFFFFF</color>
+    <color name="widget_white_center">#F5F3EE</color>
+    <color name="widget_white_end">#DEDCD3</color>
+    <color name="widget_white_text">#333A36</color>
+    <color name="widget_white_secondary">#535A54</color>
+    <color name="widget_white_accent">#405B50</color>
+    <color name="widget_white_border">#D2D0C8</color>
+    <array name="widget_palette_white">
+        <item>@color/widget_white_start</item>
+        <item>@color/widget_white_center</item>
+        <item>@color/widget_white_end</item>
+        <item>@color/widget_white_text</item>
+        <item>@color/widget_white_secondary</item>
+        <item>@color/widget_white_accent</item>
+        <item>@color/widget_white_border</item>
+    </array>
+    <color name="widget_rock_start">#FFF0D9</color>
+    <color name="widget_rock_center">#F1DFC5</color>
+    <color name="widget_rock_end">#D4AA80</color>
+    <color name="widget_rock_text">#3D2C20</color>
+    <color name="widget_rock_secondary">#543C29</color>
+    <color name="widget_rock_accent">#79512C</color>
+    <color name="widget_rock_border">#C6A37F</color>
+    <array name="widget_palette_rock">
+        <item>@color/widget_rock_start</item>
+        <item>@color/widget_rock_center</item>
+        <item>@color/widget_rock_end</item>
+        <item>@color/widget_rock_text</item>
+        <item>@color/widget_rock_secondary</item>
+        <item>@color/widget_rock_accent</item>
+        <item>@color/widget_rock_border</item>
+    </array>
+    <color name="widget_dark_start">#23362F</color>
+    <color name="widget_dark_center">#29463C</color>
+    <color name="widget_dark_end">#466B55</color>
+    <color name="widget_dark_text">#F4F0E3</color>
+    <color name="widget_dark_secondary">#E0E9DE</color>
+    <color name="widget_dark_accent">#DCE8B9</color>
+    <color name="widget_dark_border">#667E6A</color>
+    <array name="widget_palette_dark">
+        <item>@color/widget_dark_start</item>
+        <item>@color/widget_dark_center</item>
+        <item>@color/widget_dark_end</item>
+        <item>@color/widget_dark_text</item>
+        <item>@color/widget_dark_secondary</item>
+        <item>@color/widget_dark_accent</item>
+        <item>@color/widget_dark_border</item>
+    </array>
+    <color name="widget_matcha_start">#F7F8DD</color>
+    <color name="widget_matcha_center">#E7ECC2</color>
+    <color name="widget_matcha_end">#C1D39B</color>
+    <color name="widget_matcha_text">#30401E</color>
+    <color name="widget_matcha_secondary">#4D5B33</color>
+    <color name="widget_matcha_accent">#42602D</color>
+    <color name="widget_matcha_border">#C1CD9F</color>
+    <array name="widget_palette_matcha">
+        <item>@color/widget_matcha_start</item>
+        <item>@color/widget_matcha_center</item>
+        <item>@color/widget_matcha_end</item>
+        <item>@color/widget_matcha_text</item>
+        <item>@color/widget_matcha_secondary</item>
+        <item>@color/widget_matcha_accent</item>
+        <item>@color/widget_matcha_border</item>
+    </array>
+    <color name="widget_red_start">#FFF0E8</color>
+    <color name="widget_red_center">#F5D9D1</color>
+    <color name="widget_red_end">#DDA7A1</color>
+    <color name="widget_red_text">#4A3031</color>
+    <color name="widget_red_secondary">#58363B</color>
+    <color name="widget_red_accent">#933F4C</color>
+    <color name="widget_red_border">#D1ABA7</color>
+    <array name="widget_palette_red">
+        <item>@color/widget_red_start</item>
+        <item>@color/widget_red_center</item>
+        <item>@color/widget_red_end</item>
+        <item>@color/widget_red_text</item>
+        <item>@color/widget_red_secondary</item>
+        <item>@color/widget_red_accent</item>
+        <item>@color/widget_red_border</item>
+    </array>
+    <color name="widget_bamboo_start">#E8F4E6</color>
+    <color name="widget_bamboo_center">#D2E9DF</color>
+    <color name="widget_bamboo_end">#A3CBBF</color>
+    <color name="widget_bamboo_text">#203D36</color>
+    <color name="widget_bamboo_secondary">#355348</color>
+    <color name="widget_bamboo_accent">#1B6356</color>
+    <color name="widget_bamboo_border">#A6C4B8</color>
+    <array name="widget_palette_bamboo">
+        <item>@color/widget_bamboo_start</item>
+        <item>@color/widget_bamboo_center</item>
+        <item>@color/widget_bamboo_end</item>
+        <item>@color/widget_bamboo_text</item>
+        <item>@color/widget_bamboo_secondary</item>
+        <item>@color/widget_bamboo_accent</item>
+        <item>@color/widget_bamboo_border</item>
+    </array>
+    <color name="widget_amber_start">#FFF5DF</color>
+    <color name="widget_amber_center">#F6E2B5</color>
+    <color name="widget_amber_end">#E0B76B</color>
+    <color name="widget_amber_text">#49351D</color>
+    <color name="widget_amber_secondary">#5D4225</color>
+    <color name="widget_amber_accent">#755120</color>
+    <color name="widget_amber_border">#D3B57C</color>
+    <array name="widget_palette_amber">
+        <item>@color/widget_amber_start</item>
+        <item>@color/widget_amber_center</item>
+        <item>@color/widget_amber_end</item>
+        <item>@color/widget_amber_text</item>
+        <item>@color/widget_amber_secondary</item>
+        <item>@color/widget_amber_accent</item>
+        <item>@color/widget_amber_border</item>
+    </array>
+    <color name="widget_mist_start">#F2F2FA</color>
+    <color name="widget_mist_center">#E4E8F4</color>
+    <color name="widget_mist_end">#B5C4DE</color>
+    <color name="widget_mist_text">#303B51</color>
+    <color name="widget_mist_secondary">#3F4F69</color>
+    <color name="widget_mist_accent">#405B91</color>
+    <color name="widget_mist_border">#B8C2D6</color>
+    <array name="widget_palette_mist">
+        <item>@color/widget_mist_start</item>
+        <item>@color/widget_mist_center</item>
+        <item>@color/widget_mist_end</item>
+        <item>@color/widget_mist_text</item>
+        <item>@color/widget_mist_secondary</item>
+        <item>@color/widget_mist_accent</item>
+        <item>@color/widget_mist_border</item>
+    </array>
+    <color name="widget_ink_start">#253040</color>
+    <color name="widget_ink_center">#354455</color>
+    <color name="widget_ink_end">#50677A</color>
+    <color name="widget_ink_text">#F5F2E9</color>
+    <color name="widget_ink_secondary">#E1E9EC</color>
+    <color name="widget_ink_accent">#E3D4BA</color>
+    <color name="widget_ink_border">#63778A</color>
+    <array name="widget_palette_ink">
+        <item>@color/widget_ink_start</item>
+        <item>@color/widget_ink_center</item>
+        <item>@color/widget_ink_end</item>
+        <item>@color/widget_ink_text</item>
+        <item>@color/widget_ink_secondary</item>
+        <item>@color/widget_ink_accent</item>
+        <item>@color/widget_ink_border</item>
+    </array>
+</resources>

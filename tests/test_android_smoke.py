@@ -35,6 +35,11 @@ def until(fn, seconds=35):
 adb('shell','wm','size','1080x1920')
 adb('shell','wm','density','320')
 adb('install', '-r', sys.argv[1])
+if len(sys.argv) > 2:
+    adb('install', '-r', sys.argv[2])
+    widget_test=adb('shell','am','instrument','-w','com.teanotes.app.test/com.teanotes.app.WidgetRenderingInstrumentation')
+    print(widget_test,flush=True)
+    assert 'PASS widget rendering' in widget_test and 'INSTRUMENTATION_CODE: -1' in widget_test, widget_test
 # Supply a version-one database to verify that upgrading preserves the old snapshot.
 with tempfile.TemporaryDirectory() as directory:
     old_db=directory+'/leafora-personal.db'
@@ -184,6 +189,30 @@ try:
     print('PASS Android system back and persisted tea session after restart', flush=True)
     assert 'com.teanotes.app.BrewWidget' in adb('shell','dumpsys','appwidget')
     assert js("go('me:settings');$('main').innerText.includes('桌面小组件') && typeof TeaAndroid.canPinBrewWidget()==='boolean'")
+    assert js("""(() => {
+        document.querySelector('[data-action=widgetAppearance]').click();
+        const select=(arg)=>document.querySelector('[data-action=widgetAppearanceChoose][data-arg="'+arg+'"]').click();
+        select('style|landscape');
+        select('theme|ink');
+        const fixed=JSON.parse(TeaAndroid.brewWidgetCatalog());
+        if(fixed.effectiveTheme!=='ink'||fixed.style!=='landscape'||!document.querySelector('.widget-preview img'))return false;
+        closeDialog();
+        document.querySelector('[data-action=theme][data-arg=red]').click();
+        if(JSON.parse(TeaAndroid.brewWidgetCatalog()).effectiveTheme!=='ink')return false;
+        document.querySelector('[data-action=widgetAppearance]').click();
+        select('theme|app');
+        if(JSON.parse(TeaAndroid.brewWidgetCatalog()).effectiveTheme!=='red')return false;
+        select('style|minimal');
+        if(!document.querySelector('.widget-preview.centered'))return false;
+        closeDialog();
+        toggleAppearance();
+        const dark=JSON.parse(TeaAndroid.brewWidgetCatalog());
+        toggleAppearance();
+        const persisted=JSON.parse(TeaAndroid.loadState()).preferences;
+        return dark.effectiveTheme==='dark'&&persisted.widgetTheme==='app'&&persisted.widgetStyle==='minimal'
+            &&JSON.parse(TeaAndroid.brewWidgetCatalog()).effectiveTheme==='red';
+    })()""")
+    print('PASS Android widget appearance selection, persistence and linked theme toggle',flush=True)
     assert js("""(() => {
         const log={id:'widget-replay-test',teaId:TEAS[0].id,name:'复泡测试',mode:'gongfu',
             date:Date.now(),grams:6,rounds:[{temp:86,water:110,actualMs:25000},{temp:91,water:120,actualMs:33000}]};
@@ -367,6 +396,7 @@ try:
     ws=websocket.create_connection(until(target),timeout=20,suppress_origin=True)
     assert until(lambda: js("typeof db!=='undefined' && db.wiki.custom.length===12000 && !!teaBy('custom-legacy')"))
     assert js("validBackup(JSON.parse(JSON.stringify({...db,sessions:[]})))")
+    assert js("db.preferences.widgetTheme==='app' && db.preferences.widgetStyle==='minimal' && JSON.parse(TeaAndroid.brewWidgetCatalog()).effectiveTheme==='red'")
     print('PASS Android legacy SQLite migration, offline pack, 12,000-entry storage and reopen',flush=True)
 
 

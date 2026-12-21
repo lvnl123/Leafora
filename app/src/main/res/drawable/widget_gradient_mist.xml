@@ -1,0 +1,8 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="315"
+        android:startColor="@color/widget_mist_start"
+        android:centerColor="@color/widget_mist_center"
+        android:endColor="@color/widget_mist_end" />
+    <stroke android:width="1dp" android:color="@color/widget_mist_border" />
+    <corners android:radius="20dp" />
+</shape>

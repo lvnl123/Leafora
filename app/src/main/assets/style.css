@@ -200,3 +200,19 @@ nav button .icon { width:23px; height:23px; }
 #aiStatus,#aiError{margin:4px 0 8px}#aiError:empty,#aiChat:empty,#aiRefs:empty{display:none}
 
 .vision-facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 12px}.vision-facts dt{color:var(--muted)}.vision-facts dd{margin:0;overflow-wrap:anywhere}.vision-text{max-height:180px;overflow:auto;padding:0 12px;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+
+/* Widget appearance uses the Android palette catalog, including the real art preview. */
+.widget-preview{display:flex;align-items:center;gap:8px;min-height:116px;max-width:320px;margin:0 auto;border:1px solid;border-radius:20px;padding:12px 16px;color:var(--widget-ink);box-sizing:border-box}
+.widget-preview-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:0;line-height:1.35}
+.widget-preview-info b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.widget-preview-info strong{font-size:29px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--widget-accent)}
+.widget-preview-info small{font-size:12px;color:var(--widget-muted)}
+.widget-preview img{width:64px;height:64px;flex:0 0 64px;object-fit:contain}
+.widget-preview.centered{text-align:center}
+.widget-preview-hint{text-align:center;margin:6px 0 18px}
+.widget-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0 16px}
+.widget-choice{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:43px;display:flex;align-items:center;gap:7px;padding:7px 9px;text-align:left;color:var(--ink);font-size:13px;min-width:0}
+.widget-choice.selected{border-color:var(--accent);background:var(--soft);font-weight:600}
+.widget-choice-check{margin-inline-start:auto;color:var(--accent)}
+.widget-swatch{width:24px;height:24px;border:1px solid #80808055;border-radius:8px;flex:0 0 24px}
+@media(max-width:360px){.widget-choice{padding:7px 6px;gap:5px}.widget-swatch{width:20px;height:20px;flex-basis:20px}.widget-preview{padding:10px 12px}.widget-preview img{width:55px;height:55px;flex-basis:55px}}

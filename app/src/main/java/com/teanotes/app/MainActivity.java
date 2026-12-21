@@ -419,6 +419,11 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
             },"leafora-update").start();
         }
+        @JavascriptInterface public String brewWidgetCatalog(){return WidgetAppearance.catalog(MainActivity.this);}
+        @JavascriptInterface public String brewWidgetPreviewArt(String theme,String style){return WidgetAppearance.previewArt(MainActivity.this,theme,style);}
+        @JavascriptInterface public boolean setBrewWidgetAppearance(String appTheme,String mode,String style){
+            return WidgetAppearance.sync(MainActivity.this,appTheme,mode,style);
+        }
         @JavascriptInterface public boolean canPinBrewWidget(){return BrewWidget.canPin(MainActivity.this);}
         @JavascriptInterface public void pinBrewWidget(){runOnUiThread(()->{
             if(!BrewWidget.pin(MainActivity.this)){
