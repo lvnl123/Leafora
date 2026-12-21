@@ -419,6 +419,12 @@ public class MainActivity extends androidx.activity.ComponentActivity {
                 runOnUiThread(()->{if(!isDestroyed()&&web!=null)web.evaluateJavascript(js,null);});
             },"leafora-update").start();
         }
+        @JavascriptInterface public boolean canPinBrewWidget(){return BrewWidget.canPin(MainActivity.this);}
+        @JavascriptInterface public void pinBrewWidget(){runOnUiThread(()->{
+            if(!BrewWidget.pin(MainActivity.this)){
+                android.widget.Toast.makeText(MainActivity.this,"请从手机桌面的小组件列表添加茶笺",0).show();
+            }
+        });}
         @JavascriptInterface public String diagnostics(){return LiveBrew.diagnostics(MainActivity.this).toString();}
         @JavascriptInterface public void notificationPermission(){runOnUiThread(()->{
             if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED

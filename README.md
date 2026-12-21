@@ -15,7 +15,7 @@
 ![Offline first](https://img.shields.io/badge/Offline-first-8da585?style=flat-square)
 ![No ads](https://img.shields.io/badge/Ads-None-8da585?style=flat-square)
 
-**[下载 v0.8.8 Preview APK](https://github.com/lvnl123/Leafora/releases/download/v0.8.8-preview/Leafora-v0.8.8-preview.apk)**　·　[识图与助手](#tea-vision)　·　[功能介绍](#features)　·　[更新日志](CHANGELOG.md)
+**[下载最新版 Preview APK](https://github.com/lvnl123/Leafora/releases)**　·　[识图与助手](#tea-vision)　·　[功能介绍](#features)　·　[更新日志](CHANGELOG.md)
 
 </div>
 
@@ -79,7 +79,7 @@
 - 10 种冲泡方式、独立茶席
 - 自定义每泡水温、水量及时间
 - 茶水比例、茶器容量、口味偏好
-- 出汤反馈及高评分历史方案复用
+- 出汤反馈、高评分历史方案复用与最近茶席复泡
 
 </td>
 </tr>
@@ -131,7 +131,7 @@
 
 - 多套主题、一键深浅色切换
 - 专注冲泡模式与后台计时提醒
-- 支持系统实时通知请求
+- 支持系统实时通知与冲泡桌面小组件
 - 本地保存、无广告、无强制账号
 
 </td>
@@ -158,7 +158,7 @@
 
 [![Download APK](https://img.shields.io/badge/下载%20Android%20APK-426b56?style=for-the-badge&logo=android&logoColor=white)](https://github.com/lvnl123/Leafora/releases)
 
-64 位 Android 8.0 及以上 · v0.8.8 Preview 安装包约 80 MB
+64 位 Android 8.0 及以上 · v0.9.0 Preview 安装包约 80 MB
 
 </div>
 
@@ -174,6 +174,7 @@
 
 | 版本 | 内容 |
 | --- | --- |
+| **0.9.0** | Android 冲泡桌面小组件与最近茶席复泡。 |
 | **0.8.8** | 批量导入扩至 12,000 条，新增两套国内外离线资料包。 |
 | **0.8.7** | 新增 40 条国内外茶品，内置百科扩至 172 条。 |
 | **0.8.6** | 补充信阳毛尖独立实拍，百科缺图时明确显示「暂无实拍」。 |
@@ -193,8 +194,8 @@
 | **0.4.x** | 智能冲泡、实验、茶器与水质联动 | 已交付 |
 | **0.5.x** | 专业品鉴、风味画像与界面重构 | 已交付 |
 | **0.6.x – 0.7.x** | 茶文化、专业茶仓、个人茶事与联网模式 | 已交付 |
-| **0.8.x** | 智能功能与场景联动 | **当前，已发布到 0.8.8** |
-| **0.9.x** | 系统整合、桌面小组件、可选同步、全面性能测试 | 规划中 |
+| **0.8.x** | 智能功能与场景联动 | 已交付 |
+| **0.9.x** | 系统整合、桌面小组件、可选同步、全面性能测试 | 当前；0.9.0 首批加入小组件与复泡 |
 | **1.0** | 稳定签名与正式版本 | 规划中 |
 
 ## 本地优先，资料透明

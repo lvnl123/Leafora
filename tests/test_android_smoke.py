@@ -182,6 +182,23 @@ try:
     ws = websocket.create_connection(until(target), timeout=10, suppress_origin=True)
     until(lambda: js("typeof db!=='undefined' && db.sessions.length===1"))
     print('PASS Android system back and persisted tea session after restart', flush=True)
+    assert 'com.teanotes.app.BrewWidget' in adb('shell','dumpsys','appwidget')
+    assert js("go('me:settings');$('main').innerText.includes('桌面小组件') && typeof TeaAndroid.canPinBrewWidget()==='boolean'")
+    assert js("""(() => {
+        const log={id:'widget-replay-test',teaId:TEAS[0].id,name:'复泡测试',mode:'gongfu',
+            date:Date.now(),grams:6,rounds:[{temp:86,water:110,actualMs:25000},{temp:91,water:120,actualMs:33000}]};
+        db.logs.unshift(log);
+        go('brew');
+        const button=document.querySelector('[data-action=repeatRecentBrew]');
+        if(!button)return false;
+        button.click();
+        const f=$('dataForm');
+        const replayed=f?.times.value==='25,33'&&f?.grams.value==='6'&&f?._roundPlan[1].temp===91;
+        closeDialog();
+        db.logs.shift();
+        return replayed;
+    })()""")
+    print('PASS Android widget registration and recent brew form',flush=True)
     assert js("go('me:cultureMap');true")
     until(lambda: js("sub==='cultureMap' && document.querySelector('.culture-map').getBoundingClientRect().height>80"))
     assert js("go('me:storage');true")

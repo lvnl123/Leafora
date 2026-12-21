@@ -42,6 +42,21 @@ function linkedBatches(t){
 }
 function linkedLogs(id){let t=teaBy(id),ls=db.logs.filter(l=>l.teaId===id);openDialog('<h2>'+esc(t?.name||'茶品')+' · 品鉴记录</h2>'+(ls.length?ls.map(l=>'<div class="listitem"><b>'+esc(l.name)+'</b><p class="hint">'+esc(fmtDate(l.date))+' · '+esc(modeName(l.mode))+' · '+(l.score||'未评分')+'</p><div class="row wrap">'+btn('详情','log',l.id,'secondary small')+(replayLog(l)?btn('复用实际参数','linkedReplay',l.id,'ghost small'):'')+'</div></div>').join(''):empty('暂未记录此茶品')))}
 function linkedReplay(id){let l=logBy(id),p=l&&replayLog(l);if(!p){toast('该记录没有完整可复用的逐泡参数');return}newBrew(p.teaId,'','',p)}
+function recentBrewButton(){
+ let latest=null;
+ for(const log of db.logs){
+  if((!latest||log.date>latest.date)&&!log.lab&&teaBy(log.teaId)&&replayLog(log))latest=log;
+ }
+ return latest?btn('复泡上次 · '+esc(latest.name),'repeatRecentBrew',latest.id,'secondary block'):'';
+}
+function repeatRecentBrew(id){
+ let log=logBy(id),plan=log&&replayLog(log);
+ if(!plan||!teaBy(plan.teaId)){toast('未找到可复用的茶席');return}
+ let batch=invBy(log.inventoryId);
+ let batchId=batch?.teaId===plan.teaId&&availableTea(db,batch.id)>=plan.grams?batch.id:'';
+ newBrew(plan.teaId,batchId,'',plan);
+ if(log.inventoryId&&!batchId)toast('原批次不可用，请核对茶仓批次');
+}
 function linkedSuggestion(f){
  if(!f||!$('linkedSummary'))return;
  let t=teaBy(f.teaId.value),id=f.inventoryChoice?.value||'',i=invBy(id),g=db.gear.find(x=>x.id===f.gear.value),w=db.water.find(x=>x.id===f.waterId.value),l=bestLinkedLog(db.logs,t?.id,id,f.mode.value);

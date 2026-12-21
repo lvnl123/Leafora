@@ -1,0 +1,7 @@
+<resources>
+    <color name="widget_brew_text">#FFFFFF</color>
+    <string name="widget_brew_name">茶笺 · 冲泡计时</string>
+    <string name="widget_brew_idle">茶笺</string>
+    <string name="widget_brew_open">打开冲泡</string>
+    <string name="widget_brew_eta">预计 %1$s 出汤</string>
+</resources>
