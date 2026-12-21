@@ -101,11 +101,14 @@ def wait_for_ai_answer(seconds):
     return state
 
 
-def tap_text(text):
+def tap_text(text, *, exact=False):
     adb('shell', 'uiautomator', 'dump', '/sdcard/leafora-smoke.xml')
     root = ET.fromstring(adb('shell', 'cat', '/sdcard/leafora-smoke.xml'))
     for node in root.iter('node'):
-        if text in (node.get('text') or '') or text in (node.get('content-desc') or ''):
+        label = node.get('text') or ''
+        description = node.get('content-desc') or ''
+        matches = text == label if exact else text in label or text in description
+        if matches and node.get('enabled') == 'true':
             x1, y1, x2, y2 = map(int, re.findall(r'\d+', node.get('bounds', '')))
             if x2 > x1 and y2 > y1:
                 adb('shell', 'input', 'tap', str((x1+x2)//2), str((y1+y2)//2))
@@ -330,11 +333,11 @@ try:
         adb('push',pack.name,'/sdcard/Download/LeaforaBulk.csv')
     assert js("wikiImportDialog();TeaAndroid.importTeaPack();true")
     try:
-        until(lambda: tap_text('LeaforaBulk'), seconds=12)
+        until(lambda: tap_text('LeaforaBulk.csv', exact=True), seconds=12)
     except AssertionError:
         until(lambda: tap_text('Show roots'), seconds=12)
         until(lambda: tap_text('Downloads'), seconds=12)
-        until(lambda: tap_text('LeaforaBulk'), seconds=30)
+        until(lambda: tap_text('LeaforaBulk.csv', exact=True), seconds=30)
     until(lambda: js("importPreview?.rows.length===11997 && incomingImportChunks.length===0"), seconds=75)
     assert js("wikiImportPage(1);importPage===1 && document.querySelectorAll('#wikiImportRows [data-action=wikiImportOne]').length===50")
     assert js("wikiApplyPack();db.wiki.custom.length===12000 && JSON.parse(TeaAndroid.loadState()).wiki.custom.length===12000 && !!teaBy('custom-legacy')")
