@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="54dp" android:height="54dp"
+    android:viewportWidth="64" android:viewportHeight="64">
+    <path android:fillColor="@color/widget_brew_art_halo"
+        android:pathData="M32,3A29,29 0,1 1,32 61A29,29 0,1 1,32 3Z"/>
+    <path android:fillColor="@color/widget_brew_art_saucer"
+        android:pathData="M6,48C6,43 17,40 32,40C47,40 58,43 58,48C58,53 47,56 32,56C17,56 6,53 6,48Z"/>
+    <path android:strokeColor="@color/widget_brew_art_shadow" android:strokeWidth="1.5" android:fillColor="@android:color/transparent"
+        android:pathData="M13,48C21,52 43,52 51,48"/>
+    <path android:fillColor="@color/widget_brew_art_ceramic"
+        android:pathData="M13,31C15,42 21,48 32,48C43,48 49,42 51,31Z"/>
+    <path android:fillColor="@color/widget_brew_art_shadow"
+        android:pathData="M39,46C45,43 49,38 51,31L47,31C46,38 43,43 39,46Z"/>
+    <path android:fillColor="@color/widget_brew_art_ceramic"
+        android:pathData="M13,31C13,26 21,23 32,23C43,23 51,26 51,31C51,36 43,39 32,39C21,39 13,36 13,31Z"/>
+    <path android:fillColor="@color/widget_brew_art_tea"
+        android:pathData="M17,31C17,28 23,26 32,26C41,26 47,28 47,31C47,34 41,36 32,36C23,36 17,34 17,31Z"/>
+    <path android:strokeColor="@color/widget_brew_accent" android:strokeWidth="1.6"
+        android:strokeLineCap="round" android:fillColor="@android:color/transparent"
+        android:pathData="M27,20C24,17 30,14 27,10M35,20C32,17 38,14 35,10"/>
+</vector>

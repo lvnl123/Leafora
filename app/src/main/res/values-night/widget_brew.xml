@@ -1,0 +1,14 @@
+<resources>
+    <color name="widget_brew_text">#F4F0E3</color>
+    <color name="widget_brew_secondary">#D0DED1</color>
+    <color name="widget_brew_accent">#DCE8B9</color>
+    <color name="widget_brew_gradient_start">#23362F</color>
+    <color name="widget_brew_gradient_center">#29463C</color>
+    <color name="widget_brew_gradient_end">#466B55</color>
+    <color name="widget_brew_border">#667E6A</color>
+    <color name="widget_brew_art_halo">#2449A17E</color>
+    <color name="widget_brew_art_saucer">#7EA38C</color>
+    <color name="widget_brew_art_ceramic">#D8E8C8</color>
+    <color name="widget_brew_art_shadow">#9ABA9F</color>
+    <color name="widget_brew_art_tea">#C49A59</color>
+</resources>

@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.SystemClock;
 import android.text.format.DateFormat;
 import android.view.View;
@@ -41,6 +42,10 @@ public final class BrewWidget extends AppWidgetProvider {
         update(context, manager, ids);
     }
 
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager, int id, Bundle options) {
+        update(context, manager, new int[]{id});
+    }
+
     private static void update(Context context, AppWidgetManager manager, int[] ids) {
         AlarmStore.WidgetTimer timer = AlarmStore.nextWidgetTimer(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_brew);
@@ -62,6 +67,12 @@ public final class BrewWidget extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_brew_timer, exact ? View.VISIBLE : View.GONE);
             views.setOnClickPendingIntent(R.id.widget_brew_root, LiveBrew.open(context, timer.id, timer.end, "widget"));
         }
-        manager.updateAppWidget(ids, views);
+        for (int id : ids) {
+            // Compact launchers can report much less space than the requested grid size.
+            // Preserve the countdown and tea name when the artwork would crowd them.
+            int width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+            views.setViewVisibility(R.id.widget_brew_art, (timer == null ? width == 0 || width >= 150 : width >= 184) ? View.VISIBLE : View.GONE);
+            manager.updateAppWidget(id, views);
+        }
     }
 }

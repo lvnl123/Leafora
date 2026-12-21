@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round1=n=>Math.round(n*10)/10, clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), now=()=>Date.now(), uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const native=window.TeaAndroid, KEY='teanotes.v1', defaults=()=>({version:1,inventory:[],sessions:[],logs:[],favorites:[],profiles:[],gear:[],water:[],experiments:[],labPlans:[],tastingTemplates:[],recipes:[],wishlist:[],wiki:{custom:[],edits:{},hidden:[],groups:[],gallery:{}},preferences:{theme:'jade',strength:'normal',awake:true,evening:false,live:true,reminderGuideSeen:false,networkMode:'auto',networkMetered:false,networkAutoUpdate:false},nextAlarm:1000});
-const APP_VERSION='0.9.0', RELEASES='https://github.com/lvnl123/Leafora/releases';
+const APP_VERSION='0.9.1', RELEASES='https://github.com/lvnl123/Leafora/releases';
 let db=defaults(), storageWarning='', updatePending=false;
 function parseState(raw){try{const x=JSON.parse(raw);return x?.version===1&&Array.isArray(x.sessions)&&Array.isArray(x.inventory)&&Array.isArray(x.logs)?x:null}catch(e){return null}}
 let legacy=null, persisted=null;

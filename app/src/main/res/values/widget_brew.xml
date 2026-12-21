@@ -1,7 +1,18 @@
 <resources>
-    <color name="widget_brew_text">#FFFFFF</color>
+    <color name="widget_brew_text">#243D31</color>
+    <color name="widget_brew_secondary">#496154</color>
+    <color name="widget_brew_accent">#307054</color>
+    <color name="widget_brew_gradient_start">#FFFAEE</color>
+    <color name="widget_brew_gradient_center">#F0F3E6</color>
+    <color name="widget_brew_gradient_end">#C6DFCD</color>
+    <color name="widget_brew_border">#CACFC0</color>
+    <color name="widget_brew_art_halo">#45FFFFFF</color>
+    <color name="widget_brew_art_saucer">#98BCAA</color>
+    <color name="widget_brew_art_ceramic">#EAF3DF</color>
+    <color name="widget_brew_art_shadow">#759D88</color>
+    <color name="widget_brew_art_tea">#C49A59</color>
     <string name="widget_brew_name">茶笺 · 冲泡计时</string>
     <string name="widget_brew_idle">茶笺</string>
-    <string name="widget_brew_open">打开冲泡</string>
+    <string name="widget_brew_open">打开冲泡 ›</string>
     <string name="widget_brew_eta">预计 %1$s 出汤</string>
 </resources>
