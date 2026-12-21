@@ -37,7 +37,7 @@ adb('shell','wm','density','320')
 adb('install', '-r', sys.argv[1])
 if len(sys.argv) > 2:
     adb('install', '-r', sys.argv[2])
-    widget_test=adb('shell','am','instrument','-w','com.teanotes.app.test/com.teanotes.app.WidgetRenderingInstrumentation')
+    widget_test=adb('shell','am','instrument','-w','-r','com.teanotes.app.test/com.teanotes.app.WidgetRenderingInstrumentation')
     print(widget_test,flush=True)
     assert 'PASS widget rendering' in widget_test and 'INSTRUMENTATION_CODE: -1' in widget_test, widget_test
 # Supply a version-one database to verify that upgrading preserves the old snapshot.
