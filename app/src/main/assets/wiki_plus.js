@@ -59,9 +59,10 @@ window.leaforaTeaDatabase=(raw,error,cached=false)=>{importBusy=false;let owner=
 window.leaforaTeaPack=(raw,error)=>{if(error){toast(error);return}if(raw)wikiReadPack(raw)};
 function wikiExport(){let w=wikiData(),rows=w.custom.map(t=>({...t}));for(const [id,edit] of Object.entries(w.edits)){let t=teaBy(id);if(t)rows.push(t)}let raw=JSON.stringify({format:'leafora-teas-v1',teas:rows},null,2);if(native?.exportTeaPack)native.exportTeaPack(raw);else shareText(raw,'Leafora-teas.json','application/json')}
 function hasPackPhoto(id){return !!TEA_PHOTOS[id]&&TEA_PHOTO_AVAILABLE.includes(id)}
-function wikiPhotoInfo(t){
+function wikiPhotoInfo(t,allowExample=false){
   if(t.photo&&validWikiPhoto(t.photo))return {id:t.id,personal:true};
   if(hasPackPhoto(t.id))return {id:t.id,exact:true};
+  if(!allowExample)return null;
   let map={'绿茶':'tea001','白茶':'tea016','黄茶':'tea023','乌龙茶':'tea026','红茶':'tea041','黑茶':'tea056','普洱生茶专题':'tea061','再加工茶':'tea073','再加工茶或调饮':'tea073','非茶树饮品':'tea078'};
   let id=map[t.teaType]||map[t.category];return id&&hasPackPhoto(id)?{id,example:true}:null
 }

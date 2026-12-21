@@ -111,6 +111,20 @@ try:
     home=ET.fromstring(adb('shell','cat','/sdcard/leafora-smoke.xml'))
     assert any(node.get('text')==greeting for node in home.iter('node')), 'Daily greeting missing from the native home'
     print('PASS Android daily greeting under the home date', flush=True)
+    assert js("""(() => {
+        go('wiki');query='信阳毛尖';render();return hasPackPhoto('tea006');
+    })()"""), 'The Xinyang Maojian photo must be packaged before release'
+    until(lambda: js("""(() => {
+        const img=document.querySelector('#teaList img[src="photos/tea006.jpg"]');
+        return img && img.complete && img.naturalWidth>0;
+    })()"""))
+    assert js("""(() => {
+        query='庐山云雾';render();
+        const card=document.querySelector('#teaList .card');
+        const accurate=card?.innerText.includes('暂无实拍')&&!card.querySelector('img');
+        query='';go('home');return accurate;
+    })()"""), 'An encyclopedia card without a source must not show another tea photo'
+    print('PASS Android exact photo and no cross-tea fallback in encyclopedia', flush=True)
     until(lambda: tap_text('开始冲泡'))
     until(lambda: js("""(() => {
         const d=$('dialog'),r=d.getBoundingClientRect(),h=$('dialogTitle').getBoundingClientRect(),b=$('dialogBody').getBoundingClientRect();

@@ -48,14 +48,14 @@ function wikiPicture(t,large=false){
   let cls=large?'wiki-photo-large':'wiki-photo-small';
   if(t.photo&&validWikiPhoto(t.photo))return '<img class="'+cls+'" src="'+esc(t.photo)+'" alt="'+esc(t.name+' · 个人照片')+'" loading="lazy">';
   let info=wikiPhotoInfo(t),p=info&&TEA_PHOTOS[info.id];
-  let placeholder='<div class="'+cls+' wiki-photo-empty">'+(large?'暂无实拍图片':esc((t.teaType||t.category||'茶')[0]))+'</div>';
+  let placeholder='<div class="'+cls+' wiki-photo-empty">'+(large?'暂无实拍图片':'暂无实拍')+'</div>';
   if(!p)return placeholder;
-  return '<div class="wiki-photo-wrap"><img class="'+cls+'" src="photos/'+esc(info.id)+'.jpg" alt="'+esc(p[4])+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden class="'+cls+' wiki-photo-empty">'+(large?'离线照片未打包':esc((t.teaType||t.category)[0]))+'</div>'+(info.example?'<span class="wiki-photo-badge">同类示意</span>':'')+'</div>';
+  return '<div class="wiki-photo-wrap"><img class="'+cls+'" src="photos/'+esc(info.id)+'.jpg" alt="'+esc(p[4])+'" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div hidden class="'+cls+' wiki-photo-empty">'+(large?'离线照片未打包':'暂无实拍')+'</div>'+'</div>';
 }
 function wikiCredit(t){
   if(t.photo&&validWikiPhoto(t.photo))return '<p class="hint">个人照片 · 仅保存在本机及个人备份中</p>';
   let info=wikiPhotoInfo(t),p=info&&TEA_PHOTOS[info.id];if(!p)return '<p class="hint">暂缺有明确授权的实拍图，可自行添加照片。</p>';
-  return '<p class="hint">'+(info.example?'同类参考图，非本茶品实拍 · ':'')+esc(p[4])+' · '+esc(p[1])+' · '+esc(p[2])+' · 图片缩小并转码</p><div class="row wrap">'+btn('原图及署名','photoSource',info.id,'ghost small')+btn('许可','photoLicense',info.id,'ghost small')+'</div>';
+  return '<p class="hint">'+esc(p[4])+' · '+esc(p[1])+' · '+esc(p[2])+' · 图片缩小并转码</p><div class="row wrap">'+btn('原图及署名','photoSource',info.id,'ghost small')+btn('许可','photoLicense',info.id,'ghost small')+'</div>';
 }
 function wikiForm(id=''){
   let t=teaBy(id),base=t||{name:'',category:'绿茶',teaType:'绿茶',temp:80,seconds:120};

@@ -9,7 +9,7 @@ function invalidateNativeShellHome(){nativeHomeCache=null}
 function nativeShellHomeFacts(at){
  let date=new Date(at), day=date.toDateString();
  if(nativeHomeCache&&nativeHomeDb===db&&nativeHomeSavedAt===db._savedAt&&nativeHomeDay===day)return nativeHomeCache;
- let teas=visibleTeas(),t=teas[date.getDate()%Math.max(1,teas.length)]||TEAS[0],photo=typeof wikiPhotoInfo==='function'?wikiPhotoInfo(t):null;
+ let teas=visibleTeas(),t=teas[date.getDate()%Math.max(1,teas.length)]||TEAS[0],photo=typeof wikiPhotoInfo==='function'?wikiPhotoInfo(t,true):null;
  let today=db.logs.filter(l=>new Date(l.date).toDateString()===day),used=new Set(db.logs.map(l=>l.inventoryId)),ids=new Set(allTeas().map(x=>x.id));
  let i=db.inventory.filter(x=>availableTea(db,x.id)>0&&ids.has(x.teaId)).sort((a,b)=>Number(used.has(a.id))-Number(used.has(b.id))||a.remaining-b.remaining)[0];
  nativeHomeDb=db;nativeHomeSavedAt=db._savedAt;nativeHomeDay=day;

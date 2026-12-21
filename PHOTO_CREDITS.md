@@ -1,7 +1,8 @@
 # 茶叶图片来源及许可
 
-本版配置 28 张实拍图。构建时下载、缩小、JPEG 转码，维持原许可。只显示打包成功的照片。没有本茶品实拍时可以显示明确标为“同类示意”的茶类代表照片；不得据照片判定品种或产地。
+图片目录配置 30 张实拍图。构建时下载、缩小、JPEG 转码，维持原许可。百科仅显示本茶品已打包的实拍或个人照片。首页探索可显示明确标为「同类参考图」的茶类代表照片。
 
+- tea006 — [Xinyang_Maojian.jpg](https://commons.wikimedia.org/wiki/File:Xinyang_Maojian.jpg)；Francesc Fort；[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)；信阳毛尖干茶示例，缩小与 JPEG 转码。
 - tea001 — [Longjing_tea_leaves.jpg](https://commons.wikimedia.org/wiki/File:Longjing_tea_leaves.jpg)；Gary Soup；[CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)；龙井干茶示例（照片不能证明具体产区）。
 - tea002 — [Biluochun_(medium_grade,_spring_2007).jpg](https://commons.wikimedia.org/wiki/File:Biluochun_(medium_grade%2C_spring_2007).jpg)；Verylikerice (English Wikipedia)；[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)；江苏碧螺春干茶示例。
 - tea016 — [Bai_Hao_Yinzhen_or_Silver_needle_White_Tea.JPG](https://commons.wikimedia.org/wiki/File:Bai_Hao_Yinzhen_or_Silver_needle_White_Tea.JPG)；LDFrancis；[Public domain](https://commons.wikimedia.org/wiki/Commons:Public_domain)；白毫银针示例。

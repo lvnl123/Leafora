@@ -1,4 +1,11 @@
 const TEA_PHOTOS = {
+  "tea006": [
+    "Xinyang_Maojian.jpg",
+    "Francesc Fort",
+    "CC BY-SA 4.0",
+    "https://creativecommons.org/licenses/by-sa/4.0/",
+    "信阳毛尖干茶实拍示例（照片所示样品产区未独立核验）"
+  ],
   "tea001": [
     "Longjing_tea_leaves.jpg",
     "Gary Soup",
