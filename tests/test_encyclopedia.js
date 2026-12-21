@@ -2,9 +2,13 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const d=fs.readFileSync('app/src/main/assets/data.js','utf8');
 const {TEAS,TEA_REFERENCES}=new Function(d+'\nreturn {TEAS,TEA_REFERENCES}')();
-assert.equal(TEAS.length,132);
-assert.equal(new Set(TEAS.map(t=>t.id)).size,132);
+assert.equal(TEAS.length,172);
+assert.equal(new Set(TEAS.map(t=>t.id)).size,172);
 assert.equal(TEAS[0].id,'tea001');assert.equal(TEAS[81].id,'tea082');
+assert.equal(new Set(TEAS.map(t=>t.name)).size,172);
+const additions=TEAS.slice(132);
+assert.deepEqual(additions.map(t=>t.id),Array.from({length:40},(_,i)=>'tea'+(i+133)));
+assert(additions.every(t=>t.english&&t.region&&t.process&&t.referenceIds.length&&t.parameterStatus.includes('未逐品实测')));
 assert(TEAS.every(t=>t.referenceIds.every(id=>TEA_REFERENCES[id])));
 const source=fs.readFileSync('app/src/main/assets/app.js','utf8');
 const fn=source.slice(source.indexOf('function matchedTeas(){'),source.indexOf('function wikiList(){'));
@@ -14,5 +18,15 @@ assert.equal(find(TEAS,'全部','全部',false,{},'龙井','default').length,1);
 assert(find(TEAS,'全部','全部',false,{},'gyokuro','default').some(t=>t.id==='tea067'));
 assert(find(TEAS,'日本茶','绿茶',false,{},'','default').every(t=>t.category==='日本茶'&&t.teaType==='绿茶'));
 assert.deepEqual(find(TEAS,'全部','全部',true,{favorites:['tea017']},'','default').map(t=>t.id),['tea017']);
+assert(find(TEAS,'全部','全部',false,{},'Tân Cương','default').some(t=>t.name==='新岗绿茶'));
+assert(find(TEAS,'全部','红茶',false,{},'São Miguel','default').some(t=>t.name==='亚速尔圣米格尔红茶'));
+assert(find(TEAS,'全部','全部',false,{},'白芽奇兰','default').some(t=>t.region==='福建漳州平和'));
+const constants=new Function('round1','clamp',source.slice(source.indexOf('function defaultMode'),source.indexOf('function newBrew'))+
+    '\nreturn {defaultMode,defaultBrewWater,profile}')(n=>n,(n,min,max)=>Math.max(min,Math.min(max,n)));
+const matcha=TEAS.find(t=>t.name==='宇治抹茶');
+assert.equal(constants.defaultMode(matcha),'matcha');
+assert.equal(constants.defaultBrewWater(matcha,'matcha'),70);
+assert.equal(constants.profile(matcha,'matcha',70,'normal').temp,75);
+assert.equal(constants.defaultBrewWater(TEAS.find(t=>t.name==='八女传统本玉露'),'japanese'),50);
 console.log('PASS encyclopedia: stable IDs, references, bilingual search, combined filters, favorites');
 

@@ -125,6 +125,19 @@ try:
         query='';go('home');return accurate;
     })()"""), 'An encyclopedia card without a source must not show another tea photo'
     print('PASS Android exact photo and no cross-tea fallback in encyclopedia', flush=True)
+    assert js("""(() => {
+        go('wiki');query='Tân Cương';render();
+        const match=matchedTeas().find(t=>t.name==='新岗绿茶');
+        if(!match)return false;
+        query='宇治抹茶';render();
+        const matcha=matchedTeas().find(t=>t.name==='宇治抹茶');
+        if(!matcha)return false;
+        newBrew(matcha.id);
+        const correct=$('f_mode').value==='matcha'&&$('f_water').value==='70';
+        closeDialog();query='';go('home');
+        return correct;
+    })()""")
+    print('PASS Android new encyclopedia bilingual search and matcha brew defaults', flush=True)
     until(lambda: tap_text('开始冲泡'))
     until(lambda: js("""(() => {
         const d=$('dialog'),r=d.getBoundingClientRect(),h=$('dialogTitle').getBoundingClientRect(),b=$('dialogBody').getBoundingClientRect();

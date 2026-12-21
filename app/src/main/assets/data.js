@@ -108,10 +108,140 @@ const TEA_REFERENCES = {
     "日本农林水产省九州农政局 · 玉绿茶与釜伸び茶",
     "https://www.maff.go.jp/kyusyu/syohianzen/attach/pdf/Heya250507-3.pdf#page=2",
     "釜伸び茶工艺辨识"
+  ],
+  "cnGiTea": [
+    "商务部 · 中欧地理标志协定茶叶清单",
+    "https://zyzddf.mofcom.gov.cn/hwwq_2/chn_eu_gi/chn/chn-cat-02-1.8.html",
+    "相关地名、产品名称及保护范围"
+  ],
+  "cnFujianTea": [
+    "中国非物质文化遗产网 · 福建茶与制茶技艺",
+    "https://www.ihchina.cn/art/detail/id/27539.html",
+    "福建茶品、产地及传统工艺背景"
+  ],
+  "cnBlackTea": [
+    "中国政协网 · 红茶的味道",
+    "https://www.cppcc.gov.cn/zxww/2012/05/02/ARTI1335945776437131.shtml",
+    "九曲红梅和闽红工夫等红茶档案"
+  ],
+  "cnGuidong": [
+    "湖南省人民政府 · 桂东玲珑茶",
+    "https://www.hunan.gov.cn/hnszf/jxxx/hxwh/cwd/201711/t20171111_4685409.html",
+    "产地和外形、香气参考"
+  ],
+  "cnYuyao": [
+    "国家知识产权局 · 余姚瀑布仙茗地理标志产品保护要求",
+    "https://www.cnipa.gov.cn/attach/0/20250826010509.pdf#page=1143",
+    "产地、工艺和品质要求"
+  ],
+  "cnHengzhou": [
+    "国家林业和草原局 · 横州茉莉花产业",
+    "https://www.forestry.gov.cn/lyj/1/gghhmmcy/20260430/669608.html",
+    "横州茉莉花及花茶产业背景"
+  ],
+  "cnShiting": [
+    "泉州市人民政府 · 石亭绿茶",
+    "https://www.quanzhou.gov.cn/gastronomy/ch/sqsm/ctsc/202412/t20241212_3116489.htm",
+    "产地、地理标志和工艺特征"
+  ],
+  "twVarieties": [
+    "茶及饮料作物改良场 · 茶树品种资讯",
+    "https://www.tbrs.gov.tw/theme_list.php?theme=question&type=2",
+    "品种编号、名称和适制茶类"
+  ],
+  "twLake": [
+    "鱼池乡农会 · 红茶品种",
+    "https://www.yuchi.org.tw/pages/variety",
+    "鱼池红玉及红韵的品种与风味说明"
+  ],
+  "jpTeaChamber": [
+    "京都府茶业会议所 · 宇治茶",
+    "https://www.ujicha.or.jp/en/knowledge/",
+    "宇治抹茶及煎茶的产区称谓"
+  ],
+  "jpYame": [
+    "日本农林水产省 · 八女传统本玉露",
+    "https://www.maff.go.jp/e/policies/intel/gi_act/register/s5.html",
+    "地理标志规定、原料、遮阴和整形工艺"
+  ],
+  "jpIse": [
+    "日本农林水产省 · 伊势茶",
+    "https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/menu/ise_tya.html",
+    "三重县产区及茶类"
+  ],
+  "krHadong": [
+    "联合国粮农组织 · 河东传统茶农业系统",
+    "https://www.fao.org/giahs/around-the-world/detail/korea-hadong-tea-agrosystem/en",
+    "河东产地与传统茶农业"
+  ],
+  "krBoseong": [
+    "联合国粮农组织 · 宝城茶地理标志案例",
+    "https://www.fao.org/fileadmin/user_upload/foodquality/fichefiles/en/e5.b.pdf#page=1",
+    "宝城绿茶产区及地理标志背景"
+  ],
+  "krJeju": [
+    "韩国旅游发展局 · 西广茶园",
+    "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=75880",
+    "济州代表产区及当地茶园背景"
+  ],
+  "npIlam": [
+    "尼泊尔茶叶发展公司 · Ilam Tea",
+    "https://ntdc.com.np/",
+    "伊拉姆及传统工艺茶产品分类"
+  ],
+  "vnTanCuong": [
+    "越南国家旅游门户 · 太原与新岗茶",
+    "https://vietnam.travel/place-to-go/northern-midlands-mountains/thai-nguyen/",
+    "越南太原、新岗绿茶及典型滋味"
+  ],
+  "thMaeSalong": [
+    "泰国国家旅游局 · 美斯乐",
+    "https://www.tourismthailand.org/attraction/doi-mae-salong",
+    "清莱美斯乐茶园及乌龙茶"
+  ],
+  "myCameron": [
+    "BOH 茶园 · 金马仑高原产区与茶叶",
+    "https://bohtea.com/published-articles/where-to-buy-boh-tea/",
+    "生产者公开资料，产区与红茶类型"
+  ],
+  "idWestJava": [
+    "Inter Java Tea · 万隆传统工艺红茶",
+    "https://www.interjavatea.com/",
+    "生产者公开资料，西爪哇红茶类型"
+  ],
+  "idDewata": [
+    "Dewata 茶园 · 西爪哇与茶叶",
+    "https://dewatatea.com/",
+    "生产者公开资料，西爪哇茶园与绿茶"
+  ],
+  "rwGisovu": [
+    "Silverback Tea · 基索武茶园",
+    "https://silverbacktea.org/our-company/",
+    "生产者公开资料，位置与 CTC 红茶"
+  ],
+  "mwSatemwa": [
+    "Satemwa 茶园 · 传统工艺红茶",
+    "https://www.satemwa.com/blackanddarkmalawitea",
+    "生产者公开资料，马拉维红茶类别"
+  ],
+  "ptAzores": [
+    "欧洲企业网络 · 亚速尔群岛 Gorreana 茶园",
+    "https://een.ec.europa.eu/partnering-opportunities/europes-oldest-tea-producer-seeking-commercial-agents-distributors-and",
+    "欧洲企业网络公示的产区与红茶、绿茶产品线"
+  ],
+  "geGuria": [
+    "格鲁吉亚 Gurieli · 古里亚茶业及茶款",
+    "https://gurieli.ge/pages/classic.php?lang=eng",
+    "生产者公开资料，产区及茶类"
+  ],
+  "inMunnar": [
+    "印度茶叶局 · Munnar",
+    "https://teaboard.gov.in/TEABOARDCSM/OQ%3D%3D",
+    "蒙纳尔茶区及当地茶叶风格"
   ]
 };
 
-const TEA_DB_VERSION = '2026.12.18';
+const TEA_DB_VERSION = '2026.12.21';
 const TEAS = [
   {
     "id": "tea001",
@@ -2701,5 +2831,854 @@ const TEAS = [
     "reviewStatus": "产区或工艺背景已核验",
     "parameterStatus": "编辑起始值，未逐品实测",
     "source": "官方产区或工艺背景；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea133",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "桂平西山茶",
+    "region": "广西桂平",
+    "process": "杀青、揉捻、干燥",
+    "flavor": "清香（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Guiping Xishan tea",
+    "aliases": "西山茶",
+    "appearance": "条形干茶",
+    "overview": "广西桂平的地方绿茶，中欧地理标志清单列有桂平西山茶。",
+    "referenceIds": [
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea134",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "纳溪特早茶",
+    "region": "四川泸州纳溪",
+    "process": "绿茶杀青、整形、干燥",
+    "flavor": "清鲜（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Naxi Tezao tea",
+    "aliases": "纳溪早茶",
+    "appearance": "随采摘标准变化",
+    "overview": "产区名称中的特早指向当地早春茶产业，档案按常见绿茶制法归类。",
+    "referenceIds": [
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea135",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "朵贝茶",
+    "region": "贵州普定",
+    "process": "杀青、揉捻、干燥",
+    "flavor": "清香、鲜爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Duobei tea",
+    "aliases": "Duobei Cha",
+    "appearance": "条形或依规格变化",
+    "overview": "贵州普定的地方绿茶，商务部地理标志清单可查产地。",
+    "referenceIds": [
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea136",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "松溪绿茶",
+    "region": "福建南平松溪",
+    "process": "杀青、整形、干燥",
+    "flavor": "清鲜（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Songxi green tea",
+    "aliases": "Songxi Lü Cha",
+    "appearance": "条形或依规格变化",
+    "overview": "福建松溪县的地区绿茶档案，实际外形依采摘标准和制法变化。",
+    "referenceIds": [
+      "cnFujianTea",
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea137",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "南安石亭绿",
+    "region": "福建泉州南安",
+    "process": "炒制杀青、揉捻、干燥",
+    "flavor": "清香、甘爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Shiting green tea",
+    "aliases": "石亭绿茶",
+    "appearance": "条形干茶",
+    "overview": "泉州地方资料收录的南安传统绿茶，石亭一带的制茶是其地方背景。",
+    "referenceIds": [
+      "cnShiting"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea138",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "桂东玲珑茶",
+    "region": "湖南郴州桂东",
+    "process": "绿茶加工",
+    "flavor": "清香、鲜爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Guidong Linglong tea",
+    "aliases": "玲珑茶",
+    "appearance": "细嫩，外形依批次变化",
+    "overview": "湖南桂东县地方绿茶，与当地玲珑山产茶传统相关。",
+    "referenceIds": [
+      "cnGuidong"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea139",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "余姚瀑布仙茗",
+    "region": "浙江宁波余姚",
+    "process": "杀青、整形、干燥",
+    "flavor": "清香、鲜爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Yuyao Pubu Xianming tea",
+    "aliases": "瀑布仙茗",
+    "appearance": "嫩绿色干茶",
+    "overview": "按余姚瀑布仙茗的地理标志名称建立档案，具体批次等级以实际包装为准。",
+    "referenceIds": [
+      "cnYuyao"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea140",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "千岛银珍",
+    "region": "浙江杭州淳安",
+    "process": "绿茶杀青与干燥",
+    "flavor": "清鲜（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Qiandao Yinzhen green tea",
+    "aliases": "千岛湖银珍",
+    "appearance": "嫩芽叶，规格依等级",
+    "overview": "浙江淳安的地方绿茶，银珍是名称的一部分。",
+    "referenceIds": [
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea141",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "泰顺三杯香茶",
+    "region": "浙江温州泰顺",
+    "process": "绿茶加工",
+    "flavor": "清香（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Taishun Sanbeixiang tea",
+    "aliases": "三杯香茶",
+    "appearance": "形态随加工与等级变化",
+    "overview": "浙江泰顺的传统绿茶档案，三杯香是地方茶品名。",
+    "referenceIds": [
+      "cnGiTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea142",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "龙岩斜背茶",
+    "region": "福建龙岩",
+    "process": "绿茶加工",
+    "flavor": "清香（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Longyan Xiebei tea",
+    "aliases": "斜背茶",
+    "appearance": "形态随批次变化",
+    "overview": "福建龙岩地方茶，列入福建茶品名录，本记录对应绿茶制法。",
+    "referenceIds": [
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea143",
+    "category": "白茶",
+    "teaType": "白茶",
+    "name": "建阳白茶",
+    "region": "福建南平建阳",
+    "process": "萎凋、干燥",
+    "flavor": "清甜（随原料和批次变化）",
+    "temp": 90,
+    "seconds": 180,
+    "english": "Jianyang white tea",
+    "aliases": "建阳白茶",
+    "appearance": "芽叶比例随品类和等级变化",
+    "overview": "建阳是福建白茶的地方产区之一。本条目记录产区，具体类别可参考包装标注。",
+    "referenceIds": [
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea144",
+    "category": "乌龙茶",
+    "teaType": "乌龙茶",
+    "name": "安溪黄金桂",
+    "region": "福建泉州安溪",
+    "process": "晒青或萎凋、做青、杀青、揉捻、干燥",
+    "flavor": "花香（随焙火变化）",
+    "temp": 90,
+    "seconds": 120,
+    "english": "Anxi Huangjin Gui oolong",
+    "aliases": "黄金桂、黄旦乌龙",
+    "appearance": "外形依整形和焙火变化",
+    "overview": "福建安溪乌龙茶条目，黄金桂与黄旦这一茶树品种的制茶应用相关。",
+    "referenceIds": [
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea145",
+    "category": "乌龙茶",
+    "teaType": "乌龙茶",
+    "name": "平和白芽奇兰",
+    "region": "福建漳州平和",
+    "process": "做青、杀青、整形、干燥",
+    "flavor": "花香（随焙火变化）",
+    "temp": 90,
+    "seconds": 120,
+    "english": "Pinghe Baiya Qilan oolong",
+    "aliases": "白芽奇兰",
+    "appearance": "干茶随整形程度变化",
+    "overview": "福建平和的乌龙茶，按白芽奇兰地方茶名建档。",
+    "referenceIds": [
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea146",
+    "category": "乌龙茶",
+    "teaType": "乌龙茶",
+    "name": "诏安八仙茶",
+    "region": "福建漳州诏安",
+    "process": "做青、杀青、整形、干燥",
+    "flavor": "花香（随批次变化）",
+    "temp": 90,
+    "seconds": 120,
+    "english": "Zhao'an Baxian oolong",
+    "aliases": "八仙乌龙",
+    "appearance": "叶形与条索依制法变化",
+    "overview": "福建诏安以八仙茶为代表之一，本条目记录其乌龙茶制法。",
+    "referenceIds": [
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea147",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "九曲红梅",
+    "region": "浙江杭州",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "甜香、柔和（随批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Jiuqu Hongmei black tea",
+    "aliases": "九曲乌龙（旧称）",
+    "appearance": "条索细曲",
+    "overview": "浙江杭州传统红茶，旧称中的乌龙属于历史名称。",
+    "referenceIds": [
+      "cnBlackTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea148",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "政和工夫",
+    "region": "福建南平政和",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "甜香、花香（随批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Zhenghe Congou black tea",
+    "aliases": "政和工夫红茶",
+    "appearance": "条索视原料等级而异",
+    "overview": "与坦洋工夫、白琳工夫同列闽红工夫，所指是政和地区工夫红茶。",
+    "referenceIds": [
+      "cnBlackTea",
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea149",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "白琳工夫",
+    "region": "福建宁德福鼎白琳",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "甜香、醇和（随批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Bailin Congou black tea",
+    "aliases": "福鼎白琳工夫",
+    "appearance": "条索及毫色随原料变化",
+    "overview": "闽红工夫红茶之一，以福建福鼎白琳地名命名。",
+    "referenceIds": [
+      "cnBlackTea",
+      "cnFujianTea"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea150",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "日月潭红玉红茶",
+    "region": "台湾南投鱼池",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "甜香，可带香辛或清凉调",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Sun Moon Lake Ruby black tea",
+    "aliases": "台茶18号、红玉、TTES No.18",
+    "appearance": "条索依等级而异",
+    "overview": "记录日月潭红茶中以台茶18号红玉制成的品种款，可与日月潭红茶产区档案对照。",
+    "referenceIds": [
+      "twVarieties",
+      "twLake"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea151",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "日月潭红韵红茶",
+    "region": "台湾南投鱼池",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "花果香（随批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Sun Moon Lake Hong Yun black tea",
+    "aliases": "台茶21号、红韵、TTES No.21",
+    "appearance": "干茶形态随规格变化",
+    "overview": "按鱼池红茶中台茶21号红韵这一原料品种建立子条目，与红玉分列。",
+    "referenceIds": [
+      "twVarieties",
+      "twLake"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea152",
+    "category": "花茶及其他",
+    "teaType": "再加工茶",
+    "name": "横州茉莉花茶",
+    "region": "广西南宁横州",
+    "process": "茶坯与茉莉鲜花窨制、复火",
+    "flavor": "茉莉花香（随茶坯及窨制变化）",
+    "temp": 80,
+    "seconds": 150,
+    "english": "Hengzhou jasmine tea",
+    "aliases": "横县茉莉花茶",
+    "appearance": "形态随茶坯和整形变化",
+    "overview": "横州旧称横县。本条记录横州窨制花茶，实际茶坯来源以产品标签为准。",
+    "referenceIds": [
+      "cnHengzhou"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea153",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "宇治抹茶",
+    "region": "日本京都宇治茶产区",
+    "process": "遮阴栽培、制成碾茶后研磨",
+    "flavor": "鲜味、清香（随等级变化）",
+    "temp": 75,
+    "seconds": 20,
+    "english": "Uji matcha",
+    "aliases": "宇治抹茶、うじまっちゃ",
+    "appearance": "绿色细粉",
+    "overview": "宇治茶中的抹茶类别，适合从小量低温水搅打开始尝试。宇治茶资格按当地行业定义。",
+    "referenceIds": [
+      "jpTeaChamber",
+      "jpUji"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算",
+    "brewMode": "matcha"
+  },
+  {
+    "id": "tea154",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "宇治煎茶",
+    "region": "日本京都宇治茶产区",
+    "process": "蒸制、揉捻、干燥",
+    "flavor": "鲜爽、清香（随原料变化）",
+    "temp": 75,
+    "seconds": 60,
+    "english": "Uji sencha",
+    "aliases": "宇治煎茶、うじせんちゃ",
+    "appearance": "针形或条形干茶",
+    "overview": "宇治茶中的煎茶类别，饮用方式依实际条索和包装说明调整。",
+    "referenceIds": [
+      "jpTeaChamber"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea155",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "八女传统本玉露",
+    "region": "日本福冈八女",
+    "process": "传统覆盖栽培、采摘后蒸制等",
+    "flavor": "鲜味浓、甜润（随等级变化）",
+    "temp": 55,
+    "seconds": 90,
+    "english": "Yame Traditional Authentic Gyokuro",
+    "aliases": "八女伝統本玉露、Yame Gyokuro",
+    "appearance": "深色细条",
+    "overview": "福冈八女的地理标志玉露，官方规范对栽培、采摘和生产范围有规定。",
+    "referenceIds": [
+      "jpYame"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算",
+    "brewMode": "japanese",
+    "brewWater": 50
+  },
+  {
+    "id": "tea156",
+    "category": "日本茶",
+    "teaType": "绿茶",
+    "name": "伊势煎茶",
+    "region": "日本三重",
+    "process": "蒸制杀青、揉捻、干燥",
+    "flavor": "清鲜（随批次变化）",
+    "temp": 80,
+    "seconds": 60,
+    "english": "Ise sencha",
+    "aliases": "伊势茶、伊勢煎茶",
+    "appearance": "条形干茶",
+    "overview": "伊势茶涵盖三重县多种茶类，本条仅记录其中的煎茶。",
+    "referenceIds": [
+      "jpIse"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea157",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "河东绿茶",
+    "region": "韩国庆尚南道河东",
+    "process": "传统锅炒绿茶",
+    "flavor": "清香、鲜爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Hadong green tea",
+    "aliases": "하동 녹차、Hwagae tea",
+    "appearance": "嫩叶干茶，外形随等级变化",
+    "overview": "联合国粮农组织收录的花开面传统茶农业，本文对应其当地锅炒绿茶。",
+    "referenceIds": [
+      "krHadong"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea158",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "宝城绿茶",
+    "region": "韩国全罗南道宝城",
+    "process": "绿茶加工，杀青方式依产品",
+    "flavor": "清鲜（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Boseong green tea",
+    "aliases": "보성 녹차",
+    "appearance": "采摘级别和形态依产品变化",
+    "overview": "宝城是韩国代表性绿茶产区之一，可查阅其地理标志案例了解地域范围。",
+    "referenceIds": [
+      "krBoseong"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea159",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "济州绿茶",
+    "region": "韩国济州岛",
+    "process": "绿茶加工，制法依茶园及产品",
+    "flavor": "清香、鲜爽（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Jeju green tea",
+    "aliases": "제주 녹차、Jeju tea",
+    "appearance": "依产品规格变化",
+    "overview": "济州岛产区档案，可从西广茶园资料了解当地茶叶生产。",
+    "referenceIds": [
+      "krJeju"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea160",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "伊拉姆工夫红茶",
+    "region": "尼泊尔伊拉姆",
+    "process": "传统工艺揉捻红茶",
+    "flavor": "花香、轻甜（随季节变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Ilam orthodox black tea",
+    "aliases": "Ilam tea、इलाम चिया",
+    "appearance": "条索或碎叶依等级变化",
+    "overview": "尼泊尔东部伊拉姆茶区的传统工艺红茶档案，具体季节和等级以产品标签为准。",
+    "referenceIds": [
+      "npIlam"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea161",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "新岗绿茶",
+    "region": "越南太原新岗",
+    "process": "绿茶杀青、揉捻、干燥",
+    "flavor": "清香、微苦回甘（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Tan Cuong green tea",
+    "aliases": "Tân Cương、Thai Nguyen tea",
+    "appearance": "条形干茶，依加工变化",
+    "overview": "越南太原代表性绿茶，国家旅游门户将新岗茶列为当地特色。",
+    "referenceIds": [
+      "vnTanCuong"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea162",
+    "category": "乌龙茶",
+    "teaType": "乌龙茶",
+    "name": "美斯乐乌龙",
+    "region": "泰国清莱美斯乐",
+    "process": "乌龙茶做青与焙制，依茶园调整",
+    "flavor": "花香（随焙火变化）",
+    "temp": 90,
+    "seconds": 120,
+    "english": "Mae Salong oolong",
+    "aliases": "Doi Mae Salong oolong、แม่สลอง",
+    "appearance": "球形或条形，依产品变化",
+    "overview": "泰国北部清莱的美斯乐产区乌龙茶，和调饮配方类的泰式奶茶分开收录。",
+    "referenceIds": [
+      "thMaeSalong"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea163",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "金马仑高原红茶",
+    "region": "马来西亚彭亨金马仑高原",
+    "process": "红茶加工，规格依茶园",
+    "flavor": "醇厚（随批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Cameron Highlands black tea",
+    "aliases": "Cameron tea、BOH tea",
+    "appearance": "碎叶、条索随产品而异",
+    "overview": "马来西亚金马仑高原的区域红茶，茶园产品可用作纯饮或加奶。",
+    "referenceIds": [
+      "myCameron"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea164",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "西爪哇传统工艺红茶",
+    "region": "印度尼西亚西爪哇万隆及周边",
+    "process": "萎凋、传统揉捻、氧化、干燥",
+    "flavor": "甜香或醇厚（依批次）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "West Java orthodox black tea",
+    "aliases": "Java orthodox tea、teh hitam",
+    "appearance": "条索及分级随产商变化",
+    "overview": "按西爪哇产区和传统揉捻工艺建档，购买时可用 orthodox 区分生产商的 CTC 产品。",
+    "referenceIds": [
+      "idWestJava"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea165",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "德瓦塔茶园绿茶",
+    "region": "印度尼西亚西爪哇万隆",
+    "process": "绿茶加工",
+    "flavor": "清香（随级别变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Dewata estate green tea",
+    "aliases": "Dewata green tea、teh hijau",
+    "appearance": "形态依产品规格",
+    "overview": "西爪哇德瓦塔茶园的绿茶产区示例。",
+    "referenceIds": [
+      "idDewata"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea166",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "基索武碎红茶",
+    "region": "卢旺达西部卡龙吉",
+    "process": "CTC 破碎、撕裂、卷曲后氧化干燥",
+    "flavor": "浓醇、鲜强（随批次变化）",
+    "temp": 95,
+    "seconds": 120,
+    "english": "Gisovu CTC black tea",
+    "aliases": "Gisovu tea、Rwanda CTC",
+    "appearance": "颗粒状，分级影响颗粒粗细",
+    "overview": "卢旺达基索武茶园的 CTC 红茶条目。颗粒茶出味较快，可先尝试较短浸泡。",
+    "referenceIds": [
+      "rwGisovu"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea167",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "萨特姆瓦工夫红茶",
+    "region": "马拉维南部蒂约洛",
+    "process": "传统揉捻红茶",
+    "flavor": "甜香、醇和（依茶款）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Satemwa orthodox black tea",
+    "aliases": "Satemwa tea、Malawi orthodox tea",
+    "appearance": "条索及碎叶依等级",
+    "overview": "马拉维萨特姆瓦茶园生产传统揉捻及 CTC 等不同类型，本档案对应传统揉捻红茶。",
+    "referenceIds": [
+      "mwSatemwa"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea168",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "亚速尔圣米格尔红茶",
+    "region": "葡萄牙亚速尔群岛圣米格尔岛",
+    "process": "红茶加工",
+    "flavor": "醇和（依实际等级变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Azores São Miguel black tea",
+    "aliases": "Gorreana black tea、chá preto dos Açores",
+    "appearance": "依筛分等级变化",
+    "overview": "葡萄牙亚速尔群岛的岛屿红茶，可从圣米格尔岛戈雷阿纳茶园了解当地生产。",
+    "referenceIds": [
+      "ptAzores"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea169",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "亚速尔圣米格尔绿茶",
+    "region": "葡萄牙亚速尔群岛圣米格尔岛",
+    "process": "绿茶加工",
+    "flavor": "清香（依实际等级变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Azores São Miguel green tea",
+    "aliases": "Gorreana green tea、chá verde dos Açores",
+    "appearance": "规格依生产商变化",
+    "overview": "与产自同一岛的红茶分列，本记录对应岛上生产的绿茶。",
+    "referenceIds": [
+      "ptAzores"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea170",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "古里亚红茶",
+    "region": "格鲁吉亚西部古里亚",
+    "process": "萎凋、揉捻、氧化、干燥",
+    "flavor": "醇和（随茶园与批次变化）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Guria black tea",
+    "aliases": "Georgian black tea、Gurieli black tea",
+    "appearance": "依产品分级变化",
+    "overview": "格鲁吉亚西部古里亚的地区红茶，地方生产者也有其他类别和调味产品。",
+    "referenceIds": [
+      "geGuria"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea171",
+    "category": "绿茶",
+    "teaType": "绿茶",
+    "name": "古里亚绿茶",
+    "region": "格鲁吉亚西部古里亚",
+    "process": "绿茶加工",
+    "flavor": "清香（随批次变化）",
+    "temp": 80,
+    "seconds": 120,
+    "english": "Guria green tea",
+    "aliases": "Georgian green tea、Gurieli green tea",
+    "appearance": "形态依产品规格变化",
+    "overview": "按格鲁吉亚古里亚的地区绿茶建档，对应当地绿茶产品。",
+    "referenceIds": [
+      "geGuria"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
+  },
+  {
+    "id": "tea172",
+    "category": "红茶",
+    "teaType": "红茶",
+    "name": "蒙纳尔红茶",
+    "region": "印度喀拉拉邦蒙纳尔",
+    "process": "红茶加工",
+    "flavor": "鲜强或醇和（依茶园和规格）",
+    "temp": 95,
+    "seconds": 180,
+    "english": "Munnar black tea",
+    "aliases": "Munnar tea、Kerala tea",
+    "appearance": "颗粒或条索依制法与分级",
+    "overview": "印度茶叶局收录的南部产区红茶，可通过制法标签区分传统揉捻茶与碎红茶。",
+    "referenceIds": [
+      "inMunnar"
+    ],
+    "reviewStatus": "名称、产区或工艺有参考",
+    "parameterStatus": "编辑起始值，未逐品实测",
+    "source": "详见档案引用；冲泡参数为编辑估算"
   }
 ];
